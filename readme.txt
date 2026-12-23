@@ -4,7 +4,7 @@ Tags: login, registration, email verification, security, woocommerce
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.43.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,7 @@ Highlights:
 * Login lockout after repeated failed attempts.
 * Optional WooCommerce My Account login/register form replacement.
 * A login/logout button as a shortcode and as a menu item: `[smart_login_button]`.
-* Choose how accounts are verified: by email (code + link) or by mobile number (SMS code through Kavenegar, FarazSMS, IPPanel or Melipayamak).
+* Choose how accounts are verified: by email (code + link) or by mobile number (SMS code). SMS needs the separate Smart Nik SMS plugin, version 0.3.0 or newer; everything else works without it.
 * Log in, or reset a forgotten password, with a mobile number as well as an email address.
 * Optional Iranian registration: Iranian mobile-number validation and a national ID (کد ملی) field, both switchable in Settings → General.
 * Settings dashboard in the Smart Nik design: grouped menu with search, light and dark, right-to-left ready.
@@ -37,6 +37,7 @@ Highlights:
 * WordPress 6.0+
 * PHP 8.0+
 * WooCommerce is optional and soft-detected.
+* Smart Nik SMS 0.3.0+ is optional and only needed to send codes by SMS (to Iranian mobile numbers).
 
 = Security notes =
 
@@ -66,7 +67,28 @@ After changing any caching configuration, purge the cache and test in a private/
 3. Configure the plugin under the "Smart Login" admin menu.
 4. Place `[smart_login_form]` on any page or post.
 
+= Sending codes by SMS (optional) =
+
+1. Allow Iran under Login form → General → "Allowed countries for registration".
+2. Install and activate Smart Nik SMS 0.3.0 or newer.
+3. In Smart Nik SMS, connect your SMS panel and choose an approved pattern with exactly one variable for Smart Login's codes. Password reset codes can have a pattern of their own; without one they use the same pattern.
+4. Check Codes and SMS → SMS in Smart Login: it shows "Connected" with the panel and patterns in use.
+5. Choose where codes are used: Codes and SMS → Verification, and Login form → General → "Sign in with a code".
+
+Until Smart Nik SMS is ready, codes go by email.
+
 == Changelog ==
+
+= 2.0.0 =
+* **Breaking:** Smart Login no longer has an SMS gateway of its own. Every SMS now goes through the separate Smart Nik SMS plugin, version 0.3.0 or newer, which holds the panel, the API key, the patterns, the hourly limits and the message report. Without it, codes go by email.
+* **Upgrade in this order** to keep SMS working: install Smart Nik SMS, add your panel there, choose the patterns for verification and password reset codes, then update Smart Login.
+* If you update first, nothing is lost: the old gateway settings, including the API key, stay in the database unused, and administrators see a notice saying what to set up. They are deleted on the first admin page loaded after Smart Nik SMS is ready. The API key is never copied, so enter it in Smart Nik SMS yourself.
+* Removed: the Kavenegar, FarazSMS, IPPanel and Melipayamak gateways, the message texts and their preview, the site address, the hourly limit and the test SMS button. The SMS tab now shows the state of Smart Nik SMS instead.
+* Changed: password reset codes can use a pattern of their own, chosen in Smart Nik SMS.
+* Changed: when it is unknown whether an SMS went out (for example the panel did not answer in time), the visitor sees the error but can still enter the code if it arrives.
+* Fixed: entries with Persian text were cut into pieces in the log viewer.
+* Importing settings exported from 1.x still works; the old SMS gateway settings in the file are ignored.
+* Developer: removed the `sml_sms_send` and `sml_sms_configured` filters and the `/test-sms` REST route. `SML_SMS::send_code()` now takes the number, the code and a context (`verify` or `reset`).
 
 = 1.43.0 =
 * New settings dashboard in the Smart Nik design. The menu is shorter and grouped: Dashboard, Users, Login form (General, Social login, WooCommerce), Appearance, Codes and SMS, Emails, Security, Logs and Advanced settings. It has a search box, light and dark schemes, and works right to left and on phones. Field names, saved settings and links to the older sections keep working.

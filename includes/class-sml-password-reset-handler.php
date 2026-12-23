@@ -50,7 +50,7 @@ class SML_Password_Reset_Handler {
 	 * @param string $e164
 	 */
 	protected static function forgot_by_sms( $e164 ) {
-		if ( ! SML_SMS::is_configured() ) {
+		if ( ! SML_SMS::is_configured( 'reset' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Resetting by mobile number is not available. Please use your email address.', 'smart-login' ) ) );
 		}
 
@@ -81,8 +81,8 @@ class SML_Password_Reset_Handler {
 
 				// A failed send is logged by SML_SMS; the visitor still gets the
 				// uniform answer below so the response reveals nothing.
-				$sent = SML_SMS::send_code( $e164, $code, true, (string) SML_Settings::get( 'sms_reset_template' ), 'reset' );
-				if ( is_wp_error( $sent ) ) {
+				$sent = SML_SMS::send_code( $e164, $code, 'reset' );
+				if ( is_wp_error( $sent ) && ! SML_SMS::is_uncertain( $sent ) ) {
 					delete_user_meta( $user->ID, self::SMS_META );
 				}
 

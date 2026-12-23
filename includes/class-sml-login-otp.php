@@ -8,7 +8,7 @@
  *   only   — a code is the only way in; the form has no password field.
  *   second — the password is checked first, then a code is required as well.
  *
- * A code goes out by SMS when the account has a mobile number the gateway can
+ * A code goes out by SMS when the account has a mobile number SMS can
  * reach (and, when the visitor typed an email, only if that fails), otherwise by
  * email. Codes live in a short-lived "ticket" (a transient) that the browser
  * holds the random id of; the code itself is stored only as a keyed hash.
@@ -39,7 +39,7 @@ class SML_Login_Otp {
 
 	/**
 	 * The mode in force. A mode that could never deliver a code — mobile-only
-	 * sign-in with no SMS gateway set up, where the accounts have no usable
+	 * sign-in while Smart Nik SMS is not ready, where the accounts have no usable
 	 * email — falls back to 'off', so a half-finished setup cannot lock
 	 * everyone out.
 	 *
@@ -268,7 +268,8 @@ class SML_Login_Otp {
 			$code .= (string) random_int( 0, 9 );
 		}
 
-		$uid = 0;
+		$uid     = 0;
+		$warning = '';
 
 		if ( $user instanceof WP_User ) {
 			$channel = self::channel_for( $user, $prefer );
@@ -277,7 +278,10 @@ class SML_Login_Otp {
 			}
 
 			$sent = self::deliver( $user, $channel, $code );
-			if ( is_wp_error( $sent ) ) {
+			if ( SML_SMS::is_uncertain( $sent ) ) {
+				// It may still arrive, so the visitor gets the code step as well.
+				$warning = $sent->get_error_message();
+			} elseif ( is_wp_error( $sent ) ) {
 				return $sent;
 			}
 
@@ -311,12 +315,13 @@ class SML_Login_Otp {
 			'code_length'      => $length,
 			'code_expires_in'  => $expiry,
 			'resend_available' => ( $now + $cooldown ) * 1000,
+			'warning'          => $warning,
 			'message'          => __( 'If an account matches, we have sent it a code. Enter the code below.', 'smart-login' ),
 		);
 	}
 
 	/**
-	 * Where this user's code can go: SMS when they have a number the gateway
+	 * Where this user's code can go: SMS when they have a number it
 	 * reaches, email when they have a real address. $prefer picks the first try.
 	 *
 	 * @param WP_User $user

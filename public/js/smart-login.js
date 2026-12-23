@@ -404,7 +404,7 @@
 		startExpiry( form, data.code_expires_in );
 
 		if ( isResend ) {
-			showMessage( root, data.message || SmartLogin.i18n.codeSent, false );
+			showMessage( root, data.warning || data.message || SmartLogin.i18n.codeSent, !! data.warning );
 			return;
 		}
 
@@ -412,8 +412,8 @@
 		// one it must not confirm that the account exists, so the line only
 		// repeats what the visitor typed.
 		var typed = data.sent_to ? { to: data.sent_to, via: data.sent_via } : typedLogin( root );
-		showDestination( root, form, typed.to, data.sent_to ? SmartLogin.i18n.sentTo : SmartLogin.i18n.sentToMaybe, typed.via, data.sent_to ? '' : 'login' );
-		showMessage( root, data.sent_to ? SmartLogin.i18n.codeSent : ( typed.to ? '' : data.message ), false );
+		showDestination( root, form, typed.to, data.warning ? '%s' : ( data.sent_to ? SmartLogin.i18n.sentTo : SmartLogin.i18n.sentToMaybe ), typed.via, data.sent_to ? '' : 'login' );
+		showMessage( root, data.warning || ( data.sent_to ? SmartLogin.i18n.codeSent : ( typed.to ? '' : data.message ) ), !! data.warning );
 	}
 
 	function enterVerifyStep( root, userId, resendAvailableMs, opts ) {
@@ -425,7 +425,7 @@
 		resetOtp( root, form );
 		startResendCooldown( root, resendAvailableMs );
 		startExpiry( form, data.code_expires_in );
-		showDestination( root, form, data.sent_to, SmartLogin.i18n.sentTo, data.sent_via, opts.back );
+		showDestination( root, form, data.sent_to, data.warning ? '%s' : SmartLogin.i18n.sentTo, data.sent_via, opts.back );
 
 		// The stock "we sent you an SMS" sentence only repeats the line above.
 		var intro = qs( '[data-sml-stock-intro]', root );
@@ -781,7 +781,7 @@
 								replaceToken = res.data.replace_token || '';
 								resetTurnstile( 'register' );
 								enterVerifyStep( root, res.data.user_id, res.data.resend_available, { data: res.data, back: 'register' } );
-								showMessage( root, SmartLogin.i18n.codeSent, false );
+								showMessage( root, res.data.warning || SmartLogin.i18n.codeSent, !! res.data.warning );
 							} else {
 								resetTurnstile( 'register' );
 								showMessage( root, res.data.message || SmartLogin.i18n.genericError, true );

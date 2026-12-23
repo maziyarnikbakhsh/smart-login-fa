@@ -48,9 +48,9 @@ class SML_Verification {
 	 * How new accounts are verified right now:
 	 *   'none'   — not at all; a new account is signed in straight away.
 	 *   'email'  — a code / link sent by email.
-	 *   'mobile' — an SMS code. Only takes effect once an SMS gateway is
-	 *              fully configured, so choosing it before the credentials
-	 *              are in can never leave visitors unable to register.
+	 *   'mobile' — an SMS code. Only takes effect once Smart Nik SMS is
+	 *              ready, so choosing it before that is set up can never
+	 *              leave visitors unable to register.
 	 *
 	 * @return string 'none'|'email'|'mobile'
 	 */

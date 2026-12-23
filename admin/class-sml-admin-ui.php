@@ -7,9 +7,8 @@
  * the Smart Nik UI kit (admin/assets/slui-*).
  *
  * Section array: title, desc and either 'cards' or 'tabs' (id => array( title, desc, cards )).
- * Card array: heading, desc, fields, optional 'show' (method name; the card is
- * printed only when it returns true, but its fields can always be saved),
- * 'bare' (print the fields without a card around them) and dep / dep_value.
+ * Card array: heading, desc, fields, optional 'bare' (print the fields without
+ * a card around them) and dep / dep_value.
  * Field types here: toggle, text, password, number, select, list, html. An
  * html field names a method in 'cb', called only while the page is printed.
  *
@@ -344,10 +343,6 @@ class SML_Admin_UI {
 
 	protected function render_cards( array $cards, array $s ) {
 		foreach ( $cards as $card ) {
-			if ( ! empty( $card['show'] ) && ! $this->{$card['show']}() ) {
-				continue;
-			}
-
 			if ( empty( $card['bare'] ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in dep_attrs().
 				echo '<section class="slui-card"' . self::dep_attrs( $card ) . '><div class="slui-card__head"><div><h3>' . esc_html( $card['heading'] ) . '</h3>';

@@ -761,7 +761,7 @@ JS;
 					<div class="sml-heading-line2"><?php esc_html_e( 'Password', 'smart-login' ); ?></div>
 				</div>
 				<?php
-				$sml_sms_reset  = SML_SMS::is_configured() && SML_Settings::login_allows_mobile();
+				$sml_sms_reset  = SML_SMS::is_configured( 'reset' ) && SML_Settings::login_allows_mobile();
 				$sml_forgot_mob = 'mobile' === SML_Settings::login_identifier();
 				?>
 				<p class="sml-verify-intro">

@@ -52,6 +52,7 @@ class SML_Loader {
 			SML_User_Profile::init();
 		}
 
+		SML_SMS_Hub::init();
 		SML_Registration_Handler::init();
 		SML_Login_Handler::init();
 		SML_Login_Otp::init();

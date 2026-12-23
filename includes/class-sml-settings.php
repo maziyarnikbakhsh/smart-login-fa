@@ -13,6 +13,9 @@ class SML_Settings {
 
 	const OPTION_NAME = 'sml_login_settings';
 
+	/** Gateway settings of 1.x. Nothing reads them any more (see SML_SMS_Hub::finish_upgrade()). */
+	const LEGACY_SMS = array( 'sms_provider', 'sms_api_key', 'sms_username', 'sms_sender', 'sms_template', 'sms_code_variable', 'sms_hourly_limit', 'sms_reset_template', 'sms_message', 'sms_reset_message', 'sms_site' );
+
 	/**
 	 * Default values for every field declared in the admin settings schema.
 	 *
@@ -58,17 +61,6 @@ class SML_Settings {
 
 			// Verification.
 			'verification_method'      => 'email',
-			'sms_provider'             => 'none',
-			'sms_api_key'              => '',
-			'sms_username'             => '',
-			'sms_sender'               => '',
-			'sms_template'             => '',
-			'sms_code_variable'        => 'code',
-			'sms_hourly_limit'         => 10,
-			'sms_reset_template'       => '',
-			'sms_message'              => __( "Verification code\nCode: {code}\n{site}", 'smart-login' ),
-			'sms_reset_message'        => '',
-			'sms_site'                 => '',
 			'code_length'              => 6,
 			'code_expiry_minutes'      => 10,
 			'link_expiry_minutes'      => 30,
@@ -134,6 +126,13 @@ class SML_Settings {
 	public static function get( $key, $fallback = '' ) {
 		$all = self::all();
 		return array_key_exists( $key, $all ) ? $all[ $key ] : $fallback;
+	}
+
+	/** @return array Gateway settings of 1.x that are still in the database. */
+	public static function legacy_sms() {
+		$saved = get_option( self::OPTION_NAME, array() );
+
+		return is_array( $saved ) ? array_intersect_key( $saved, array_flip( self::LEGACY_SMS ) ) : array();
 	}
 
 	/**

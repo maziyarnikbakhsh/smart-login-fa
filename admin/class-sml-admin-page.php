@@ -48,7 +48,7 @@ class SML_Admin_Page extends SML_Admin_UI {
 					array( 'key' => 'users', 'label' => __( 'Users', 'smart-login' ), 'icon' => 'users', 'hint' => __( 'Accounts and their activity', 'smart-login' ) ),
 					array( 'key' => 'form', 'label' => __( 'Login form', 'smart-login' ), 'icon' => 'form', 'group' => __( 'Settings', 'smart-login' ), 'hint' => __( 'Sign-in, registration, Google', 'smart-login' ), 'words' => implode( ' ', wp_list_pluck( $form_tabs, 'title' ) ) . ' OTP Google WooCommerce ' . __( 'Shortcode', 'smart-login' ) ),
 					array( 'key' => 'appearance', 'label' => __( 'Appearance', 'smart-login' ), 'icon' => 'brush', 'hint' => __( 'Design, logo and colors', 'smart-login' ), 'words' => __( 'Terms and conditions', 'smart-login' ) ),
-					array( 'key' => 'codes', 'label' => __( 'Codes and SMS', 'smart-login' ), 'icon' => 'code', 'hint' => __( 'Verification and SMS gateway', 'smart-login' ), 'words' => 'OTP SMS IPPanel Smart Nik SMS ' . __( 'Verification', 'smart-login' ) ),
+					array( 'key' => 'codes', 'label' => __( 'Codes and SMS', 'smart-login' ), 'icon' => 'code', 'hint' => __( 'Verification and SMS', 'smart-login' ), 'words' => 'OTP SMS Smart Nik SMS ' . __( 'Verification', 'smart-login' ) ),
 					array( 'key' => 'emails', 'label' => __( 'Emails', 'smart-login' ), 'icon' => 'mail', 'hint' => __( 'Sender and email texts', 'smart-login' ) ),
 					array( 'key' => 'security', 'label' => __( 'Security', 'smart-login' ), 'icon' => 'shield', 'hint' => __( 'Lockouts and bot protection', 'smart-login' ), 'words' => 'reCAPTCHA Turnstile' ),
 					array( 'key' => 'logs', 'label' => __( 'Logs', 'smart-login' ), 'icon' => 'list', 'hint' => __( 'SMS, email and problems', 'smart-login' ) ),
@@ -89,6 +89,21 @@ class SML_Admin_Page extends SML_Admin_UI {
 		add_action( 'wp_ajax_sml_email_preview', array( $this, 'ajax_email_preview' ) );
 	}
 
+	/**
+	 * The gateway settings of 1.x (an API key among them) are no fields any more,
+	 * so they are left out of everything sent to the browser and of exports.
+	 *
+	 * @return array
+	 */
+	public function get_all() {
+		return array_diff_key( parent::get_all(), array_flip( SML_Settings::LEGACY_SMS ) );
+	}
+
+	/** Saves the settings; what is left of 1.x stays until SML_SMS_Hub::finish_upgrade(). */
+	protected function store( array $all ) {
+		update_option( $this->cfg['option_name'], $all + SML_Settings::legacy_sms() );
+	}
+
 	/* ── panel definitions ───────────────────────────────────────────── */
 
 	// This class is built on every request (its REST routes must always exist),
@@ -119,7 +134,7 @@ class SML_Admin_Page extends SML_Admin_UI {
 				),
 				array(
 					'heading' => __( 'One-time code (OTP)', 'smart-login' ),
-					'desc'    => __( 'Let visitors sign in with a code sent to their mobile (SMS) or email instead of — or on top of — a password. The code goes by SMS when the account has an Iranian mobile number and an SMS gateway is set up (Codes and SMS → SMS gateway), otherwise by email. Nothing tells a visitor whether an account exists. Administrators can always use wp-login.php.', 'smart-login' ),
+					'desc'    => __( 'Let visitors sign in with a code sent to their mobile (SMS) or email instead of — or on top of — a password. The code goes by SMS when the account has an Iranian mobile number and Smart Nik SMS is ready (Codes and SMS → SMS), otherwise by email. Nothing tells a visitor whether an account exists. Administrators can always use wp-login.php.', 'smart-login' ),
 					'fields'  => array(
 						array(
 							'type'       => 'select',
@@ -132,7 +147,7 @@ class SML_Admin_Page extends SML_Admin_UI {
 								'second' => __( 'Password, then a code (two steps)', 'smart-login' ),
 							),
 							'dep_master' => 'loginotp',
-							'desc'       => __( 'With "Mobile number only" sign-in and no SMS gateway there is no way to deliver a code, so this stays off until a gateway is configured.', 'smart-login' ),
+							'desc'       => __( 'With "Mobile number only" sign-in there is no way to deliver a code until Smart Nik SMS is ready, so this stays off until then.', 'smart-login' ),
 						),
 						array(
 							'type'  => 'toggle',
@@ -458,137 +473,60 @@ class SML_Admin_Page extends SML_Admin_UI {
 	}
 
 	/**
-	 * SMS gateway settings. Three cards can take the place of each other, decided
-	 * while the page is printed: a note (Iran is not an allowed country), the
-	 * status of the Smart Nik SMS plugin (it delivers the codes), and this
-	 * plugin's own gateway. The fields of a card that is not shown keep their
-	 * saved values.
+	 * How codes reach a mobile number. There is nothing to fill in here: a note
+	 * while Iran is not an allowed country, otherwise the state of Smart Nik SMS.
 	 */
 	protected function panel_sms() {
-		$all      = implode( ',', array_diff( array_keys( SML_SMS::providers() ), array( 'none' ) ) );
-		$patterns = 'kavenegar,ippanel_ws,farazsms,ippanel,melipayamak';
-
 		return array(
-			'title' => __( 'SMS gateway', 'smart-login' ),
-			'desc'  => __( 'Sends verification and password-reset codes by SMS to Iranian mobile numbers.', 'smart-login' ),
+			'title' => __( 'SMS', 'smart-login' ),
+			'desc'  => __( 'Verification and password-reset codes for Iranian mobile numbers are sent by the Smart Nik SMS plugin.', 'smart-login' ),
 			'cards' => array(
 				array(
 					'bare'   => true,
-					'show'   => 'sms_needs_iran',
-					'fields' => array( array( 'type' => 'html', 'cb' => 'sms_iran_note_html' ) ),
-				),
-				array(
-					'bare'   => true,
-					'show'   => 'sms_hub_shown',
-					'fields' => array( array( 'type' => 'html', 'cb' => 'sms_hub_html' ) ),
-				),
-				array(
-					'heading' => __( 'Gateway', 'smart-login' ),
-					'desc'    => __( 'Choose your SMS provider and enter its credentials, then use the test box to check them. Codes only go to numbers the gateway can reach: Iranian (+98) ones.', 'smart-login' ),
-					'show'    => 'sms_own_gateway_shown',
-					'fields'  => array(
-						array(
-							'type'       => 'select',
-							'name'       => 'sms_provider',
-							'label'      => __( 'SMS gateway', 'smart-login' ),
-							'options'    => SML_SMS::providers(),
-							'dep_master' => 'smsprov',
-						),
-						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_username', 'label' => __( 'Username', 'smart-login' ), 'desc' => __( 'Melipayamak only.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'melipayamak' ),
-						array( 'type' => 'password', 'name' => 'sms_api_key', 'label' => __( 'API key', 'smart-login' ), 'secret' => true, 'desc' => __( 'IPPanel: the API token (sent as the Authorization header). For Melipayamak this is the account password or API key. Stored with autoload disabled and never rendered back in plaintext. Leave blank to keep the current value.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $all ),
-						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_sender', 'label' => __( 'Sender line number', 'smart-login' ), 'desc' => __( 'The line your messages are sent from. For the IPPanel web service use the international form, for example +983000505.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'ippanel_ws,farazsms,ippanel' ),
-						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_template', 'label' => __( 'Template / pattern code', 'smart-login' ), 'desc' => __( 'Kavenegar: the verification template name. IPPanel (web service), FarazSMS and IPPanel (legacy): the pattern code. Melipayamak: the bodyId of the approved template. With the IPPanel web service, a pattern code makes the code go out as a pattern message, which is delivered right away without review; leave it empty to send the message text below instead.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $patterns ),
-						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_reset_template', 'label' => __( 'Password-reset template / pattern code', 'smart-login' ), 'desc' => __( 'Optional. A separate approved template for password-reset codes; leave empty to reuse the verification template above.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $patterns ),
-						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_code_variable', 'label' => __( 'Code variable name', 'smart-login' ), 'desc' => __( 'IPPanel (web service), FarazSMS and IPPanel (legacy): the variable in your pattern that receives the code, for example code.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'ippanel_ws,farazsms,ippanel' ),
-					),
-				),
-				array(
-					'heading' => __( 'Message text', 'smart-login' ),
-					'show'    => 'sms_own_gateway_shown',
-					'dep'     => 'smsprov',
-					'dep_value' => 'ippanel_ws',
-					'fields'  => array(
-						array( 'type' => 'textarea', 'name' => 'sms_message', 'label' => __( 'Verification message text', 'smart-login' ), 'desc' => __( 'The text of the sign-up and login code message. Placeholders: {code} (or %code%), {site}, {site_name}, {expiry_minutes}. Plain text only; keep it short and leave out links. The code is a random number of the length set under Verification → Code length (6 by default). If the placeholder is missing the code is added at the end. Not used when a pattern code is set.', 'smart-login' ) ),
-						array( 'type' => 'textarea', 'name' => 'sms_reset_message', 'label' => __( 'Password-reset message text', 'smart-login' ), 'desc' => __( 'Optional. The text of the password-reset code message; leave empty to use the verification message above.', 'smart-login' ) ),
-						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_site', 'label' => __( 'Site address for messages', 'smart-login' ), 'desc' => __( 'Printed wherever a message uses {site}, for example example.com. Leave empty to use this site\'s own address.', 'smart-login' ) ),
-						array( 'type' => 'html', 'cb' => 'sms_preview_html' ),
-					),
-				),
-				array(
-					'heading' => __( 'Limit and test', 'smart-login' ),
-					'show'    => 'sms_available',
-					'fields'  => array(
-						array( 'type' => 'number', 'name' => 'sms_hourly_limit', 'label' => __( 'SMS codes per number per hour', 'smart-login' ), 'min' => 1, 'max' => 100, 'desc' => __( 'The most codes (sign-up, sign-in and password reset together) one phone number can be sent per hour, whichever account or IP asks. Protects you from SMS abuse and cost.', 'smart-login' ) ),
-						array( 'type' => 'html', 'cb' => 'test_sms_html' ),
-					),
+					'fields' => array( array( 'type' => 'html', 'cb' => 'sms_status_html' ) ),
 				),
 			),
 		);
 	}
 
-	/** Whether the Iranian gateways are of no use yet. */
-	protected function sms_needs_iran() {
-		return ! SML_SMS::iran_allowed();
-	}
+	/** The one card of the SMS tab, decided while the page is printed. */
+	protected function sms_status_html() {
+		if ( ! SML_SMS::iran_allowed() ) {
+			return '<div class="slui-source is-warn">' . self::icon( 'warn' )
+				. '<p>' . esc_html__( 'SMS only goes to Iranian mobile numbers. Allow Iran under General → "Allowed countries for registration" (or switch on "Iranian registration") first.', 'smart-login' ) . '</p>'
+				. '<button type="button" class="slui-btn slui-btn--sm" data-slui-goto="form:general">' . esc_html__( 'Open General', 'smart-login' ) . '</button></div>';
+		}
 
-	protected function sms_available() {
-		return SML_SMS::iran_allowed();
-	}
+		$code = SML_SMS_Hub::status();
+		$link = $code && '' !== $code['url']
+			? '<a class="slui-btn' . ( $code['ready'] ? '' : ' slui-btn--primary' ) . '" href="' . esc_url( $code['url'] ) . '">' . esc_html__( 'Open Smart Nik SMS settings', 'smart-login' ) . '</a>'
+			: '';
 
-	protected function sms_hub_shown() {
-		return SML_SMS::iran_allowed() && SML_SMS_Hub::active();
-	}
-
-	/** The plugin's own gateway is in use unless Smart Nik SMS delivers the codes. */
-	protected function sms_own_gateway_shown() {
-		return SML_SMS::iran_allowed() && ! SML_SMS_Hub::ready();
-	}
-
-	protected function sms_iran_note_html() {
-		return '<div class="slui-source is-warn">' . self::icon( 'warn' )
-			. '<p>' . esc_html__( 'SMS gateways are used for Iranian mobile numbers. Allow Iran under General → "Allowed countries for registration" (or switch on "Iranian registration") and this section opens up.', 'smart-login' ) . '</p>'
-			. '<button type="button" class="slui-btn slui-btn--sm" data-slui-goto="form:general">' . esc_html__( 'Open General', 'smart-login' ) . '</button></div>';
-	}
-
-	/**
-	 * What Smart Nik SMS does for this plugin: the panel and pattern the codes go
-	 * out with, or what is still missing before it can take over.
-	 */
-	protected function sms_hub_html() {
-		$hub  = SML_SMS_Hub::status();
-		$link = '<a class="slui-btn' . ( $hub['ready'] ? '' : ' slui-btn--primary' ) . '" href="' . esc_url( $hub['url'] ) . '">' . esc_html__( 'Open Smart Nik SMS settings', 'smart-login' ) . '</a>';
-
-		if ( ! $hub['ready'] ) {
+		if ( ! $code || ! $code['ready'] ) {
 			return '<div class="slui-source is-warn">' . self::icon( 'warn' ) . '<p><strong>'
-				. ( $hub['on']
-					? esc_html__( 'Smart Nik SMS is active but not ready yet', 'smart-login' )
-					: esc_html__( 'Smart Login is switched off in Smart Nik SMS', 'smart-login' ) )
-				. '</strong><br>'
-				. ( $hub['on']
-					? esc_html__( 'Connect an SMS panel there and choose an approved pattern with exactly one variable for verification codes. Until then the gateway below is used.', 'smart-login' )
-					: esc_html__( 'Switch it on there to send codes through its panel. Until then the gateway below is used.', 'smart-login' ) )
-				. '</p>' . $link . '</div>';
+				. ( $code ? esc_html__( 'Smart Nik SMS is not ready yet', 'smart-login' ) : esc_html__( 'Smart Nik SMS is not available', 'smart-login' ) )
+				. '</strong><br>' . esc_html( SML_SMS_Hub::missing( $code ) ) . ' '
+				. esc_html__( 'Until then codes go by email.', 'smart-login' ) . '</p>' . $link . '</div>';
+		}
+
+		$rows = '';
+		foreach ( array(
+			__( 'Sign-up and sign-in codes', 'smart-login' ) => $code,
+			__( 'Password reset codes', 'smart-login' )      => SML_SMS_Hub::status( 'reset' ),
+		) as $label => $status ) {
+			$rows .= '<dt>' . esc_html( $label ) . '</dt><dd>'
+				. ( $status && $status['ready']
+					/* translators: 1: name of the SMS panel, 2: name of the message pattern */
+					? sprintf( esc_html__( 'Panel: %1$s, pattern: %2$s', 'smart-login' ), '<bdi>' . esc_html( $status['panel'] ) . '</bdi>', '<bdi>' . esc_html( $status['pattern'] ) . '</bdi>' )
+					: esc_html__( 'Not set up', 'smart-login' ) )
+				. '</dd>';
 		}
 
 		return '<section class="slui-card"><div class="slui-card__head"><div><h3>' . esc_html__( 'Smart Nik SMS', 'smart-login' ) . '</h3>'
-			. '<p>' . esc_html__( 'Codes are sent with the panel and pattern set in Smart Nik SMS. Nothing has to be entered here.', 'smart-login' ) . '</p></div>'
+			. '<p>' . esc_html__( 'The panel, patterns, hourly limits and message report are managed there. Nothing has to be entered here.', 'smart-login' ) . '</p></div>'
 			. '<span class="slui-badge slui-badge--success">' . esc_html__( 'Connected', 'smart-login' ) . '</span></div>'
-			. '<div class="slui-card__body"><dl class="slui-dl">'
-			. '<dt>' . esc_html__( 'SMS panel', 'smart-login' ) . '</dt><dd><bdi>' . esc_html( $hub['panel'] ? $hub['panel'] : '—' ) . '</bdi></dd>'
-			. '<dt>' . esc_html__( 'Code pattern', 'smart-login' ) . '</dt><dd><bdi>' . esc_html( $hub['pattern'] ) . '</bdi></dd>'
-			. '<dt>' . esc_html__( 'Used for', 'smart-login' ) . '</dt><dd>' . esc_html__( 'Sign-up, sign-in and password-reset codes', 'smart-login' ) . '</dd>'
-			. '</dl><p class="slui-help sml-gap">' . esc_html__( 'To use a gateway of Smart Login itself, switch Smart Login off in Smart Nik SMS. Gateway settings saved earlier are kept.', 'smart-login' ) . '</p></div>'
+			. '<div class="slui-card__body"><dl class="slui-dl">' . $rows . '</dl></div>'
 			. '<div class="slui-card__foot">' . $link . '</div></section>';
-	}
-
-	/**
-	 * Live preview of the verification message with a sample code, so the
-	 * wording (and where {site} lands) can be judged before saving.
-	 */
-	protected function sms_preview_html() {
-		return '<div class="slui-field slui-field--row"><span class="slui-label">' . esc_html__( 'Preview', 'smart-login' ) . '</span><div class="slui-control">'
-			. '<div class="sml-sms" id="sml-sms-preview" dir="auto" data-site="' . esc_attr( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) . '" data-name="' . esc_attr( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) . '" data-minutes="' . (int) SML_Settings::get( 'code_expiry_minutes', 10 ) . '"></div>'
-			. '<p class="slui-help">' . esc_html__( 'Shown with a sample code. Real codes are random.', 'smart-login' ) . '</p></div></div>';
 	}
 
 	/**
@@ -700,7 +638,7 @@ class SML_Admin_Page extends SML_Admin_UI {
 			'cards' => array(
 				array(
 					'heading' => __( 'Verification method', 'smart-login' ),
-					'desc'    => __( 'Choose what new accounts must prove they own — or nothing at all. Mobile verification needs an SMS gateway (Codes and SMS → SMS gateway); until it is fully set up the site keeps verifying by email, so nobody is locked out of registering. Accounts created with Google sign-in are verified by Google and are never sent an SMS.', 'smart-login' ),
+					'desc'    => __( 'Choose what new accounts must prove they own — or nothing at all. Mobile verification needs the Smart Nik SMS plugin (Codes and SMS → SMS); until that is ready the site keeps verifying by email, so nobody is locked out of registering. Accounts created with Google sign-in are verified by Google and are never sent an SMS.', 'smart-login' ),
 					'fields'  => array(
 						array(
 							'type'       => 'select',
@@ -992,7 +930,7 @@ class SML_Admin_Page extends SML_Admin_UI {
 
 		<nav class="slui-shortcuts" aria-label="<?php esc_attr_e( 'Shortcuts', 'smart-login' ); ?>">
 			<button type="button" data-slui-goto="form:general"><?php echo self::icon( 'form' ); ?><span><strong><?php esc_html_e( 'Login form', 'smart-login' ); ?></strong><small><?php echo esc_html( $this->login_summary() ); ?></small></span></button>
-			<button type="button" data-slui-goto="codes:sms"><?php echo self::icon( 'code' ); ?><span><strong><?php esc_html_e( 'SMS gateway', 'smart-login' ); ?></strong><small><?php echo esc_html( $this->sms_summary() ); ?></small></span></button>
+			<button type="button" data-slui-goto="codes:sms"><?php echo self::icon( 'code' ); ?><span><strong><?php esc_html_e( 'SMS', 'smart-login' ); ?></strong><small><?php echo esc_html( $this->sms_summary() ); ?></small></span></button>
 			<button type="button" data-slui-goto="appearance"><?php echo self::icon( 'brush' ); ?><span><strong><?php esc_html_e( 'Form design', 'smart-login' ); ?></strong><small><?php echo esc_html( $design[ SML_Settings::form_design() ][0] ); ?></small></span></button>
 		</nav>
 
@@ -1087,8 +1025,8 @@ class SML_Admin_Page extends SML_Admin_UI {
 			$checks[] = array(
 				'done'   => SML_SMS::is_configured(),
 				'icon'   => 'code',
-				'label'  => __( 'SMS gateway', 'smart-login' ),
-				'help'   => __( 'Your settings send codes to mobile numbers, but no SMS gateway is ready yet.', 'smart-login' ),
+				'label'  => __( 'Smart Nik SMS', 'smart-login' ),
+				'help'   => __( 'Your settings send codes to mobile numbers, but Smart Nik SMS is not ready yet.', 'smart-login' ),
 				'goto'   => 'codes:sms',
 				'button' => __( 'Set up SMS', 'smart-login' ),
 			);
@@ -1118,15 +1056,9 @@ class SML_Admin_Page extends SML_Admin_UI {
 
 	/** One line on who delivers SMS codes. */
 	protected function sms_summary() {
-		if ( SML_SMS_Hub::ready() ) {
-			return __( 'Connected to Smart Nik SMS', 'smart-login' );
-		}
-		if ( ! SML_SMS::is_configured() ) {
-			return __( 'Not set up', 'smart-login' );
-		}
-		$own = SML_SMS::provider();
-
-		return $own ? SML_SMS::providers()[ $own ] : __( 'Another plugin', 'smart-login' );
+		return SML_SMS::is_configured()
+			? __( 'Connected to Smart Nik SMS', 'smart-login' )
+			: __( 'Not set up', 'smart-login' );
 	}
 
 	/** @return array<int,array{ok:bool,text:string,hint:string}> */
@@ -1911,93 +1843,6 @@ class SML_Admin_Page extends SML_Admin_UI {
 	}
 
 	/**
-	 * A self-contained "does mail even work on this site" button. It calls
-	 * wp_mail() the same way every other email in the plugin does (same
-	 * from-address/content-type filters), independent of the
-	 * registration/verification flow — so if this also fails, the cause is
-	 * the site's mailer (e.g. WP Mail SMTP) or server, not this plugin.
-	 */
-
-	/**
-	 * Phone box + button that sends a sample code through the saved SMS
-	 * settings (save first — the test reads the stored values).
-	 */
-	protected function test_sms_html() {
-		return '<div class="slui-field slui-field--row"><label class="slui-label" for="sml-test-sms-number">' . esc_html__( 'Test SMS', 'smart-login' ) . '</label><div class="slui-control">'
-			. '<div class="slui-secret"><input type="tel" class="slui-input slui-ltr" dir="ltr" id="sml-test-sms-number" placeholder="09123456789" autocomplete="off">'
-			. '<button type="button" class="slui-btn" data-sml-test="sms">' . esc_html__( 'Send test SMS', 'smart-login' ) . '</button></div>'
-			. '<p class="sml-status" role="status"></p>'
-			. '<p class="slui-help">' . esc_html__( 'Sends a sample code to this number using the saved gateway settings (save your changes first). Use an Iranian number such as 09123456789, or +<country code><number>.', 'smart-login' ) . '</p>'
-			. '</div></div>';
-	}
-
-	/**
-	 * Sends a sample code through the saved gateway settings so an admin can
-	 * confirm the credentials and template before turning mobile
-	 * verification on.
-	 *
-	 * @param WP_REST_Request $req
-	 * @return WP_REST_Response
-	 */
-	public function rest_test_sms( WP_REST_Request $req ) {
-		$raw    = SML_Iran::to_latin_digits( (string) $req->get_param( 'phone' ) );
-		$digits = preg_replace( '/\D/', '', $raw );
-		$e164   = '';
-
-		if ( 1 === preg_match( '/^09\d{9}$/', $digits ) ) {
-			$e164 = '+98' . substr( $digits, 1 );
-		} elseif ( 0 === strpos( trim( $raw ), '+' ) && strlen( $digits ) >= 8 && strlen( $digits ) <= 15 ) {
-			$e164 = '+' . $digits;
-		} elseif ( 0 === strpos( $digits, '00' ) && strlen( $digits ) >= 10 && strlen( $digits ) <= 17 ) {
-			$e164 = '+' . substr( $digits, 2 );
-		}
-
-		if ( '' === $e164 ) {
-			return rest_ensure_response(
-				array(
-					'sent'    => false,
-					'message' => __( 'Please enter a valid mobile number.', 'smart-login' ),
-				)
-			);
-		}
-
-		if ( ! SML_SMS::is_configured() ) {
-			return rest_ensure_response(
-				array(
-					'sent'    => false,
-					'message' => __( 'Fill in the gateway settings and save them first.', 'smart-login' ),
-				)
-			);
-		}
-
-		// A fresh random code of the configured length, never a fixed one.
-		$length = max( 4, min( 8, (int) SML_Settings::get( 'code_length', 6 ) ) );
-		$sample = str_pad( (string) random_int( 0, (int) ( 10 ** $length ) - 1 ), $length, '0', STR_PAD_LEFT );
-		$result = SML_SMS::send_code( $e164, $sample, false );
-
-		if ( is_wp_error( $result ) ) {
-			$data   = $result->get_error_data();
-			$detail = is_array( $data ) && ! empty( $data['detail'] ) ? $data['detail'] : $result->get_error_message();
-
-			return rest_ensure_response(
-				array(
-					'sent'    => false,
-					/* translators: %s: error detail from the SMS gateway */
-					'message' => sprintf( __( 'The gateway refused the message: %s', 'smart-login' ), $detail ),
-				)
-			);
-		}
-
-		return rest_ensure_response(
-			array(
-				'sent'    => true,
-				/* translators: %s: masked phone number */
-				'message' => sprintf( __( 'Sample code sent to %s.', 'smart-login' ), SML_SMS::mask( $e164 ) ),
-			)
-		);
-	}
-
-	/**
 	 * A "does mail even work on this site" button. It calls wp_mail() the same
 	 * way every other email in the plugin does, so if this fails too, the cause
 	 * is the site's mailer (e.g. WP Mail SMTP) or server, not this plugin.
@@ -2169,7 +2014,7 @@ class SML_Admin_Page extends SML_Admin_UI {
 			return rest_ensure_response( array( 'ok' => false, 'message' => __( 'No recognised settings found in that file.', 'smart-login' ) ) );
 		}
 
-		update_option( $this->cfg['option_name'], $all );
+		$this->store( $all );
 		do_action( 'apx_settings_saved', $all, array_keys( $incoming ), $this->cfg['slug'] );
 
 		return rest_ensure_response(
@@ -2200,16 +2045,6 @@ class SML_Admin_Page extends SML_Admin_UI {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'rest_logs_clear' ),
-				'permission_callback' => array( $this, 'rest_permission' ),
-			)
-		);
-
-		register_rest_route(
-			$this->cfg['rest_ns'],
-			'/test-sms',
-			array(
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'rest_test_sms' ),
 				'permission_callback' => array( $this, 'rest_permission' ),
 			)
 		);
@@ -2580,7 +2415,7 @@ class SML_Admin_Page extends SML_Admin_UI {
 			$all[ $name ] = $this->sanitize( $value, $field );
 		}
 
-		update_option( $this->cfg['option_name'], $all );
+		$this->store( $all );
 
 		do_action( 'apx_settings_saved', $all, array_keys( $patch ), $this->cfg['slug'] );
 

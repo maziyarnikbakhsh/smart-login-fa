@@ -289,22 +289,7 @@
 		} );
 	} );
 
-	/* ── SMS and email: preview and test ─────────────────────────────── */
-
-	( function () {
-		var out = document.getElementById( 'sml-sms-preview' );
-		if ( ! out ) { return; }
-		function draw() {
-			var text = byName( 'sms_message' ).value.replace( /<[^>]*>/g, '' ).replace( /\r\n?/g, '\n' ).slice( 0, 280 );
-			var site = ( byName( 'sms_site' ).value.trim() || out.dataset.site ).replace( /^https?:\/\//i, '' ).replace( /\/+$/, '' );
-			if ( ! /\{code\}|%code%/.test( text ) ) { text += '\n{code}'; }
-			var values = { '{code}': '123456', '%code%': '123456', '{site}': site, '{site_name}': out.dataset.name, '{expiry_minutes}': out.dataset.minutes };
-			out.textContent = text.replace( /\{code\}|%code%|\{site\}|\{site_name\}|\{expiry_minutes\}/g, function ( key ) { return values[ key ]; } );
-		}
-		root.addEventListener( 'input', function ( e ) { if ( /^sms_(message|site)$/.test( e.target.name ) ) { draw(); } } );
-		redraw.push( draw );
-		draw();
-	} )();
+	/* ── Emails: test and preview ──────────────────────────────────── */
 
 	$$( '[data-sml-test]' ).forEach( function ( btn ) {
 		btn.addEventListener( 'click', function () {
@@ -312,7 +297,7 @@
 			var note = $( '.sml-status', btn.closest( '.slui-control' ) );
 			btn.disabled = true;
 			status( note, T.sending );
-			rest( '/test-' + kind, 'POST', 'sms' === kind ? { phone: document.getElementById( 'sml-test-sms-number' ).value } : {} )
+			rest( '/test-' + kind, 'POST', {} )
 				.then( function ( d ) { status( note, d.message, !! d.sent ); } )
 				.catch( function () { status( note, T.failed, false ); } )
 				.then( function () { btn.disabled = false; } );

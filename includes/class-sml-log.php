@@ -3,7 +3,7 @@
  * Smart Login's log: what happened when an SMS or an email was sent, and other
  * problems, in one file the admin can read from Settings → Logs.
  *
- * Lines look like  [2026-11-19 10:15:30] [ERROR] [SMS] provider=ippanel_ws to=0912 *** 4567 …
+ * Lines look like  [2026-11-19 10:15:30] [ERROR] [SMS] to=0912 *** 4567 purpose=verify …
  *
  * What is written depends on Settings → Logs → "What to log":
  *   errors  problems only (the default)
@@ -125,7 +125,7 @@ class SML_Log {
 			$text
 		);
 
-		return mb_substr( trim( preg_replace( '/\s+/', ' ', $text ) ), 0, self::MAX_MESSAGE );
+		return mb_substr( trim( preg_replace( '/[ \t]+/', ' ', $text ) ), 0, self::MAX_MESSAGE );
 	}
 
 	/**
@@ -179,7 +179,7 @@ class SML_Log {
 			$chunk = (string) stream_get_contents( $fh );
 			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 
-			$lines = array_reverse( preg_split( '/\R/', $chunk, -1, PREG_SPLIT_NO_EMPTY ) );
+			$lines = array_reverse( preg_split( '/\r?\n/', $chunk, -1, PREG_SPLIT_NO_EMPTY ) );
 			foreach ( $lines as $line ) {
 				$entry = self::parse( $line );
 

@@ -156,7 +156,7 @@ class SML_Registration_Handler {
 		$phone_e164 = $has_phone ? '+' . preg_replace( '/\D/', '', $phone_dial ) . preg_replace( '/^0/', '', $phone_number ) : '';
 
 		if ( $mobile_mode && $has_phone ) {
-			// The gateways are Iranian: a number from elsewhere cannot get a code
+			// SMS only reaches Iranian numbers: one from elsewhere cannot get a code
 			// by SMS, so that visitor verifies by email instead.
 			if ( ! $email_given && ! SML_SMS::can_send_to( $phone_e164 ) ) {
 				wp_send_json_error( array( 'message' => __( 'SMS verification is only available for Iranian mobile numbers. Please enter an email address instead.', 'smart-login' ) ) );
@@ -274,6 +274,13 @@ class SML_Registration_Handler {
 		$user   = get_user_by( 'id', $user_id );
 		$sent   = SML_Verification::deliver( $user, $issued, false, $redirect_to );
 
+		$warning = '';
+		if ( SML_SMS::is_uncertain( $sent ) ) {
+			// It may still arrive, so the account and its code stay.
+			$warning = $sent->get_error_message();
+			$sent    = 'sms';
+		}
+
 		if ( is_wp_error( $sent ) ) {
 			// No code reached them, so don't leave a dead unverified account
 			// behind: they can simply submit the form again.
@@ -289,6 +296,7 @@ class SML_Registration_Handler {
 		wp_send_json_success(
 			SML_Verification::destination( $user, $sent, false ) + array(
 				'channel'          => $sent,
+				'warning'          => $warning,
 				'replace_token'    => $replace_token,
 				'code_expires_in'  => SML_Verification::code_lifetime(),
 				'user_id'          => $user_id,
