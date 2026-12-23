@@ -4,7 +4,7 @@ Tags: login, registration, email verification, security, woocommerce
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.41.0
+Stable tag: 1.42.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,10 @@ After changing any caching configuration, purge the cache and test in a private/
 4. Place `[smart_login_form]` on any page or post.
 
 == Changelog ==
+
+= 1.42.0 =
+* Added: a logo above the form (Appearance → Logo): the site's own logo or another image from the media library, with a maximum height. Off by default.
+* Fixed: the "Download settings JSON" and "Import" buttons did nothing.
 
 = 1.41.0 =
 * Added: a new "Appearance" settings panel with four form designs: Minimal (plain boxes, labels stay fixed above them), Google style (the label moves up onto the border), Soft (rounded card) and Two columns (a panel in the button color with your own title and text). Minimal is the default and differs slightly from the earlier look, where the labels moved.

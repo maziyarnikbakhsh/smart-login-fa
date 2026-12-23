@@ -132,6 +132,39 @@ JS;
 	}
 
 	/**
+	 * The logo above the form: the site's own or a chosen image.
+	 *
+	 * @return string '' when switched off or when there is no image.
+	 */
+	protected static function logo_html() {
+		$source = SML_Settings::get( 'form_logo' );
+		$id     = 0;
+
+		if ( 'site' === $source ) {
+			$id = (int) get_theme_mod( 'custom_logo' );
+		} elseif ( 'custom' === $source ) {
+			$id = (int) SML_Settings::get( 'form_logo_id' );
+		}
+
+		$name  = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		$image = $id ? wp_get_attachment_image(
+			$id,
+			'medium_large',
+			false,
+			array(
+				'class'   => 'sml-logo-img',
+				'alt'     => $name,
+				'loading' => 'eager',
+			)
+		) : '';
+		if ( ! $image ) {
+			return '';
+		}
+
+		return '<a class="sml-logo" href="' . esc_url( home_url( '/' ) ) . '" style="--sml-logo-height:' . (int) SML_Settings::get( 'form_logo_height', 56 ) . 'px">' . $image . '</a>';
+	}
+
+	/**
 	 * The coloured panel of the two-column design.
 	 *
 	 * @return string
@@ -311,6 +344,7 @@ JS;
 		<div class="sml-shell">
 		<div class="sml-card sml-card--logged-in sml-design-<?php echo esc_attr( SML_Settings::form_design() ); ?>" style="<?php echo esc_attr( SML_Settings::button_css_vars() ); ?>">
 			<div class="sml-main">
+			<?php echo self::logo_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php if ( 'success' === $verified_status ) : ?>
 				<div class="sml-notice sml-notice--ok"><?php esc_html_e( 'Your email has been verified. You are now logged in.', 'smart-login' ); ?></div>
 			<?php elseif ( 'error' === $verified_status ) : ?>
@@ -577,6 +611,7 @@ JS;
 				<?php echo self::brand_panel_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php endif; ?>
 			<div class="sml-main">
+			<?php echo self::logo_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php if ( $verified_status ) : ?>
 				<?php if ( 'success' === $verified_status ) : ?>
 					<div class="sml-notice sml-notice--ok"><?php esc_html_e( 'Your email has been verified. You are now logged in.', 'smart-login' ); ?></div>

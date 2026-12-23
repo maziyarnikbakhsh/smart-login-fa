@@ -1122,3 +1122,26 @@
 	color: var(--sml-muted);
 }
 .sml-terms a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Logo above the form ── */
+.sml-card .sml-logo {
+	display: flex;
+	justify-content: center;
+	width: fit-content;
+	max-width: 100%;
+	margin: 0 auto 20px;
+	text-decoration: none;
+	box-shadow: none;
+}
+.sml-card .sml-logo .sml-logo-img {
+	display: block;
+	width: auto !important;
+	height: auto !important;
+	max-width: 100% !important;
+	max-height: var(--sml-logo-height, 56px) !important;
+	margin: 0 !important;
+	object-fit: contain;
+}
+/* An SVG may carry no size of its own, so it is given the full height. */
+.sml-card .sml-logo .sml-logo-img[src$=".svg"] { height: var(--sml-logo-height, 56px) !important; }
+.sml-design-split .sml-logo { margin-inline: 0 auto; }

@@ -341,6 +341,39 @@ class SML_Admin_Page extends APX_Admin_Page {
 					),
 				),
 				array(
+					'heading' => __( 'Logo', 'smart-login' ),
+					'fields'  => array(
+						array(
+							'type'       => 'select',
+							'name'       => 'form_logo',
+							'label'      => __( 'Logo above the form', 'smart-login' ),
+							'dep_master' => 'formlogo',
+							'options'    => array(
+								'none'   => __( 'No logo', 'smart-login' ),
+								'site'   => __( 'Site logo', 'smart-login' ),
+								'custom' => __( 'Another image', 'smart-login' ),
+							),
+							'desc'       => __( '"Site logo" is the one set in your theme (Appearance → Customize or the Site Editor). Without one nothing is shown.', 'smart-login' ),
+						),
+						array(
+							'type'      => 'image',
+							'name'      => 'form_logo_id',
+							'label'     => __( 'Logo image', 'smart-login' ),
+							'dep'       => 'formlogo',
+							'dep_value' => 'custom',
+						),
+						array(
+							'type'      => 'number',
+							'name'      => 'form_logo_height',
+							'label'     => __( 'Maximum logo height (pixels)', 'smart-login' ),
+							'min'       => 20,
+							'max'       => 200,
+							'dep'       => 'formlogo',
+							'dep_value' => 'site,custom',
+						),
+					),
+				),
+				array(
 					'heading' => __( 'Button colors', 'smart-login' ),
 					'desc'    => __( 'Colors of the main button (Log In, Create Account, Verify). The background color is also used for the active box and, in the two-column design, for the panel.', 'smart-login' ),
 					'fields'  => array(
@@ -2303,7 +2336,7 @@ class SML_Admin_Page extends APX_Admin_Page {
 			. '<div style="margin-top:8px;"><button type="button" class="button button-primary" id="sml-import-btn">' . esc_html__( 'Import', 'smart-login' ) . '</button> '
 			. '<span id="sml-import-status" style="font-size:13px;"></span></div>'
 			. '</div>'
-			. '<script>(function(){
+			. '<script>document.addEventListener("DOMContentLoaded", function(){
 				var R = ' . $rest . ';
 				var N = window.APX_UI.restNonce;
 				var exBtn = document.getElementById("sml-export-btn");
@@ -2358,7 +2391,7 @@ class SML_Admin_Page extends APX_Admin_Page {
 						}).then(function(){ imBtn.disabled = false; });
 					});
 				}
-			})();</script>';
+			});</script>';
 	}
 
 	/**
@@ -2432,6 +2465,11 @@ class SML_Admin_Page extends APX_Admin_Page {
 			$field = $schema[ $name ];
 
 			if ( 'password' === $field['type'] && ! empty( $field['secret'] ) && (string) $value === self::SECRET_PLACEHOLDER ) {
+				continue;
+			}
+
+			// A media library ID means a different picture on another site.
+			if ( 'image' === $field['type'] && ( ! isset( $decoded['_site'] ) || home_url( '/' ) !== $decoded['_site'] ) ) {
 				continue;
 			}
 
@@ -2597,6 +2635,11 @@ class SML_Admin_Page extends APX_Admin_Page {
 			return;
 		}
 
+		if ( 'image' === $f['type'] ) {
+			$this->render_image( $f, $s );
+			return;
+		}
+
 		if ( 'design' === $f['type'] ) {
 			$this->render_design_picker( $f, $s );
 			return;
@@ -2693,6 +2736,60 @@ class SML_Admin_Page extends APX_Admin_Page {
 			echo '<p class="description">' . wp_kses_post( $f['desc'] ) . '</p>';
 		}
 		echo '</div>';
+	}
+
+	/** The settings page plus the media library, for the logo picker. */
+	public function enqueue() {
+		parent::enqueue();
+		wp_enqueue_media();
+	}
+
+	/**
+	 * An image from the media library, stored as its attachment ID.
+	 */
+	protected function render_image( array $f, array $s ) {
+		$name = $f['name'];
+		$id   = isset( $s[ $name ] ) ? absint( $s[ $name ] ) : 0;
+		$url  = $id ? (string) wp_get_attachment_image_url( $id, 'medium' ) : '';
+		?>
+		<div class="apx-row"<?php echo self::dep_attrs( $f ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+			<label for="<?php echo esc_attr( $name ); ?>-pick"><?php echo esc_html( $f['label'] ); ?></label>
+			<span data-sml-image style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+				<input type="hidden" id="<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo (int) $id; ?>" data-apx-field>
+				<img src="<?php echo esc_url( $url ); ?>" alt="" style="max-width:180px;max-height:72px;padding:6px;border:1px solid #d5d8df;border-radius:6px;box-sizing:border-box"<?php echo $url ? '' : ' hidden'; ?>>
+				<button type="button" class="button button-secondary" id="<?php echo esc_attr( $name ); ?>-pick" data-pick><?php esc_html_e( 'Choose image', 'smart-login' ); ?></button>
+				<button type="button" class="button button-secondary" data-remove<?php echo $url ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'smart-login' ); ?></button>
+			</span>
+		</div>
+		<script>
+		document.addEventListener( 'DOMContentLoaded', function () {
+			var box = document.getElementById( <?php echo wp_json_encode( $name ); ?> ).parentNode;
+			var input = box.querySelector( 'input' ), img = box.querySelector( 'img' ), remove = box.querySelector( '[data-remove]' );
+			var saved = { id: input.value, url: img.getAttribute( 'src' ) };
+			var frame;
+			function show( url ) { if ( url ) { img.src = url; } img.hidden = ! url; remove.hidden = ! url; }
+			function set( id, url ) { input.value = id; show( url ); input.dispatchEvent( new Event( 'change', { bubbles: true } ) ); saved[ 'url' + id ] = url; }
+			box.querySelector( '[data-pick]' ).addEventListener( 'click', function () {
+				if ( ! frame ) {
+					frame = wp.media( { title: <?php echo wp_json_encode( $f['label'] ); ?>, library: { type: 'image' }, multiple: false } );
+					frame.on( 'select', function () {
+						var a = frame.state().get( 'selection' ).first().toJSON();
+						set( a.id, a.sizes && a.sizes.medium ? a.sizes.medium.url : a.url );
+					} );
+				}
+				frame.open();
+			} );
+			remove.addEventListener( 'click', function () { set( 0, '' ); } );
+			var discard = document.querySelector( '.apx-savebar__discard' );
+			if ( discard ) {
+				discard.addEventListener( 'click', function () {
+					// The kit has put the last saved ID back; show its picture again.
+					setTimeout( function () { show( input.value === saved.id ? saved.url : saved[ 'url' + input.value ] ); }, 0 );
+				} );
+			}
+		} );
+		</script>
+		<?php
 	}
 
 	/**
@@ -2972,6 +3069,11 @@ class SML_Admin_Page extends APX_Admin_Page {
 				return '';
 			}
 			return $hex ? $hex : SML_Settings::defaults()[ $field['name'] ];
+		}
+
+		if ( 'image' === $field['type'] ) {
+			$id = absint( $value );
+			return $id && 'attachment' === get_post_type( $id ) && wp_attachment_is( 'image', $id ) ? $id : 0;
 		}
 
 		if ( 'design' === $field['type'] ) {
