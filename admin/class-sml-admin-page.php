@@ -36,6 +36,7 @@ class SML_Admin_Page extends APX_Admin_Page {
 				'group' => __( 'Setup', 'smart-login' ),
 				'items' => array(
 					array( 'key' => 'general', 'label' => __( 'General', 'smart-login' ), 'icon' => 'gear' ),
+					array( 'key' => 'appearance', 'label' => __( 'Appearance', 'smart-login' ), 'icon' => 'brush' ),
 					array( 'key' => 'social', 'label' => __( 'Social Login', 'smart-login' ), 'icon' => 'key' ),
 					array( 'key' => 'verification', 'label' => __( 'Verification', 'smart-login' ), 'icon' => 'check' ),
 					array( 'key' => 'sms', 'label' => __( 'SMS gateway', 'smart-login' ), 'icon' => 'cloud' ),
@@ -56,6 +57,7 @@ class SML_Admin_Page extends APX_Admin_Page {
 			'dashboard'    => $this->panel_dashboard(),
 			'users'        => $this->panel_users(),
 			'general'      => $this->panel_general(),
+			'appearance'   => $this->panel_appearance(),
 			'social'       => $this->panel_social(),
 			'verification' => $this->panel_verification(),
 			'sms'          => $this->panel_sms(),
@@ -223,14 +225,6 @@ class SML_Admin_Page extends APX_Admin_Page {
 					),
 				),
 				array(
-					'heading' => __( 'Button appearance', 'smart-login' ),
-					'desc'    => __( 'Colors for the primary button (Log In, Create Account, Verify). Secondary buttons and links are unaffected.', 'smart-login' ),
-					'fields'  => array(
-						array( 'type' => 'color', 'name' => 'button_bg_color', 'label' => __( 'Button background color', 'smart-login' ) ),
-						array( 'type' => 'color', 'name' => 'button_text_color', 'label' => __( 'Button text color', 'smart-login' ) ),
-					),
-				),
-				array(
 					'heading' => __( 'Shortcode & form page', 'smart-login' ),
 					'fields'  => array(
 						array(
@@ -299,6 +293,76 @@ class SML_Admin_Page extends APX_Admin_Page {
 							'label'       => __( 'Blocked domains', 'smart-login' ),
 							'help'        => __( 'One domain per line, e.g. mailinator.com — no @ sign.', 'smart-login' ),
 							'placeholder' => "mailinator.com\nguerrillamail.com\n10minutemail.com",
+						),
+					),
+				),
+			),
+		);
+	}
+
+	/**
+	 * How the form looks: its design, the button colours and the small print.
+	 */
+	protected function panel_appearance() {
+		return array(
+			'title'    => __( 'Appearance', 'smart-login' ),
+			'desc'     => __( 'The look of the login and registration form. Fonts always come from your theme.', 'smart-login' ),
+			'sections' => array(
+				array(
+					'heading' => __( 'Form design', 'smart-login' ),
+					'fields'  => array(
+						array(
+							'type'    => 'design',
+							'name'    => 'form_design',
+							'label'   => __( 'Form design', 'smart-login' ),
+							'options' => array(
+								'minimal' => array( __( 'Minimal', 'smart-login' ), __( 'Plain boxes with fixed labels above them', 'smart-login' ) ),
+								'google'  => array( __( 'Google style', 'smart-login' ), __( 'Outlined boxes; the label moves up onto the border', 'smart-login' ) ),
+								'soft'    => array( __( 'Soft', 'smart-login' ), __( 'Rounded card with a shadow and filled boxes', 'smart-login' ) ),
+								'split'   => array( __( 'Two columns', 'smart-login' ), __( 'A panel in the button color beside the form', 'smart-login' ) ),
+							),
+						),
+						array(
+							'type'      => 'text',
+							'name'      => 'design_panel_title',
+							'label'     => __( 'Panel title', 'smart-login' ),
+							'desc'      => __( 'Shown on the colored panel under the site name. Leave empty for "Welcome".', 'smart-login' ),
+							'dep'       => 'formdesign',
+							'dep_value' => 'split',
+						),
+						array(
+							'type'      => 'text',
+							'name'      => 'design_panel_text',
+							'label'     => __( 'Panel text', 'smart-login' ),
+							'desc'      => __( 'One or two sentences under the title. Leave empty for the standard text. Hidden where the form is narrow, for example on phones.', 'smart-login' ),
+							'dep'       => 'formdesign',
+							'dep_value' => 'split',
+						),
+					),
+				),
+				array(
+					'heading' => __( 'Button colors', 'smart-login' ),
+					'desc'    => __( 'Colors of the main button (Log In, Create Account, Verify). The background color is also used for the active box and, in the two-column design, for the panel.', 'smart-login' ),
+					'fields'  => array(
+						array( 'type' => 'color', 'name' => 'button_bg_color', 'label' => __( 'Button background color', 'smart-login' ) ),
+						array( 'type' => 'color', 'name' => 'button_text_color', 'label' => __( 'Button text color', 'smart-login' ) ),
+						array( 'type' => 'color', 'name' => 'button_hover_color', 'label' => __( 'Button color on hover', 'smart-login' ), 'auto' => 'button_bg_color', 'desc' => __( 'On "Automatic" a slightly different shade of the background color is used.', 'smart-login' ) ),
+					),
+				),
+				array(
+					'heading' => __( 'Terms and conditions', 'smart-login' ),
+					'fields'  => array(
+						array(
+							'type'  => 'toggle',
+							'name'  => 'form_terms_note',
+							'label' => __( 'Show a terms and conditions note under the form', 'smart-login' ),
+							'desc'  => __( '"By signing in or creating an account on this site you accept its terms and conditions."', 'smart-login' ),
+						),
+						array(
+							'type'  => 'page_select',
+							'name'  => 'terms_page_id',
+							'label' => __( 'Terms and conditions page', 'smart-login' ),
+							'desc'  => __( 'The note links to this page. Without one it is shown as plain text.', 'smart-login' ),
 						),
 					),
 				),
@@ -2529,20 +2593,12 @@ class SML_Admin_Page extends APX_Admin_Page {
 		}
 
 		if ( 'color' === $f['type'] ) {
-			$name = $f['name'];
-			$val  = isset( $s[ $name ] ) && sanitize_hex_color( $s[ $name ] ) ? $s[ $name ] : '#000000';
-			echo '<div class="apx-row">';
-			printf( '<label for="%1$s">%2$s</label>', esc_attr( $name ), esc_html( $f['label'] ) );
-			printf(
-				'<input type="color" id="%1$s" name="%1$s" value="%2$s" style="width:60px;height:36px;padding:2px;cursor:pointer" data-apx-field oninput="document.getElementById(\'%1$s-hex\').textContent=this.value">',
-				esc_attr( $name ),
-				esc_attr( $val )
-			);
-			printf( ' <code id="%1$s-hex">%2$s</code>', esc_attr( $name ), esc_html( $val ) );
-			if ( $f['desc'] ) {
-				echo '<p class="description">' . wp_kses_post( $f['desc'] ) . '</p>'; // phpcs:ignore
-			}
-			echo '</div>';
+			$this->render_color( $f, $s );
+			return;
+		}
+
+		if ( 'design' === $f['type'] ) {
+			$this->render_design_picker( $f, $s );
 			return;
 		}
 
@@ -2609,6 +2665,119 @@ class SML_Admin_Page extends APX_Admin_Page {
 		}
 
 		parent::render_field( $f, $s );
+	}
+
+	/**
+	 * A colour picker with its hex code. With 'auto' => 'other_field' the value
+	 * may also be empty ("Automatic"); the swatch then shows that other colour.
+	 */
+	protected function render_color( array $f, array $s ) {
+		$name = $f['name'];
+		$auto = ! empty( $f['auto'] ) ? $f['auto'] : '';
+		$val  = isset( $s[ $name ] ) ? (string) sanitize_hex_color( $s[ $name ] ) : '';
+		if ( '' === $val && ! $auto ) {
+			$val = '#000000';
+		}
+
+		echo '<div class="apx-row" data-sml-color' . ( $auto ? ' data-auto="' . esc_attr( $auto ) . '"' : '' ) . '>';
+		printf( '<label for="%1$s-pick">%2$s</label>', esc_attr( $name ), esc_html( $f['label'] ) );
+		echo '<span style="display:flex;align-items:center;gap:10px">';
+		printf( '<input type="hidden" id="%1$s" name="%1$s" value="%2$s" data-apx-field>', esc_attr( $name ), esc_attr( $val ) );
+		printf( '<input type="color" id="%1$s-pick" value="%2$s" style="width:60px;height:36px;padding:2px;cursor:pointer">', esc_attr( $name ), esc_attr( $val ? $val : '#000000' ) );
+		echo ' <code data-hex></code>';
+		if ( $auto ) {
+			echo ' <button type="button" class="button button-secondary" data-reset>' . esc_html__( 'Automatic', 'smart-login' ) . '</button>';
+		}
+		echo '</span>';
+		if ( $f['desc'] ) {
+			echo '<p class="description">' . wp_kses_post( $f['desc'] ) . '</p>';
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * The form designs as small drawings, tinted with the chosen button colours.
+	 */
+	protected function render_design_picker( array $f, array $s ) {
+		$name = $f['name'];
+		$val  = SML_Settings::form_design();
+		?>
+		<style>
+		.sml-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; max-width: 860px; margin: 8px 0 18px; }
+		.sml-designs button { display: flex; flex-direction: column; gap: 3px; padding: 10px 10px 12px; text-align: start; font: inherit; color: inherit; background: #fff; border: 1px solid #d5d8df; border-radius: 8px; cursor: pointer; }
+		.sml-designs button:hover { border-color: #8c93a5; }
+		.sml-designs button[aria-checked="true"] { border-color: #4d5fd6; box-shadow: 0 0 0 1px #4d5fd6; }
+		.sml-designs button:focus-visible { outline: 2px solid #4d5fd6; outline-offset: 2px; }
+		.sml-designs small { font-size: 12px; line-height: 1.6; color: #6b7080; }
+		.sml-dz { display: flex; height: 118px; margin-bottom: 7px; background: #f4f5f7; border-radius: 5px; align-items: center; justify-content: center; overflow: hidden; }
+		.sml-dz-card { display: flex; flex-direction: column; justify-content: center; gap: 7px; width: 100px; padding: 10px; box-sizing: border-box; background: #fff; }
+		.sml-dz i { display: block; box-sizing: border-box; }
+		.sml-dz .h { width: 44%; height: 5px; margin: 0 auto; background: #3a3f4b; border-radius: 2px; }
+		.sml-dz .l { width: 34%; height: 3px; margin-bottom: -4px; background: #9aa0ad; }
+		.sml-dz .f { position: relative; height: 15px; border: 1px solid #c3c7d0; }
+		.sml-dz .b { height: 15px; background: var(--dz-bg); }
+		.sml-dz .b::after { content: ""; display: block; width: 30%; height: 3px; margin: 6px auto; background: var(--dz-fg); }
+		.sml-dz--google .f, .sml-dz--google .b { border-radius: 3px; }
+		.sml-dz--google .f::before { content: ""; position: absolute; top: -3px; inset-inline-start: 6px; width: 30%; height: 4px; background: #9aa0ad; box-shadow: 0 0 0 2px #fff; }
+		.sml-dz--soft .sml-dz-card { border-radius: 10px; box-shadow: 0 5px 14px rgba(20, 24, 40, .16); }
+		.sml-dz--soft .f { background: #eceef3; border: 0; border-radius: 5px; }
+		.sml-dz--soft .b { border-radius: 5px; }
+		.sml-dz--split .sml-dz-card { width: 88px; height: 90px; }
+		.sml-dz--split .sml-dz-side { width: 58px; height: 90px; background: var(--dz-bg); border-start-start-radius: 6px; border-end-start-radius: 6px; }
+		.sml-dz--split .sml-dz-side::before { content: ""; display: block; width: 28px; height: 5px; margin: 62px 9px 0; background: var(--dz-fg); }
+		.sml-dz--split .h { margin: 0; }
+		.sml-dz--split .f { border-width: 0 0 1px; }
+		.sml-dz--split .b { border-radius: 3px; }
+		</style>
+		<div class="sml-designs-wrap">
+			<input type="hidden" id="<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $val ); ?>" data-apx-field data-apx-dep-master="formdesign">
+			<div class="sml-designs" role="radiogroup" aria-label="<?php echo esc_attr( $f['label'] ); ?>" data-sml-designs="<?php echo esc_attr( $name ); ?>">
+				<?php foreach ( $f['options'] as $key => $text ) : ?>
+					<button type="button" role="radio" data-value="<?php echo esc_attr( $key ); ?>" aria-checked="<?php echo $key === $val ? 'true' : 'false'; ?>">
+						<span class="sml-dz sml-dz--<?php echo esc_attr( $key ); ?>" aria-hidden="true">
+							<?php if ( 'split' === $key ) : ?><i class="sml-dz-side"></i><?php endif; ?>
+							<span class="sml-dz-card"><i class="h"></i><?php echo 'minimal' === $key ? '<i class="l"></i>' : ''; ?><i class="f"></i><?php echo 'minimal' === $key ? '<i class="l"></i>' : ''; ?><i class="f"></i><i class="b"></i></span>
+						</span>
+						<strong><?php echo esc_html( $text[0] ); ?></strong>
+						<small><?php echo esc_html( $text[1] ); ?></small>
+					</button>
+				<?php endforeach; ?>
+			</div>
+		</div>
+		<script>
+		document.addEventListener( 'DOMContentLoaded', function () {
+			var auto = <?php echo wp_json_encode( __( 'Automatic', 'smart-login' ) ); ?>;
+			var picker = document.querySelector( '[data-sml-designs]' );
+			var field = document.getElementById( picker.getAttribute( 'data-sml-designs' ) );
+			var colors = [].slice.call( document.querySelectorAll( '[data-sml-color]' ) );
+			function store( row ) { return row.querySelector( '[data-apx-field]' ); }
+			function set( el, value ) { el.value = value; el.dispatchEvent( new Event( 'change', { bubbles: true } ) ); draw(); }
+			function draw() {
+				[].forEach.call( picker.children, function ( b ) { b.setAttribute( 'aria-checked', b.getAttribute( 'data-value' ) === field.value ? 'true' : 'false' ); } );
+				colors.forEach( function ( row ) {
+					var v = store( row ).value;
+					var from = row.getAttribute( 'data-auto' );
+					row.querySelector( '[type="color"]' ).value = v || document.getElementById( from ).value;
+					row.querySelector( '[data-hex]' ).textContent = v || auto;
+				} );
+				picker.style.setProperty( '--dz-bg', document.getElementById( 'button_bg_color' ).value );
+				picker.style.setProperty( '--dz-fg', document.getElementById( 'button_text_color' ).value );
+			}
+			picker.addEventListener( 'click', function ( e ) {
+				var b = e.target.closest( 'button' );
+				if ( b ) { set( field, b.getAttribute( 'data-value' ) ); }
+			} );
+			colors.forEach( function ( row ) {
+				row.querySelector( '[type="color"]' ).addEventListener( 'input', function () { set( store( row ), this.value ); } );
+				var reset = row.querySelector( '[data-reset]' );
+				if ( reset ) { reset.addEventListener( 'click', function () { set( store( row ), '' ); } ); }
+			} );
+			var discard = document.querySelector( '.apx-savebar__discard' );
+			if ( discard ) { discard.addEventListener( 'click', function () { setTimeout( draw, 0 ); } ); }
+			draw();
+		} );
+		</script>
+		<?php
 	}
 
 	/**
@@ -2799,7 +2968,14 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 		if ( 'color' === $field['type'] ) {
 			$hex = sanitize_hex_color( (string) $value );
+			if ( '' === (string) $value && ! empty( $field['auto'] ) ) {
+				return '';
+			}
 			return $hex ? $hex : SML_Settings::defaults()[ $field['name'] ];
+		}
+
+		if ( 'design' === $field['type'] ) {
+			return isset( $field['options'][ (string) $value ] ) ? (string) $value : SML_Settings::defaults()[ $field['name'] ];
 		}
 
 		if ( 'countries' === $field['type'] ) {

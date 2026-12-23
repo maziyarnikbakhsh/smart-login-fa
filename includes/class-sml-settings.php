@@ -28,6 +28,12 @@ class SML_Settings {
 			'allowed_countries'        => SML_Countries::default_allowed_csv(),
 			'button_bg_color'          => '#111114',
 			'button_text_color'        => '#ffffff',
+			'button_hover_color'       => '',
+			'form_design'              => 'minimal',
+			'design_panel_title'       => '',
+			'design_panel_text'        => '',
+			'form_terms_note'          => 0,
+			'terms_page_id'            => 0,
 			'block_disposable_emails'  => 1,
 			'disposable_email_domains' => implode( "\n", SML_Disposable_Email::default_domains() ),
 			'allowed_login_roles'      => '',
@@ -125,6 +131,39 @@ class SML_Settings {
 	public static function get( $key, $fallback = '' ) {
 		$all = self::all();
 		return array_key_exists( $key, $all ) ? $all[ $key ] : $fallback;
+	}
+
+	/**
+	 * The look of the form.
+	 *
+	 * @return string 'minimal'|'google'|'soft'|'split'
+	 */
+	public static function form_design() {
+		$value = (string) self::get( 'form_design', 'minimal' );
+
+		return in_array( $value, array( 'google', 'soft', 'split' ), true ) ? $value : 'minimal';
+	}
+
+	/**
+	 * The button colours as CSS custom properties, for a style attribute.
+	 *
+	 * @return string e.g. "--sml-accent:#111114;--sml-accent-fg:#ffffff;" (unescaped).
+	 */
+	public static function button_css_vars() {
+		$css = '';
+
+		foreach ( array(
+			'button_bg_color'    => '--sml-accent',
+			'button_text_color'  => '--sml-accent-fg',
+			'button_hover_color' => '--sml-accent-hover',
+		) as $key => $property ) {
+			$color = sanitize_hex_color( (string) self::get( $key ) );
+			if ( $color ) {
+				$css .= $property . ':' . $color . ';';
+			}
+		}
+
+		return $css;
 	}
 
 	/**

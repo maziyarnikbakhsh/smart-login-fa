@@ -491,7 +491,9 @@
 
 .sml-hp-field {
 	position: absolute !important;
-	left: -9999px !important;
+	left: 0 !important;
+	clip-path: inset(50%) !important;
+	pointer-events: none !important;
 	width: 1px;
 	height: 1px;
 	overflow: hidden;
@@ -728,12 +730,12 @@
 	font-weight: 600;
 	line-height: 1.3;
 	text-align: center;
-	transition: opacity 0.15s ease;
+	transition: background-color 0.15s ease;
 }
 
 .sml-login-button--solid:hover,
 .sml-login-button--solid:focus {
-	opacity: 0.88;
+	background: var(--sml-accent-hover, color-mix(in srgb, var(--sml-accent, #111114) 86%, #808080));
 	color: var(--sml-accent-fg, #ffffff);
 }
 
@@ -789,3 +791,334 @@
 	white-space: nowrap;
 	color: var(--sml-fg);
 }
+
+/* ---------------------------------------------------------------
+ * Form designs (Settings → Appearance), one class on the card each:
+ * minimal, google, soft, split. They only override the base sheet above.
+ * ------------------------------------------------------------- */
+.sml-card {
+	--sml-field-bg: var(--sml-bg);
+}
+.sml-card .sml-btn--primary:hover:not(:disabled) {
+	background: var(--sml-accent-hover, color-mix(in srgb, var(--sml-accent) 86%, #808080));
+	opacity: 1;
+}
+/* Tracking breaks the joins between Persian and Arabic letters. */
+[dir="rtl"] .sml-card .sml-field-boxed label,
+[dir="rtl"] .sml-card .sml-heading-line1,
+[dir="rtl"] .sml-card .sml-btn {
+	letter-spacing: 0 !important;
+}
+
+/* ── Minimal: plain boxes, labels stay put above them ── */
+.sml-card.sml-design-minimal .sml-field-boxed {
+	height: 46px !important;
+	margin: 30px 0 14px !important;
+}
+.sml-card.sml-design-minimal .sml-field-row .sml-field-boxed { margin-bottom: 0 !important; }
+.sml-card.sml-design-minimal.sml-design-minimal .sml-field-boxed label {
+	top: -25px !important;
+	left: 0 !important;
+	right: 0 !important;
+	transform: none !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+	color: var(--sml-fg) !important;
+	transition: none !important;
+}
+.sml-card.sml-design-minimal .sml-field-boxed > input,
+.sml-card.sml-design-minimal .sml-field-boxed > .sml-password-group,
+.sml-card.sml-design-minimal .sml-field-boxed > .sml-phone-group {
+	bottom: 12px !important;
+}
+
+/* ── Google: outlined boxes, the label moves up onto the border ── */
+.sml-card.sml-design-google {
+	--sml-radius-sm: 6px;
+	--sml-border: #c4c7cf;
+	--sml-muted: #5f6368;
+}
+.sml-design-google .sml-heading { flex-direction: column; align-items: center; gap: 4px; margin-bottom: 24px; }
+.sml-design-google .sml-heading-line1 { font-size: 23px; font-weight: 600; }
+.sml-design-google .sml-heading-line2 { font-size: 15px; }
+.sml-card.sml-design-google .sml-field-boxed {
+	margin-bottom: 18px !important;
+	border-width: 1px !important;
+	border-radius: var(--sml-radius-sm) !important;
+}
+.sml-card.sml-design-google .sml-field-boxed:focus-within {
+	border-color: var(--sml-accent) !important;
+	box-shadow: inset 0 0 0 1px var(--sml-accent) !important;
+}
+.sml-card.sml-design-google .sml-field-boxed > input,
+.sml-card.sml-design-google .sml-field-boxed > .sml-password-group,
+.sml-card.sml-design-google .sml-field-boxed > .sml-phone-group {
+	left: 14px !important;
+	right: 14px !important;
+	bottom: 16px !important;
+	font-size: 15px !important;
+}
+.sml-card.sml-design-google.sml-design-google .sml-field-boxed label {
+	inset-inline: 10px auto !important;
+	max-width: calc(100% - 20px) !important;
+	padding: 0 4px !important;
+	font-size: 15px !important;
+	font-weight: 400 !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+	line-height: 18px !important;
+	background: var(--sml-bg) !important;
+}
+.sml-card.sml-design-google.sml-design-google .sml-field-boxed:focus-within label,
+.sml-card.sml-design-google.sml-design-google .sml-field-boxed:has(input:not(:placeholder-shown)) label,
+.sml-card.sml-design-google.sml-design-google .sml-field-boxed:has(.sml-phone-group) label {
+	top: -10px !important;
+	transform: none !important;
+	font-size: 12px !important;
+}
+.sml-card.sml-design-google.sml-design-google .sml-field-boxed:focus-within label { color: var(--sml-accent) !important; }
+.sml-design-google .sml-btn { padding: 13px 16px; font-size: 15px; }
+.sml-card.sml-design-google .sml-login-tabs { margin-bottom: 22px !important; }
+
+/* ── Soft: rounded card, filled fields ── */
+.sml-card.sml-design-soft {
+	--sml-surface: #f3f4f7;
+	--sml-border: #e3e5ea;
+	--sml-muted: #6b7080;
+	--sml-field-bg: #f3f4f7;
+	--sml-radius: 22px;
+	--sml-radius-sm: 13px;
+	max-width: 440px;
+	padding: 34px 30px 30px;
+	border: 1px solid #eceef2;
+	box-shadow: 0 1px 2px rgba(20, 24, 40, 0.04), 0 18px 44px -18px rgba(20, 24, 40, 0.2);
+}
+.sml-design-soft .sml-heading {
+	flex-direction: column;
+	align-items: center;
+	gap: 5px;
+	margin-bottom: 24px;
+}
+.sml-design-soft .sml-heading-line1 { font-size: 24px; }
+.sml-design-soft .sml-heading-line2 { font-size: 14px; color: var(--sml-muted); }
+.sml-card.sml-design-soft .sml-field-boxed {
+	height: 58px !important;
+	margin-bottom: 12px !important;
+	background: var(--sml-field-bg) !important;
+	border: 1.5px solid transparent !important;
+	border-radius: var(--sml-radius-sm) !important;
+}
+.sml-card.sml-design-soft .sml-field-boxed:focus-within {
+	background: var(--sml-bg) !important;
+	border-color: var(--sml-accent) !important;
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--sml-accent) 14%, transparent) !important;
+}
+.sml-card.sml-design-soft .sml-field-boxed > input,
+.sml-card.sml-design-soft .sml-field-boxed > .sml-password-group,
+.sml-card.sml-design-soft .sml-field-boxed > .sml-phone-group,
+.sml-card.sml-design-soft .sml-field-boxed label {
+	left: 16px !important;
+	right: 16px !important;
+}
+.sml-design-soft .sml-btn { padding: 14px 18px; font-size: 15px; }
+.sml-design-soft .sml-btn--secondary { background: transparent; }
+.sml-design-soft .sml-login-tabs { padding: 4px !important; margin-bottom: 14px !important; }
+.sml-design-soft .sml-login-tab { padding: 10px !important; border-radius: 10px !important; }
+.sml-card.sml-design-soft .sml-otp-box { border-color: transparent !important; }
+.sml-card.sml-design-soft .sml-otp-box:focus {
+	background: var(--sml-bg) !important;
+	border-color: var(--sml-accent) !important;
+}
+
+/* ── Split: brand panel in the button colour beside the form ── */
+.sml-shell { container-type: inline-size; }
+.sml-card.sml-design-split {
+	--sml-radius: 16px;
+	--sml-radius-sm: 8px;
+	--sml-muted: #6f7380;
+	display: grid;
+	grid-template-columns: 1fr;
+	max-width: 900px;
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid #e4e6eb;
+}
+.sml-design-split .sml-brand {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 6px;
+	padding: 22px 24px;
+	overflow: hidden;
+	background: var(--sml-accent);
+	color: var(--sml-accent-fg);
+}
+/* Thin rings cropped by the corner, drawn in the button's text colour. */
+.sml-design-split .sml-brand::after {
+	content: "";
+	position: absolute;
+	inset-inline-end: -110px;
+	bottom: -110px;
+	width: 300px;
+	height: 300px;
+	border-radius: 50%;
+	background: repeating-radial-gradient(circle, transparent 0 34px, currentColor 34.5px 35.5px, transparent 36px);
+	opacity: 0.2;
+	pointer-events: none;
+}
+.sml-design-split .sml-brand > * { position: relative; z-index: 1; }
+.sml-design-split .sml-brand-name { font-size: 14px; font-weight: 600; }
+.sml-design-split .sml-brand-title { font-size: 20px; font-weight: 700; line-height: 1.45; }
+.sml-design-split .sml-brand-text { display: none; margin: 10px 0 0; font-size: 14.5px; line-height: 1.9; opacity: 0.85; }
+.sml-design-split .sml-main { padding: 26px 22px; min-width: 0; }
+.sml-design-split .sml-heading {
+	justify-content: flex-start;
+	margin-bottom: 20px;
+	text-align: start;
+}
+.sml-design-split .sml-heading-line1 { font-size: 22px; }
+.sml-design-split .sml-heading-line2 { font-size: 15px; color: var(--sml-muted); }
+.sml-card.sml-design-split .sml-field-boxed {
+	background: transparent !important;
+	border: 0 !important;
+	border-bottom: 1.5px solid var(--sml-border) !important;
+	border-radius: 0 !important;
+	margin-bottom: 14px !important;
+}
+.sml-card.sml-design-split .sml-field-boxed:focus-within {
+	border-bottom-color: var(--sml-accent) !important;
+	box-shadow: 0 1.5px 0 0 var(--sml-accent) !important;
+}
+.sml-card.sml-design-split .sml-field-boxed > input,
+.sml-card.sml-design-split .sml-field-boxed > .sml-password-group,
+.sml-card.sml-design-split .sml-field-boxed > .sml-phone-group,
+.sml-card.sml-design-split .sml-field-boxed label {
+	left: 2px !important;
+	right: 2px !important;
+}
+.sml-design-split .sml-field-row { gap: 20px; }
+.sml-design-split .sml-btn { padding: 13px 16px; font-size: 14.5px; }
+.sml-card.sml-design-split .sml-login-tabs {
+	gap: 22px !important;
+	padding: 0 !important;
+	background: none !important;
+	border-radius: 0 !important;
+	border-bottom: 1px solid var(--sml-border) !important;
+}
+.sml-card.sml-design-split .sml-login-tab {
+	flex: 0 0 auto !important;
+	padding: 9px 0 !important;
+	margin-bottom: -1px !important;
+	border-radius: 0 !important;
+	border-bottom: 2px solid transparent !important;
+}
+.sml-card.sml-design-split .sml-login-tab.is-active {
+	background: none !important;
+	box-shadow: none !important;
+	border-bottom-color: var(--sml-accent) !important;
+}
+/* Side by side only where the form's own column is wide enough, so it also
+   works in a narrow theme column or the My Account page. */
+@container (min-width: 560px) {
+	.sml-card.sml-design-split { grid-template-columns: 5fr 7fr; }
+	.sml-design-split .sml-brand { padding: 30px 26px 34px; min-height: 480px; }
+	.sml-design-split .sml-brand-title { font-size: 25px; }
+	.sml-design-split .sml-brand-text { display: block; }
+	.sml-design-split .sml-brand::after { width: 420px; height: 420px; inset-inline-end: -150px; bottom: -170px; }
+	.sml-design-split .sml-main { align-self: center; padding: 32px 28px; }
+}
+@container (min-width: 760px) {
+	.sml-design-split .sml-brand { padding: 36px 34px 40px; }
+	.sml-design-split .sml-brand-title { font-size: 29px; }
+	.sml-design-split .sml-main { padding: 40px 42px; }
+}
+.sml-card .sml-btn:focus-visible,
+.sml-card .sml-login-tab:focus-visible,
+.sml-card a:focus-visible {
+	outline: 2px solid var(--sml-accent);
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.sml-card *, .sml-card .sml-btn:hover { transition: none !important; }
+	.sml-card .sml-btn:hover { transform: none !important; }
+}
+/* The show/hide control sits on the box's centre line, not the text line. */
+.sml-card.sml-design-soft .sml-password-toggle { margin-top: -11px !important; }
+.sml-card.sml-design-split .sml-password-toggle { margin-top: -9px !important; }
+/* The country code is always visible, so the phone label is always raised. */
+.sml-card.sml-design-soft .sml-field-boxed:has(.sml-phone-group) label,
+.sml-card.sml-design-split .sml-field-boxed:has(.sml-phone-group) label {
+	top: 8px !important;
+	transform: none !important;
+	font-size: 10px !important;
+	font-weight: 600 !important;
+}
+.sml-card.sml-design-soft .sml-field-boxed label,
+.sml-card.sml-design-split .sml-field-boxed label { text-transform: none !important; }
+.sml-card.sml-design-soft .sml-field-boxed:focus-within label,
+.sml-card.sml-design-soft .sml-field-boxed:has(input:not(:placeholder-shown)) label,
+.sml-card.sml-design-soft .sml-field-boxed:has(.sml-phone-group) label,
+.sml-card.sml-design-split .sml-field-boxed:focus-within label,
+.sml-card.sml-design-split .sml-field-boxed:has(input:not(:placeholder-shown)) label,
+.sml-card.sml-design-split .sml-field-boxed:has(.sml-phone-group) label { font-size: 11px !important; }
+/* Phones: with a single fixed country code everything still fits on one row;
+   with a country list the base sheet's two rows stay, inside the padding. */
+@media (max-width: 480px) {
+	.sml-card.sml-design-soft { padding: 26px 20px 22px; }
+	.sml-card.sml-design-minimal .sml-field-boxed:has(select),
+	.sml-card.sml-design-google .sml-field-boxed:has(select) { height: auto !important; padding: 12px 12px 10px !important; }
+	.sml-card.sml-design-soft .sml-field-boxed:has(select) { height: auto !important; padding: 28px 16px 10px !important; }
+	.sml-card.sml-design-split .sml-field-boxed:has(select) { height: auto !important; padding: 26px 2px 8px !important; }
+	.sml-card[class*="sml-design-"] .sml-field-boxed:has(.sml-phone-dial) { padding: 0 !important; }
+	.sml-card.sml-design-minimal .sml-field-boxed:has(.sml-phone-dial) { height: 46px !important; }
+	.sml-card.sml-design-google .sml-field-boxed:has(.sml-phone-dial) { height: 54px !important; }
+	.sml-card.sml-design-soft .sml-field-boxed:has(.sml-phone-dial) { height: 58px !important; }
+	.sml-card.sml-design-split .sml-field-boxed:has(.sml-phone-dial) { height: 54px !important; }
+	.sml-card[class*="sml-design-"] .sml-field-boxed:has(.sml-phone-dial) > .sml-phone-group {
+		position: absolute !important;
+		flex-direction: row !important;
+		align-items: center !important;
+		height: 19px !important;
+	}
+	.sml-card[class*="sml-design-"] .sml-field-boxed:has(.sml-phone-dial) .sml-phone-code { border: 0 !important; padding: 0 !important; }
+	.sml-card[class*="sml-design-"] .sml-field-boxed:has(.sml-phone-dial) .sml-phone-group input { width: auto !important; height: 100% !important; }
+}
+/* The label already names the field, so the number box needs no second prompt. */
+.sml-card .sml-phone-group input::placeholder { color: transparent !important; }
+/* Digits follow straight after the country code, on right-to-left pages too. */
+.sml-card .sml-phone-group input { direction: ltr !important; text-align: left !important; }
+
+/* ── The code step ── */
+.sml-otp-label { margin-bottom: 8px; font-size: 13px; font-weight: 500; }
+.sml-card .sml-otp { margin-bottom: 14px; }
+.sml-otp-dest {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px 14px;
+	font-size: 13px;
+	line-height: 1.7;
+}
+.sml-card [hidden] { display: none !important; }
+.sml-otp-dest bdi { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sml-card .sml-countdown {
+	margin: 14px 0 18px;
+	font-weight: 500;
+	text-align: center;
+	color: var(--sml-muted);
+}
+.sml-card .sml-countdown.is-expired { color: var(--sml-error); }
+.sml-card .sml-countdown bdi { display: inline-block; min-width: 3.2em; font-variant-numeric: tabular-nums; color: var(--sml-fg); }
+.sml-resend-link { font-size: 13px; color: var(--sml-muted); }
+.sml-card .sml-terms {
+	margin: 18px 0 0;
+	font-size: 12px;
+	line-height: 1.9;
+	text-align: center;
+	color: var(--sml-muted);
+}
+.sml-terms a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

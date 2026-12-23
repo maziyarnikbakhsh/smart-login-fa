@@ -28,6 +28,8 @@ class SML_Registration_Handler {
 	 * Registrations per IP while verifying by SMS (each one sends a text).
 	 */
 	const SMS_REGISTER_LIMIT  = 10;
+	/** Transient: random token => the unverified account its browser may replace. */
+	const REPLACE_PREFIX = 'sml_replace_';
 	const SMS_REGISTER_WINDOW = 3600; // 1 hour.
 
 	public static function init() {
@@ -107,6 +109,10 @@ class SML_Registration_Handler {
 		if ( $email_given && SML_Disposable_Email::is_disposable( $email ) ) {
 			wp_send_json_error( array( 'message' => __( 'Temporary or disposable email addresses are not allowed. Please register with a permanent email address.', 'smart-login' ) ) );
 		}
+
+		// "Change number" on the code step: this browser's own unfinished
+		// account gives way to the corrected one.
+		self::discard_unfinished( isset( $_POST['replace_token'] ) ? sanitize_text_field( wp_unslash( $_POST['replace_token'] ) ) : '' );
 
 		$phone_dial = '';
 		$iran_rules = false;
@@ -277,15 +283,44 @@ class SML_Registration_Handler {
 			wp_send_json_error( array( 'message' => $sent->get_error_message() ) );
 		}
 
+		$replace_token = wp_generate_password( 32, false, false );
+		set_transient( self::REPLACE_PREFIX . $replace_token, $user_id, HOUR_IN_SECONDS );
+
 		wp_send_json_success(
-			array(
+			SML_Verification::destination( $user, $sent, false ) + array(
 				'channel'          => $sent,
+				'replace_token'    => $replace_token,
+				'code_expires_in'  => SML_Verification::code_lifetime(),
 				'user_id'          => $user_id,
 				'code_expires_at'  => $issued['code_expires_at'] * 1000,
 				'resend_available' => ( time() + (int) SML_Settings::get( 'resend_cooldown_seconds', 60 ) ) * 1000,
 				'code_length'      => (int) SML_Settings::get( 'code_length', 6 ),
 			)
 		);
+	}
+
+	/**
+	 * Deletes the account a visitor has just created but not verified, so they
+	 * can go back and correct a mistyped number or email. Needs the random
+	 * token only their browser was given, and never touches an account that
+	 * has been verified since.
+	 *
+	 * @param string $token
+	 */
+	protected static function discard_unfinished( $token ) {
+		if ( 1 !== preg_match( '/^[A-Za-z0-9]{32}$/', $token ) ) {
+			return;
+		}
+
+		$user_id = (int) get_transient( self::REPLACE_PREFIX . $token );
+		delete_transient( self::REPLACE_PREFIX . $token );
+
+		if ( ! $user_id || ! get_user_by( 'id', $user_id ) || SML_Verification::is_verified( $user_id ) || ! SML_Verification::get_row( $user_id ) ) {
+			return;
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $user_id );
 	}
 
 	public static function ajax_verify_code() {
@@ -345,6 +380,7 @@ class SML_Registration_Handler {
 		// (the forgot-password flow is enumeration-safe the same way).
 		$response = array(
 			'code_expires_at'  => ( time() + $code_expiry * MINUTE_IN_SECONDS ) * 1000,
+			'code_expires_in'  => $code_expiry * MINUTE_IN_SECONDS,
 			'resend_available' => ( time() + $cooldown_seconds ) * 1000,
 		);
 

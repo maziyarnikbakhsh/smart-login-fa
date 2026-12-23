@@ -90,6 +90,41 @@ class SML_Verification {
 	}
 
 	/**
+	 * Where a code went, for the "Code sent to …" line. Only for a visitor who
+	 * has just typed these details or passed the password check.
+	 *
+	 * @param WP_User $user
+	 * @param string  $channel 'sms'|'email'
+	 * @param bool    $mask    Hide the middle (the visitor may only know a username).
+	 * @return array{sent_to:string,sent_via:string}
+	 */
+	public static function destination( WP_User $user, $channel, $mask = true ) {
+		if ( 'sms' === $channel ) {
+			$to = self::user_e164( $user->ID );
+			$to = 0 === strpos( $to, '+98' ) ? '0' . substr( $to, 3 ) : $to;
+			if ( $mask && strlen( $to ) > 8 ) {
+				$to = substr( $to, 0, 4 ) . '***' . substr( $to, -4 );
+			}
+		} else {
+			$to = $user->user_email;
+			$at = strrpos( $to, '@' );
+			if ( $mask && $at ) {
+				$to = substr( $to, 0, min( 2, $at ) ) . '***' . substr( $to, $at );
+			}
+		}
+
+		return array(
+			'sent_to'  => $to,
+			'sent_via' => $channel,
+		);
+	}
+
+	/** @return int Seconds a new code stays valid. */
+	public static function code_lifetime() {
+		return (int) SML_Settings::get( 'code_expiry_minutes', 10 ) * MINUTE_IN_SECONDS;
+	}
+
+	/**
 	 * Which channel a code for this user goes out on.
 	 *
 	 * @param int $user_id

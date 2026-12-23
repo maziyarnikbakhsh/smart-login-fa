@@ -64,6 +64,88 @@ JS;
 	}
 
 	/**
+	 * The one-box-per-digit code input with where the code went and how long it
+	 * lasts. Both lines are filled in by the script once a code has been sent.
+	 * The first box accepts the whole code, so the phone's SMS autofill works.
+	 *
+	 * @return string
+	 */
+	protected static function code_boxes_html() {
+		$length = max( 1, (int) SML_Settings::get( 'code_length', 6 ) );
+
+		ob_start();
+		?>
+		<div class="sml-otp-label"><?php esc_html_e( 'Verification code', 'smart-login' ); ?></div>
+		<div class="sml-otp" data-sml-otp role="group" aria-label="<?php esc_attr_e( 'Verification code', 'smart-login' ); ?>" dir="ltr">
+			<?php for ( $i = 0; $i < $length; $i++ ) : ?>
+				<input
+					type="text"
+					class="sml-otp-box sml-input"
+					inputmode="numeric"
+					pattern="[0-9]*"
+					maxlength="<?php echo 0 === $i ? (int) $length : 1; ?>"
+					autocomplete="<?php echo 0 === $i ? 'one-time-code' : 'off'; ?>"
+					data-sml-otp-box
+					aria-label="<?php echo esc_attr( sprintf( /* translators: %d: digit position */ __( 'Digit %d', 'smart-login' ), $i + 1 ) ); ?>">
+			<?php endfor; ?>
+		</div>
+		<div class="sml-otp-dest" data-sml-otp-dest hidden>
+			<span data-sml-otp-dest-text></span>
+			<button type="button" class="sml-link-btn" data-sml-otp-change></button>
+		</div>
+		<p class="sml-countdown" data-sml-countdown hidden></p>
+		<?php
+		return ob_get_clean();
+	}
+
+	/**
+	 * @param string $attribute Data attribute the script finds the button by.
+	 * @return string
+	 */
+	protected static function resend_html( $attribute ) {
+		return '<p class="sml-resend-link"><span>' . esc_html__( "Didn't get the code?", 'smart-login' ) . '</span> '
+			. '<button type="button" class="sml-link-btn" ' . esc_attr( $attribute ) . '>' . esc_html__( 'Resend code', 'smart-login' ) . '</button></p>';
+	}
+
+	/**
+	 * "By signing in you accept the terms", with a link when a page is chosen.
+	 *
+	 * @return string '' when switched off.
+	 */
+	protected static function terms_html() {
+		if ( ! SML_Settings::get( 'form_terms_note' ) ) {
+			return '';
+		}
+
+		$label = esc_html__( 'terms and conditions', 'smart-login' );
+		$page  = (int) SML_Settings::get( 'terms_page_id' );
+		$url   = $page && 'publish' === get_post_status( $page ) ? get_permalink( $page ) : '';
+		if ( $url ) {
+			$label = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . $label . '</a>';
+		}
+
+		return '<p class="sml-terms">' . sprintf(
+			/* translators: %s: "terms and conditions", usually a link */
+			esc_html__( 'By signing in or creating an account on this site you accept its %s.', 'smart-login' ),
+			$label
+		) . '</p>';
+	}
+
+	/**
+	 * The coloured panel of the two-column design.
+	 *
+	 * @return string
+	 */
+	protected static function brand_panel_html() {
+		$title = trim( (string) SML_Settings::get( 'design_panel_title' ) );
+		$text  = trim( (string) SML_Settings::get( 'design_panel_text' ) );
+
+		return '<div class="sml-brand"><div class="sml-brand-name">' . esc_html( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) . '</div>'
+			. '<div><div class="sml-brand-title">' . esc_html( '' !== $title ? $title : __( 'Welcome', 'smart-login' ) ) . '</div>'
+			. '<p class="sml-brand-text">' . esc_html( '' !== $text ? $text : __( 'Sign in to see your orders and check out faster next time.', 'smart-login' ) ) . '</p></div></div>';
+	}
+
+	/**
 	 * The country-code + number box. With a single allowed country there is no
 	 * selector: the code is shown as plain text and sent along as a hidden
 	 * value, so the visitor only types the number.
@@ -226,7 +308,9 @@ JS;
 
 		ob_start();
 		?>
-		<div class="sml-card sml-card--logged-in">
+		<div class="sml-shell">
+		<div class="sml-card sml-card--logged-in sml-design-<?php echo esc_attr( SML_Settings::form_design() ); ?>" style="<?php echo esc_attr( SML_Settings::button_css_vars() ); ?>">
+			<div class="sml-main">
 			<?php if ( 'success' === $verified_status ) : ?>
 				<div class="sml-notice sml-notice--ok"><?php esc_html_e( 'Your email has been verified. You are now logged in.', 'smart-login' ); ?></div>
 			<?php elseif ( 'error' === $verified_status ) : ?>
@@ -245,6 +329,8 @@ JS;
 			</p>
 			<a class="sml-btn sml-btn--primary" href="<?php echo esc_url( $destination ); ?>"><?php esc_html_e( 'Continue', 'smart-login' ); ?></a>
 			<a class="sml-btn sml-btn--secondary" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'smart-login' ); ?></a>
+			</div>
+		</div>
 		</div>
 		<?php
 		return ob_get_clean();
@@ -319,6 +405,16 @@ JS;
 					'hide'           => __( 'Hide', 'smart-login' ),
 					'resetting'      => __( 'Resetting…', 'smart-login' ),
 					'codeSent'       => __( 'We sent you a code. Enter it below.', 'smart-login' ),
+					/* translators: %s: mobile number or email address */
+					'sentTo'         => __( 'The code was sent to %s.', 'smart-login' ),
+					/* translators: %s: mobile number, email address or username the visitor typed */
+					'sentToMaybe'    => __( 'If there is an account for %s, a code has been sent.', 'smart-login' ),
+					'changePhone'    => __( 'Change number', 'smart-login' ),
+					'changeEmail'    => __( 'Change email', 'smart-login' ),
+					/* translators: %s: time left, e.g. 1:58 */
+					'expiresIn'      => __( 'This code is valid for %s.', 'smart-login' ),
+					'codeExpired'    => __( 'This code has expired. Please request a new one.', 'smart-login' ),
+					'newCodeSent'    => __( 'We sent you a new code.', 'smart-login' ),
 					'softVerify'     => __( 'Please verify your email address to secure your account. You can also choose "Not now" and verify later.', 'smart-login' ),
 				),
 			)
@@ -470,19 +566,17 @@ JS;
 		$sml_bot_fields     = '<input type="hidden" name="sml_bot_token" data-sml-bot-token value="">'
 			. ( $sml_show_turnstile ? '<div class="sml-bot-widget" data-sml-turnstile></div>' : '' );
 
-		$button_bg   = sanitize_hex_color( SML_Settings::get( 'button_bg_color' ) );
-		$button_text = sanitize_hex_color( SML_Settings::get( 'button_text_color' ) );
-		$button_vars = '';
-		if ( $button_bg ) {
-			$button_vars .= '--sml-accent:' . $button_bg . ';';
-		}
-		if ( $button_text ) {
-			$button_vars .= '--sml-accent-fg:' . $button_text . ';';
-		}
+		$design    = SML_Settings::form_design();
+		$sml_terms = self::terms_html();
 
 		ob_start();
 		?>
-		<div class="sml-card" data-sml-root<?php echo $button_vars ? ' style="' . esc_attr( $button_vars ) . '"' : ''; ?>>
+		<div class="sml-shell">
+		<div class="sml-card sml-design-<?php echo esc_attr( $design ); ?>" data-sml-root style="<?php echo esc_attr( SML_Settings::button_css_vars() ); ?>">
+			<?php if ( 'split' === $design ) : ?>
+				<?php echo self::brand_panel_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php endif; ?>
+			<div class="sml-main">
 			<?php if ( $verified_status ) : ?>
 				<?php if ( 'success' === $verified_status ) : ?>
 					<div class="sml-notice sml-notice--ok"><?php esc_html_e( 'Your email has been verified. You are now logged in.', 'smart-login' ); ?></div>
@@ -555,6 +649,7 @@ JS;
 					<?php if ( $show_register ) : ?>
 						<a class="sml-btn sml-btn--secondary" data-sml-tab="register" href="<?php echo $register_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e( 'Create Account', 'smart-login' ); ?></a>
 					<?php endif; ?>
+					<?php echo $sml_terms; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</form>
 			</div>
 
@@ -620,6 +715,7 @@ JS;
 						<?php echo $sml_bot_fields; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<button type="submit" class="sml-btn sml-btn--primary"><?php esc_html_e( 'Create Account', 'smart-login' ); ?></button>
 						<a class="sml-btn sml-btn--secondary" data-sml-tab="login" href="<?php echo $login_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e( 'Log In', 'smart-login' ); ?></a>
+						<?php echo $sml_terms; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</form>
 				</div>
 			<?php endif; ?>
@@ -739,62 +835,47 @@ JS;
 					<input type="hidden" name="ticket" data-sml-lotp-ticket value="">
 					<input type="hidden" name="code" data-sml-otp-value value="">
 					<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>">
-					<div class="sml-otp" data-sml-otp role="group" aria-label="<?php esc_attr_e( 'Verification code', 'smart-login' ); ?>" dir="ltr">
-						<?php $sml_lotp_length = (int) SML_Settings::get( 'code_length', 6 ); ?>
-						<?php for ( $i = 0; $i < $sml_lotp_length; $i++ ) : ?>
-							<input
-								type="text"
-								class="sml-otp-box sml-input"
-								inputmode="numeric"
-								pattern="[0-9]*"
-								maxlength="1"
-								autocomplete="<?php echo 0 === $i ? 'one-time-code' : 'off'; ?>"
-								data-sml-otp-box
-								aria-label="<?php echo esc_attr( sprintf( /* translators: %d: digit position */ __( 'Digit %d', 'smart-login' ), $i + 1 ) ); ?>">
-						<?php endfor; ?>
-					</div>
-					<button type="submit" class="sml-btn sml-btn--primary"><?php esc_html_e( 'Log In', 'smart-login' ); ?></button>
-					<p class="sml-resend-link">
-						<button type="button" class="sml-link-btn" data-sml-lotp-resend><?php esc_html_e( 'Resend code', 'smart-login' ); ?></button>
-					</p>
+					<?php echo self::code_boxes_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<button type="submit" class="sml-btn sml-btn--primary"><?php esc_html_e( 'Verify and log in', 'smart-login' ); ?></button>
+					<?php echo self::resend_html( 'data-sml-lotp-resend' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<a class="sml-btn sml-btn--secondary" data-sml-tab="login" href="<?php echo $login_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e( 'Back to Log In', 'smart-login' ); ?></a>
+					<?php echo $sml_terms; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</form>
 			</div>
 
 			<div class="sml-panel" data-sml-panel="verify" hidden>
 				<?php
 				$sml_intro = (string) SML_Settings::get( 'verify_intro_text' );
+				// The stock wording may have been saved in English before the site
+				// language was changed; show it translated all the same.
+				$sml_stock = SML_Settings::defaults()['verify_intro_text'];
+				if ( 'We sent a verification code to your email. Enter it below, or click the link in the email.' === $sml_intro ) {
+					$sml_intro = $sml_stock;
+				}
 				// The stock email wording is wrong for SMS; a custom text is left alone.
-				if ( 'mobile' === SML_Verification::method() && SML_Settings::defaults()['verify_intro_text'] === $sml_intro ) {
+				$sml_stock_sms = 'mobile' === SML_Verification::method() && $sml_stock === $sml_intro;
+				if ( $sml_stock_sms ) {
 					$sml_intro = __( 'We sent a verification code by SMS to your mobile number. Enter it below.', 'smart-login' );
 				}
 				?>
-				<p class="sml-verify-intro"><?php echo esc_html( $sml_intro ); ?></p>
+				<div class="sml-heading">
+					<div class="sml-heading-line1"><?php esc_html_e( 'Enter Your', 'smart-login' ); ?></div>
+					<div class="sml-heading-line2"><?php esc_html_e( 'Code', 'smart-login' ); ?></div>
+				</div>
+				<p class="sml-verify-intro"<?php echo $sml_stock_sms ? ' data-sml-stock-intro' : ''; ?>><?php echo esc_html( $sml_intro ); ?></p>
 				<form data-sml-form="verify" novalidate>
 					<input type="hidden" name="user_id" data-sml-user-id value="">
 					<input type="hidden" name="code" data-sml-otp-value value="">
 					<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>">
-					<div class="sml-otp" data-sml-otp role="group" aria-label="<?php esc_attr_e( 'Verification code', 'smart-login' ); ?>">
-						<?php $code_length = (int) SML_Settings::get( 'code_length', 6 ); ?>
-						<?php for ( $i = 0; $i < $code_length; $i++ ) : ?>
-							<input
-								type="text"
-								class="sml-otp-box sml-input"
-								inputmode="numeric"
-								pattern="[0-9]*"
-								maxlength="1"
-								autocomplete="<?php echo 0 === $i ? 'one-time-code' : 'off'; ?>"
-								data-sml-otp-box
-								aria-label="<?php echo esc_attr( sprintf( /* translators: %d: digit position */ __( 'Digit %d', 'smart-login' ), $i + 1 ) ); ?>">
-						<?php endfor; ?>
-					</div>
+					<?php echo self::code_boxes_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<button type="submit" class="sml-btn sml-btn--primary"><?php esc_html_e( 'Verify', 'smart-login' ); ?></button>
 					<button type="button" class="sml-btn sml-btn--secondary" data-sml-verify-skip hidden><?php esc_html_e( 'Not now', 'smart-login' ); ?></button>
-					<p class="sml-resend-link">
-						<button type="button" class="sml-link-btn" data-sml-resend><?php esc_html_e( 'Resend code', 'smart-login' ); ?></button>
-					</p>
+					<?php echo self::resend_html( 'data-sml-resend' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php echo $sml_terms; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</form>
 			</div>
+			</div>
+		</div>
 		</div>
 		<?php
 		return ob_get_clean();

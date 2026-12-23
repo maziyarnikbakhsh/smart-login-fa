@@ -10,6 +10,7 @@
 	}
 
 	var resendTimer = null;
+	var expiryTimer = null;
 
 	// Turnstile widget id per panel name ('login' | 'register' | 'forgot' |
 	// 'reset'). Each form gets its own widget, rendered only once it's on
@@ -209,13 +210,39 @@
 			hidden.value = boxes.map( function ( b ) { return b.value; } ).join( '' );
 		}
 
+		// The last digit sends the form by itself: no need to press the button.
+		function submitWhenComplete() {
+			var form = group.closest( 'form' );
+			var btn  = qs( 'button[type="submit"]', form );
+			if ( hidden.value.length !== boxes.length || ( btn && btn.disabled ) ) { return; }
+			if ( form.requestSubmit ) {
+				form.requestSubmit();
+			} else if ( btn ) {
+				btn.click();
+			}
+		}
+
+		function fill( digits ) {
+			boxes.forEach( function ( b, idx ) { b.value = digits.charAt( idx ); } );
+			sync();
+			boxes[ Math.min( digits.length, boxes.length - 1 ) ].focus();
+			submitWhenComplete();
+		}
+
 		boxes.forEach( function ( box, i ) {
 			box.addEventListener( 'input', function () {
-				box.value = toLatinDigits( box.value ).replace( /[^0-9]/g, '' ).slice( -1 );
+				var typed = toLatinDigits( box.value ).replace( /[^0-9]/g, '' );
+				// SMS autofill drops the whole code into one box.
+				if ( typed.length === boxes.length && typed.length > 1 ) {
+					fill( typed );
+					return;
+				}
+				box.value = typed.slice( -1 );
 				if ( box.value && boxes[ i + 1 ] ) {
 					boxes[ i + 1 ].focus();
 				}
 				sync();
+				if ( box.value ) { submitWhenComplete(); }
 			} );
 
 			box.addEventListener( 'keydown', function ( e ) {
@@ -227,13 +254,8 @@
 			box.addEventListener( 'paste', function ( e ) {
 				e.preventDefault();
 				var text = ( e.clipboardData || window.clipboardData ).getData( 'text' );
-				text = toLatinDigits( text ).replace( /[^0-9]/g, '' );
-				text.split( '' ).forEach( function ( digit, idx ) {
-					if ( boxes[ idx ] ) { boxes[ idx ].value = digit; }
-				} );
-				sync();
-				var next = boxes[ Math.min( text.length, boxes.length - 1 ) ];
-				if ( next ) { next.focus(); }
+				text = toLatinDigits( text ).replace( /[^0-9]/g, '' ).slice( 0, boxes.length );
+				if ( text ) { fill( text ); }
 			} );
 		} );
 	}
@@ -295,24 +317,119 @@
 		resendTimer = setInterval( tick, 1000 );
 	}
 
+	// "This code is valid for 1:58", counted from the seconds the server gave, so
+	// a wrong clock on the visitor's device does not matter.
+	function startExpiry( form, seconds ) {
+		var el = qs( '[data-sml-countdown]', form );
+		clearInterval( expiryTimer );
+		if ( ! el ) { return; }
+		if ( ! ( seconds > 0 ) ) { el.hidden = true; return; }
+
+		var end = Date.now() + seconds * 1000;
+		function tick() {
+			var left = Math.max( 0, Math.ceil( ( end - Date.now() ) / 1000 ) );
+			el.classList.toggle( 'is-expired', ! left );
+			if ( ! left ) {
+				el.textContent = SmartLogin.i18n.codeExpired;
+				clearInterval( expiryTimer );
+				return;
+			}
+			var s = left % 60;
+			putValue( el, SmartLogin.i18n.expiresIn, Math.floor( left / 60 ) + ':' + ( s < 10 ? '0' : '' ) + s );
+		}
+		el.hidden = false;
+		tick();
+		expiryTimer = setInterval( tick, 1000 );
+	}
+
+	// Puts a left-to-right value (number, email, time) in place of %s without
+	// ever parsing it as HTML.
+	function putValue( el, template, value ) {
+		var parts = template.split( '%s' );
+		var bdi = document.createElement( 'bdi' );
+		bdi.dir = 'ltr';
+		bdi.textContent = value;
+		el.textContent = '';
+		el.appendChild( document.createTextNode( parts[ 0 ] ) );
+		el.appendChild( bdi );
+		el.appendChild( document.createTextNode( parts[ 1 ] || '' ) );
+	}
+
+	// Where the code went. `back` is the panel to return to for correcting it;
+	// without one there is nothing the visitor could change.
+	function showDestination( root, form, to, template, via, back ) {
+		var row = qs( '[data-sml-otp-dest]', form );
+		if ( ! row ) { return; }
+		row.hidden = ! to;
+		if ( ! to ) { return; }
+		putValue( qs( '[data-sml-otp-dest-text]', row ), template, to );
+
+		var btn = qs( '[data-sml-otp-change]', row );
+		btn.hidden = ! back;
+		btn.textContent = 'email' === via ? SmartLogin.i18n.changeEmail : SmartLogin.i18n.changePhone;
+		btn.onclick = function () {
+			clearInterval( expiryTimer );
+			showMessage( root, '' );
+			showPanel( root, back );
+			var field = qs( 'email' === via ? '[name="email"], [name="username"]' : '[name="phone_number"]', qs( '[data-sml-form="' + back + '"]', root ) );
+			if ( field ) { field.focus(); }
+		};
+	}
+
+	// What the visitor typed on the login form, as they would recognise it.
+	function typedLogin( root ) {
+		var form = qs( '[data-sml-form="login"]', root );
+		var mode = form && qs( '[data-sml-login-mode]', form );
+		if ( ! form ) { return { to: '', via: '' }; }
+		if ( mode && 'mobile' === mode.value ) {
+			var country = qs( '[data-sml-flag-select]', form );
+			var opt     = country && country.options ? country.options[ country.selectedIndex ] : country;
+			var dial    = opt ? opt.getAttribute( 'data-dial' ) || '' : '';
+			var digits  = qs( '[name="phone_number"]', form ).value.replace( /\D/g, '' );
+			return { to: digits ? ( '98' === dial ? '0' : '+' + dial ) + digits : '', via: 'sms' };
+		}
+		var user = qs( '[name="username"]', form );
+		return { to: user ? user.value.trim() : '', via: 'email' };
+	}
+
 	// The "enter your sign-in code" step: after asking for a code, or after a
 	// correct password when a code is required as well.
-	function enterLoginOtp( root, data ) {
+	function enterLoginOtp( root, data, isResend ) {
 		var form = qs( '[data-sml-form="loginotp"]', root );
 		if ( ! form ) { return; }
 		qs( '[data-sml-lotp-ticket]', form ).value = data.ticket || '';
 		showPanel( root, 'loginotp' );
 		resetOtp( root, form );
 		startResendCooldown( root, data.resend_available, '[data-sml-lotp-resend]' );
-		showMessage( root, data.message || SmartLogin.i18n.codeSent, false );
+		startExpiry( form, data.code_expires_in );
+
+		if ( isResend ) {
+			showMessage( root, data.message || SmartLogin.i18n.codeSent, false );
+			return;
+		}
+
+		// After a correct password the server says where the code went. Without
+		// one it must not confirm that the account exists, so the line only
+		// repeats what the visitor typed.
+		var typed = data.sent_to ? { to: data.sent_to, via: data.sent_via } : typedLogin( root );
+		showDestination( root, form, typed.to, data.sent_to ? SmartLogin.i18n.sentTo : SmartLogin.i18n.sentToMaybe, typed.via, data.sent_to ? '' : 'login' );
+		showMessage( root, data.sent_to ? SmartLogin.i18n.codeSent : ( typed.to ? '' : data.message ), false );
 	}
 
 	function enterVerifyStep( root, userId, resendAvailableMs, opts ) {
 		opts = opts || {};
 		qs( '[data-sml-user-id]', root ).value = userId;
 		showPanel( root, 'verify' );
-		resetOtp( root, qs( '[data-sml-form="verify"]', root ) );
+		var form = qs( '[data-sml-form="verify"]', root );
+		var data = opts.data || {};
+		resetOtp( root, form );
 		startResendCooldown( root, resendAvailableMs );
+		startExpiry( form, data.code_expires_in );
+		showDestination( root, form, data.sent_to, SmartLogin.i18n.sentTo, data.sent_via, opts.back );
+
+		// The stock "we sent you an SMS" sentence only repeats the line above.
+		var intro = qs( '[data-sml-stock-intro]', root );
+		if ( intro ) { intro.hidden = !! data.sent_to; }
 
 		// "Not now": shown only on the soft path (a pre-existing, unverified
 		// account that is already logged in and may skip). Carries the URL
@@ -581,7 +698,7 @@
 								// logged in: show the verify screen with a
 								// "Not now" button instead of redirecting.
 								if ( res.data.soft_verify ) {
-									enterVerifyStep( root, res.data.user_id, res.data.resend_available, { soft: true, redirect: res.data.redirect } );
+									enterVerifyStep( root, res.data.user_id, res.data.resend_available, { soft: true, redirect: res.data.redirect, data: res.data } );
 									showMessage( root, SmartLogin.i18n.softVerify, false );
 									return;
 								}
@@ -605,7 +722,7 @@
 								// issued (or is honoring the cooldown on) a
 								// fresh code, so there's something valid
 								// waiting there.
-								enterVerifyStep( root, res.data.user_id, res.data.resend_available );
+								enterVerifyStep( root, res.data.user_id, res.data.resend_available, { data: res.data } );
 								showMessage( root, res.data.message || SmartLogin.i18n.genericError, false );
 								return;
 							}
@@ -632,6 +749,7 @@
 
 			var registerForm = qs( '[data-sml-form="register"]', root );
 			if ( registerForm ) {
+				var replaceToken = '';
 				registerForm.addEventListener( 'submit', function ( e ) {
 					e.preventDefault();
 					if ( botGatePending( 'register' ) ) { return; }
@@ -646,7 +764,10 @@
 						.then( function ( token ) {
 							var tokenField = qs( '[data-sml-bot-token]', registerForm );
 							if ( tokenField ) { tokenField.value = token || ''; }
-							return post( 'sml_register', SmartLogin.registrationNonce, formData( registerForm ) );
+							var regData = formData( registerForm );
+							// Coming back from "Change number": replace the unfinished account.
+							if ( replaceToken ) { regData.replace_token = replaceToken; }
+							return post( 'sml_register', SmartLogin.registrationNonce, regData );
 						} )
 						.then( function ( res ) {
 							if ( res.success && res.data && 'none' === res.data.channel ) {
@@ -657,7 +778,10 @@
 									window.location.href = res.data.redirect || window.location.href;
 								}, 1200 );
 							} else if ( res.success ) {
-								enterVerifyStep( root, res.data.user_id, res.data.resend_available );
+								replaceToken = res.data.replace_token || '';
+								resetTurnstile( 'register' );
+								enterVerifyStep( root, res.data.user_id, res.data.resend_available, { data: res.data, back: 'register' } );
+								showMessage( root, SmartLogin.i18n.codeSent, false );
 							} else {
 								resetTurnstile( 'register' );
 								showMessage( root, res.data.message || SmartLogin.i18n.genericError, true );
@@ -681,6 +805,7 @@
 					showMessage( root, '' );
 
 					var submitBtn = qs( 'button[type="submit"]', verifyForm );
+					if ( submitBtn.disabled ) { return; }
 					submitBtn.disabled = true;
 					submitBtn.dataset.originalText = submitBtn.textContent;
 					submitBtn.textContent = SmartLogin.i18n.verifying;
@@ -698,6 +823,7 @@
 									window.location.reload();
 								}
 							} else {
+								resetOtp( root, verifyForm );
 								showMessage( root, res.data.message || SmartLogin.i18n.genericError, true );
 							}
 						} )
@@ -718,6 +844,7 @@
 					showMessage( root, '' );
 
 					var lotpBtn = qs( 'button[type="submit"]', lotpForm );
+					if ( lotpBtn.disabled ) { return; }
 					lotpBtn.disabled = true;
 					var lotpText = lotpBtn.textContent;
 					lotpBtn.textContent = SmartLogin.i18n.loggingIn;
@@ -754,7 +881,7 @@
 						post( 'sml_login_otp_resend', SmartLogin.loginNonce, { ticket: qs( '[data-sml-lotp-ticket]', lotpForm ).value, redirect_to: ( qs( '[name="redirect_to"]', lotpForm ) || {} ).value || '' } )
 							.then( function ( res ) {
 								if ( res.success ) {
-									enterLoginOtp( root, res.data );
+									enterLoginOtp( root, res.data, true );
 								} else if ( res.data && res.data.expired ) {
 									showPanel( root, 'login' );
 									showMessage( root, res.data.message, true );
@@ -920,7 +1047,9 @@
 						.then( function ( res ) {
 							if ( res.success ) {
 								startResendCooldown( root, res.data.resend_available );
-								showMessage( root, '', false );
+								startExpiry( verifyForm, res.data.code_expires_in );
+								resetOtp( root, verifyForm );
+								showMessage( root, SmartLogin.i18n.newCodeSent, false );
 							} else {
 								showMessage( root, res.data.message || SmartLogin.i18n.genericError, true );
 							}

@@ -309,6 +309,7 @@ class SML_Login_Otp {
 			'ticket'           => $id,
 			'otp_required'     => true,
 			'code_length'      => $length,
+			'code_expires_in'  => $expiry,
 			'resend_available' => ( $now + $cooldown ) * 1000,
 			'message'          => __( 'If an account matches, we have sent it a code. Enter the code below.', 'smart-login' ),
 		);
@@ -322,7 +323,7 @@ class SML_Login_Otp {
 	 * @param string  $prefer 'sms'|'email'
 	 * @return string 'sms'|'email'|''
 	 */
-	protected static function channel_for( WP_User $user, $prefer ) {
+	public static function channel_for( WP_User $user, $prefer ) {
 		$e164 = SML_Verification::user_e164( $user->ID );
 		$sms  = '' !== $e164 && SML_SMS::is_configured() && SML_SMS::can_send_to( $e164 );
 		$mail = ! SML_Verification::has_placeholder_email( $user->ID ) && is_email( $user->user_email );

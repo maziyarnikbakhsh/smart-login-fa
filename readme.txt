@@ -4,7 +4,7 @@ Tags: login, registration, email verification, security, woocommerce
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.40.0
+Stable tag: 1.41.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,17 @@ After changing any caching configuration, purge the cache and test in a private/
 4. Place `[smart_login_form]` on any page or post.
 
 == Changelog ==
+
+= 1.41.0 =
+* Added: a new "Appearance" settings panel with four form designs: Minimal (plain boxes, labels stay fixed above them), Google style (the label moves up onto the border), Soft (rounded card) and Two columns (a panel in the button color with your own title and text). Minimal is the default and differs slightly from the earlier look, where the labels moved.
+* Added: a separate hover color for the main button. The button colors moved from General to Appearance.
+* Added: the code step shows where the code was sent, a "Change number" link, and a countdown until the code expires.
+* Added: optional terms and conditions note under the form, with a link to a page you choose.
+* Changed: the code is submitted by itself once every digit is entered, also when it is pasted or filled in from the SMS. After a wrong code the boxes are cleared.
+* Changed: correcting a mistyped number at sign-up replaces the unfinished account instead of leaving it behind.
+* Fixed: on right-to-left sites the hidden spam-trap field made the page scroll sideways.
+* Fixed: "Not now" was shown on the verification step to visitors who had to verify first.
+* Fixed: the introduction on the verification step stayed in English on some translated sites.
 
 = 1.40.0 =
 * Added: IPPanel (web service) can now send codes as a pattern message. Enter the pattern code under "Template / pattern code" (and the variable name, default `code`) and the code goes out as a pattern, which IPPanel delivers immediately without review. With the field empty the message text is sent as before.

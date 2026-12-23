@@ -207,12 +207,15 @@ class SML_Login_Handler {
 
 		if ( $defer ) {
 			// Password accepted: now the code. No cookie has been set yet.
-			$started = SML_Login_Otp::start( $user, $mobile_tab || '' !== $e164 ? 'sms' : 'email', $lock_key, $redirect_to );
+			$prefer  = $mobile_tab || '' !== $e164 ? 'sms' : 'email';
+			$channel = SML_Login_Otp::channel_for( $user, $prefer );
+			$started = SML_Login_Otp::start( $user, $prefer, $lock_key, $redirect_to );
 			if ( is_wp_error( $started ) ) {
 				wp_send_json_error( array( 'message' => $started->get_error_message() ) );
 			}
 
-			wp_send_json_success( $started );
+			// The password was right, so the visitor may see where the code went.
+			wp_send_json_success( array_merge( $started, SML_Verification::destination( $user, $channel ) ) );
 		}
 
 		if ( 'none' !== SML_Verification::method() && ! SML_Verification::is_verified( $user->ID ) ) {
@@ -241,7 +244,8 @@ class SML_Login_Handler {
 						: ( time() + $cooldown_seconds ) * 1000;
 
 					wp_send_json_error(
-						array(
+						SML_Verification::destination( $user, SML_Verification::channel_for( $user->ID ) ) + array(
+							'code_expires_in'  => self::code_seconds_left( $row ),
 							'message'          => 'sms' === SML_Verification::channel_for( $user->ID )
 								? __( 'Please verify your mobile number to continue. We just sent you a verification code by SMS.', 'smart-login' )
 								: __( 'Please verify your email address to continue. We just sent you a verification code.', 'smart-login' ),
@@ -275,7 +279,8 @@ class SML_Login_Handler {
 						: ( time() + $cooldown_seconds ) * 1000;
 
 					wp_send_json_success(
-						array(
+						SML_Verification::destination( $user, SML_Verification::channel_for( $user->ID ) ) + array(
+							'code_expires_in'  => self::code_seconds_left( $row ),
 							'redirect'         => $redirect_to ?: ( SML_Settings::post_login_redirect_url() ?: home_url( '/' ) ),
 							'message'          => __( 'Login successful.', 'smart-login' ),
 							'soft_verify'      => true,
@@ -441,5 +446,15 @@ class SML_Login_Handler {
 		}
 
 		return 'block';
+	}
+
+	/**
+	 * How long the visitor's current verification code still works.
+	 *
+	 * @param object|null $row Verification row.
+	 * @return int Seconds, 0 when there is no usable code.
+	 */
+	protected static function code_seconds_left( $row ) {
+		return $row && $row->code_expires_at ? max( 0, strtotime( $row->code_expires_at . ' UTC' ) - time() ) : 0;
 	}
 }

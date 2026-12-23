@@ -128,15 +128,7 @@ class SML_Login_Button {
 			$classes[] = 'sml-login-button--link';
 		} else {
 			$classes[] = 'sml-login-button--solid';
-
-			$bg   = sanitize_hex_color( SML_Settings::get( 'button_bg_color' ) );
-			$text = sanitize_hex_color( SML_Settings::get( 'button_text_color' ) );
-			if ( $bg ) {
-				$style .= '--sml-accent:' . $bg . ';';
-			}
-			if ( $text ) {
-				$style .= '--sml-accent-fg:' . $text . ';';
-			}
+			$style     = SML_Settings::button_css_vars();
 		}
 
 		foreach ( preg_split( '/\s+/', trim( (string) $a['class'] ) ) as $extra ) {
