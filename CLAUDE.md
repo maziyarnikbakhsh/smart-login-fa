@@ -36,13 +36,14 @@ Two machines/sessions work on this project. To stay in sync:
 
 - Shipped locales: `es_ES`, `fa_IR` (RTL). Source language is English, text domain `smart-login`.
 - All user-facing strings must go through `__()` / `esc_html__()` etc. with the
-  `smart-login` domain — including the vendored UI kit under `admin/ui-kit`.
+  `smart-login` domain — including the ones handed to the admin UI kit (`SML_Admin_UI::kit_strings()`).
 - After adding or changing any string: `python bin/i18n.py pot`, then
   `python bin/i18n.py update`, translate the new empty `msgstr`s in
   `languages/smart-login-es_ES.po` and `-fa_IR.po`, run `python bin/i18n.py check`,
   then `python bin/i18n.py mo`. Commit the `.pot`, `.po` and `.mo` files together.
 - RTL: front-end rules live at the end of `public/css/smart-login.css`, admin rules at
-  the end of `admin/ui-kit/assets/admin-ui.css`. Prefer direction-neutral CSS.
+  `admin/assets/sml-admin.css`, written with logical properties. `admin/assets/slui-*` is the
+  Smart Nik UI kit, used unchanged. Prefer direction-neutral CSS.
 
 ## Versioning
 

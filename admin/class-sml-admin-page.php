@@ -1,10 +1,10 @@
 <?php
 /**
- * Smart Login settings page, built on the AzarPixel WP Admin UI Kit.
+ * Smart Login settings page: its sections and fields, the dashboard, users
+ * and logs, and the REST / AJAX handlers behind them.
  *
- * Extends the kit's schema-driven renderer with a few field types the kit
- * doesn't ship out of the box (textarea, decimal, secret password) and with
- * secret-masking behaviour for the bot-protection secret key.
+ * SML_Admin_UI prints the page frame and the basic field types; this class adds
+ * the plugin's own field types and never sends a saved secret to the browser.
  *
  * @package Smart_Login
  */
@@ -13,64 +13,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once SML_PLUGIN_DIR . 'admin/ui-kit/includes/class-apx-icons.php';
-require_once SML_PLUGIN_DIR . 'admin/ui-kit/includes/class-apx-admin-page.php';
+require_once SML_PLUGIN_DIR . 'admin/class-sml-admin-ui.php';
 
-class SML_Admin_Page extends APX_Admin_Page {
+class SML_Admin_Page extends SML_Admin_UI {
 
 	/** Placeholder written into the DOM in place of a saved secret. */
 	const SECRET_PLACEHOLDER = '__sml_secret_unchanged__';
 
 	public function __construct() {
-		$wc_active = class_exists( 'WooCommerce' );
-
-		$nav = array(
-			array(
-				'group' => __( 'Overview', 'smart-login' ),
-				'items' => array(
-					array( 'key' => 'dashboard', 'label' => __( 'Dashboard', 'smart-login' ), 'icon' => 'gauge' ),
-					array( 'key' => 'users', 'label' => __( 'Users', 'smart-login' ), 'icon' => 'users' ),
-				),
-			),
-			array(
-				'group' => __( 'Setup', 'smart-login' ),
-				'items' => array(
-					array( 'key' => 'general', 'label' => __( 'General', 'smart-login' ), 'icon' => 'gear' ),
-					array( 'key' => 'appearance', 'label' => __( 'Appearance', 'smart-login' ), 'icon' => 'brush' ),
-					array( 'key' => 'social', 'label' => __( 'Social Login', 'smart-login' ), 'icon' => 'key' ),
-					array( 'key' => 'verification', 'label' => __( 'Verification', 'smart-login' ), 'icon' => 'check' ),
-					array( 'key' => 'sms', 'label' => __( 'SMS gateway', 'smart-login' ), 'icon' => 'cloud' ),
-					array( 'key' => 'security', 'label' => __( 'Security', 'smart-login' ), 'icon' => 'lock' ),
-					array( 'key' => 'emails', 'label' => __( 'Emails', 'smart-login' ), 'icon' => 'cloud' ),
-					array( 'key' => 'logs', 'label' => __( 'Logs', 'smart-login' ), 'icon' => 'gauge' ),
-				),
-			),
+		$form_tabs = array(
+			'general' => $this->panel_general(),
+			'social'  => $this->panel_social(),
 		);
 
-		if ( $wc_active ) {
-			$nav[1]['items'][] = array( 'key' => 'woocommerce', 'label' => __( 'WooCommerce', 'smart-login' ), 'icon' => 'ext' );
+		if ( class_exists( 'WooCommerce' ) ) {
+			$form_tabs['woocommerce'] = $this->panel_woocommerce();
 		}
-
-		$nav[1]['items'][] = array( 'key' => 'advanced', 'label' => __( 'Advanced', 'smart-login' ), 'icon' => 'wrench' );
-
-		$panels = array(
-			'dashboard'    => $this->panel_dashboard(),
-			'users'        => $this->panel_users(),
-			'general'      => $this->panel_general(),
-			'appearance'   => $this->panel_appearance(),
-			'social'       => $this->panel_social(),
-			'verification' => $this->panel_verification(),
-			'sms'          => $this->panel_sms(),
-			'security'     => $this->panel_security(),
-			'emails'       => $this->panel_emails(),
-			'logs'         => $this->panel_logs(),
-		);
-
-		if ( $wc_active ) {
-			$panels['woocommerce'] = $this->panel_woocommerce();
-		}
-
-		$panels['advanced'] = $this->panel_advanced();
 
 		parent::__construct(
 			array(
@@ -81,17 +39,49 @@ class SML_Admin_Page extends APX_Admin_Page {
 				'version'     => SML_VERSION,
 				'menu_icon'   => 'dashicons-lock',
 				'position'    => 81,
-				'assets_url'  => SML_PLUGIN_URL . 'admin/ui-kit/assets/',
+				'assets_url'  => SML_PLUGIN_URL . 'admin/assets/',
 				'option_name' => SML_Settings::OPTION_NAME,
 				'defaults'    => SML_Settings::defaults(),
 				'rest_ns'     => 'smart-login/v1',
-				'help_html'   => sprintf(
-					/* translators: %s: shortcode */
-					esc_html__( 'Place %s on any page to render the login/register form.', 'smart-login' ),
-					'<code>[smart_login_form]</code>'
+				'nav'         => array(
+					array( 'key' => 'dashboard', 'label' => __( 'Dashboard', 'smart-login' ), 'icon' => 'dashboard', 'hint' => __( 'Statistics and status', 'smart-login' ) ),
+					array( 'key' => 'users', 'label' => __( 'Users', 'smart-login' ), 'icon' => 'users', 'hint' => __( 'Accounts and their activity', 'smart-login' ) ),
+					array( 'key' => 'form', 'label' => __( 'Login form', 'smart-login' ), 'icon' => 'form', 'group' => __( 'Settings', 'smart-login' ), 'hint' => __( 'Sign-in, registration, Google', 'smart-login' ), 'words' => implode( ' ', wp_list_pluck( $form_tabs, 'title' ) ) . ' OTP Google WooCommerce ' . __( 'Shortcode', 'smart-login' ) ),
+					array( 'key' => 'appearance', 'label' => __( 'Appearance', 'smart-login' ), 'icon' => 'brush', 'hint' => __( 'Design, logo and colors', 'smart-login' ), 'words' => __( 'Terms and conditions', 'smart-login' ) ),
+					array( 'key' => 'codes', 'label' => __( 'Codes and SMS', 'smart-login' ), 'icon' => 'code', 'hint' => __( 'Verification and SMS gateway', 'smart-login' ), 'words' => 'OTP SMS IPPanel Smart Nik SMS ' . __( 'Verification', 'smart-login' ) ),
+					array( 'key' => 'emails', 'label' => __( 'Emails', 'smart-login' ), 'icon' => 'mail', 'hint' => __( 'Sender and email texts', 'smart-login' ) ),
+					array( 'key' => 'security', 'label' => __( 'Security', 'smart-login' ), 'icon' => 'shield', 'hint' => __( 'Lockouts and bot protection', 'smart-login' ), 'words' => 'reCAPTCHA Turnstile' ),
+					array( 'key' => 'logs', 'label' => __( 'Logs', 'smart-login' ), 'icon' => 'list', 'hint' => __( 'SMS, email and problems', 'smart-login' ) ),
+					array( 'key' => 'advanced', 'label' => __( 'Advanced settings', 'smart-login' ), 'icon' => 'sliders', 'hint' => __( 'Import, export and uninstall', 'smart-login' ), 'words' => 'JSON', 'end' => true ),
 				),
-				'nav'         => $nav,
-				'panels'      => $panels,
+				// Section and tab ids are the address hashes. The tab ids are the
+				// section ids of the older menu, so links to them keep working.
+				'sections'    => array(
+					'dashboard'  => array(
+						'title' => __( 'Dashboard', 'smart-login' ),
+						'desc'  => __( 'Sign-ups, verification, and recent activity at a glance.', 'smart-login' ),
+						'cards' => array( array( 'bare' => true, 'fields' => array( array( 'type' => 'html', 'cb' => 'dashboard_html' ) ) ) ),
+					),
+					'users'      => $this->panel_users(),
+					'form'       => array(
+						'title' => __( 'Login form', 'smart-login' ),
+						'desc'  => __( 'How visitors sign in and create an account.', 'smart-login' ),
+						'tabs'  => $form_tabs,
+					),
+					'appearance' => $this->panel_appearance(),
+					'codes'      => array(
+						'title' => __( 'Codes and SMS', 'smart-login' ),
+						'desc'  => __( 'How accounts are confirmed and how codes reach a mobile number.', 'smart-login' ),
+						'tabs'  => array(
+							'verification' => $this->panel_verification(),
+							'sms'          => $this->panel_sms(),
+						),
+					),
+					'emails'     => $this->panel_emails(),
+					'security'   => $this->panel_security(),
+					'logs'       => $this->panel_logs(),
+					'advanced'   => $this->panel_advanced(),
+				),
 			)
 		);
 
@@ -101,45 +91,15 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 	/* ── panel definitions ───────────────────────────────────────────── */
 
-	/**
-	 * The 'html' value here is deliberately left empty and filled in only
-	 * inside render() — this whole config array is built unconditionally
-	 * in the constructor (SML_Admin_Page is now constructed on every
-	 * request, admin or not, so its REST route is always registered; see
-	 * SML_Loader), so computing the dashboard's DB queries here would run
-	 * them on every single front-end page load site-wide instead of only
-	 * when this admin screen is actually being viewed.
-	 */
-	protected function panel_dashboard() {
-		return array(
-			'title'    => __( 'Dashboard', 'smart-login' ),
-			'desc'     => __( 'Sign-ups, verification, and recent activity at a glance.', 'smart-login' ),
-			'sections' => array(
-				array(
-					'fields' => array(
-						array( 'type' => 'html', 'html' => '' ),
-					),
-				),
-			),
-		);
-	}
-
-	/**
-	 * render() only ever runs from the actual admin_menu page callback, so
-	 * this is the right (and only) place to compute the dashboard's
-	 * queries — see the note on panel_dashboard().
-	 */
-	public function render() {
-		$this->cfg['panels']['dashboard']['sections'][0]['fields'][0]['html'] = $this->dashboard_html();
-		$this->cfg['panels']['users']['sections'][0]['fields'][0]['html']     = $this->users_html();
-		parent::render();
-	}
+	// This class is built on every request (its REST routes must always exist),
+	// so the arrays below run no queries. Anything that does is named in 'cb'
+	// and called only while the page is printed.
 
 	protected function panel_general() {
 		return array(
-			'title'    => __( 'General', 'smart-login' ),
-			'desc'     => __( 'Core behaviour of the login and registration form.', 'smart-login' ),
-			'sections' => array(
+			'title' => __( 'General', 'smart-login' ),
+			'desc'  => __( 'Core behaviour of the login and registration form.', 'smart-login' ),
+			'cards' => array(
 				array(
 					'heading' => __( 'Sign-in method', 'smart-login' ),
 					'desc'    => __( 'Choose what visitors sign in with. The detail that is not used to sign in becomes optional on the registration form — unless verification needs it: email verification needs an email address and mobile verification needs a mobile number. When only one country is allowed its code is filled in automatically, and a number typed as +98…, 0098…, 0912… or 912… (even with Persian digits) is read as the same number.', 'smart-login' ),
@@ -159,7 +119,7 @@ class SML_Admin_Page extends APX_Admin_Page {
 				),
 				array(
 					'heading' => __( 'One-time code (OTP)', 'smart-login' ),
-					'desc'    => __( 'Let visitors sign in with a code sent to their mobile (SMS) or email instead of — or on top of — a password. The code goes by SMS when the account has an Iranian mobile number and an SMS gateway is set up (Settings → SMS gateway), otherwise by email. Nothing tells a visitor whether an account exists. Administrators can always use wp-login.php.', 'smart-login' ),
+					'desc'    => __( 'Let visitors sign in with a code sent to their mobile (SMS) or email instead of — or on top of — a password. The code goes by SMS when the account has an Iranian mobile number and an SMS gateway is set up (Codes and SMS → SMS gateway), otherwise by email. Nothing tells a visitor whether an account exists. Administrators can always use wp-login.php.', 'smart-login' ),
 					'fields'  => array(
 						array(
 							'type'       => 'select',
@@ -229,9 +189,7 @@ class SML_Admin_Page extends APX_Admin_Page {
 					'fields'  => array(
 						array(
 							'type' => 'html',
-							'html' => '<div class="apx-row"><label>' . esc_html__( 'Shortcode', 'smart-login' ) . '</label>'
-								. '<code id="sml-shortcode-ref" style="padding:6px 10px;border:1px solid var(--apx-border,#ddd);border-radius:6px;">[smart_login_form]</code> '
-								. '<button type="button" class="button button-secondary" onclick="navigator.clipboard.writeText(\'[smart_login_form]\');this.textContent=\'' . esc_js( __( 'Copied!', 'smart-login' ) ) . '\';">' . esc_html__( 'Copy', 'smart-login' ) . '</button></div>',
+							'cb'   => 'shortcode_html',
 						),
 						array(
 							'type'  => 'page_select',
@@ -291,7 +249,7 @@ class SML_Admin_Page extends APX_Admin_Page {
 							'type'        => 'list',
 							'name'        => 'disposable_email_domains',
 							'label'       => __( 'Blocked domains', 'smart-login' ),
-							'help'        => __( 'One domain per line, e.g. mailinator.com — no @ sign.', 'smart-login' ),
+							'desc'        => __( 'One domain per line, e.g. mailinator.com — no @ sign.', 'smart-login' ),
 							'placeholder' => "mailinator.com\nguerrillamail.com\n10minutemail.com",
 						),
 					),
@@ -305,9 +263,9 @@ class SML_Admin_Page extends APX_Admin_Page {
 	 */
 	protected function panel_appearance() {
 		return array(
-			'title'    => __( 'Appearance', 'smart-login' ),
-			'desc'     => __( 'The look of the login and registration form. Fonts always come from your theme.', 'smart-login' ),
-			'sections' => array(
+			'title' => __( 'Appearance', 'smart-login' ),
+			'desc'  => __( 'The look of the login and registration form. Fonts always come from your theme.', 'smart-login' ),
+			'cards' => array(
 				array(
 					'heading' => __( 'Form design', 'smart-login' ),
 					'fields'  => array(
@@ -411,9 +369,9 @@ class SML_Admin_Page extends APX_Admin_Page {
 	 */
 	protected function panel_social() {
 		return array(
-			'title'    => __( 'Social Login', 'smart-login' ),
-			'desc'     => __( 'Let visitors sign in or register with their Google account. Independent of the email/password flow — off by default.', 'smart-login' ),
-			'sections' => array(
+			'title' => __( 'Social Login', 'smart-login' ),
+			'desc'  => __( 'Let visitors sign in or register with their Google account. Independent of the email/password flow — off by default.', 'smart-login' ),
+			'cards' => array(
 				array(
 					'heading' => __( 'Google', 'smart-login' ),
 					'fields'  => array(
@@ -429,15 +387,15 @@ class SML_Admin_Page extends APX_Admin_Page {
 					'heading' => __( 'Redirect URI', 'smart-login' ),
 					'desc'    => __( 'Add this exact URL to the OAuth client\'s "Authorized redirect URIs" in the Google Cloud Console — Google will refuse to sign in otherwise.', 'smart-login' ),
 					'fields'  => array(
-						array( 'type' => 'html', 'html' => $this->google_redirect_uri_html() ),
+						array( 'type' => 'html', 'cb' => 'google_redirect_uri_html' ),
 					),
 				),
 				array(
 					'heading' => __( 'Credentials', 'smart-login' ),
 					'desc'    => __( 'From an OAuth 2.0 "Web application" client in Google Cloud Console → APIs & Services → Credentials. Upload the downloaded client JSON to fill both fields, or paste them in by hand.', 'smart-login' ),
 					'fields'  => array(
-						array( 'type' => 'html', 'html' => $this->google_json_upload_html() ),
-						array( 'type' => 'text', 'name' => 'google_client_id', 'label' => __( 'Client ID', 'smart-login' ) ),
+						array( 'type' => 'html', 'cb' => 'google_json_upload_html' ),
+						array( 'type' => 'text', 'ltr' => true, 'name' => 'google_client_id', 'label' => __( 'Client ID', 'smart-login' ) ),
 						array( 'type' => 'password', 'name' => 'google_client_secret', 'label' => __( 'Client secret', 'smart-login' ), 'secret' => true, 'desc' => __( 'Stored with autoload disabled and never rendered back in plaintext. Leave blank to keep the current value.', 'smart-login' ) ),
 					),
 				),
@@ -471,120 +429,166 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 	/** Read-only "Authorized redirect URI" box with a copy button. */
 	protected function google_redirect_uri_html() {
-		$url = SML_Google_Auth::callback_url();
+		return self::copy_row( __( 'Redirect URI', 'smart-login' ), SML_Google_Auth::callback_url() );
+	}
 
-		return '<div class="apx-row">'
-			. '<label>' . esc_html__( 'Redirect URI', 'smart-login' ) . '</label>'
-			. '<code style="padding:6px 10px;border:1px solid var(--apx-border,#ddd);border-radius:6px;word-break:break-all;">' . esc_html( $url ) . '</code> '
-			. '<button type="button" class="button button-secondary" onclick="navigator.clipboard.writeText(\'' . esc_js( $url ) . '\');this.textContent=\'' . esc_js( __( 'Copied!', 'smart-login' ) ) . '\';">' . esc_html__( 'Copy', 'smart-login' ) . '</button>'
-			. '</div>';
+	protected function shortcode_html() {
+		return self::copy_row( __( 'Shortcode', 'smart-login' ), '[smart_login_form]' );
+	}
+
+	/** A fixed value with a copy button. */
+	protected static function copy_row( $label, $value ) {
+		return '<div class="slui-field slui-field--row"><span class="slui-label">' . esc_html( $label ) . '</span><div class="slui-control"><div class="slui-row">'
+			. '<code class="sml-code" dir="ltr">' . esc_html( $value ) . '</code>'
+			. '<button type="button" class="slui-btn slui-btn--sm" data-sml-copy="' . esc_attr( $value ) . '">' . self::icon( 'copy' ) . esc_html__( 'Copy', 'smart-login' ) . '</button>'
+			. '</div></div></div>';
 	}
 
 	/**
-	 * A file input that reads a Google OAuth client JSON on the client
-	 * side (FileReader, never uploaded anywhere) and fills the Client
-	 * ID / Secret fields below, dispatching real input events so the kit's
-	 * unsaved-changes tracking picks them up.
+	 * A file input that reads a Google OAuth client JSON on the client side
+	 * (FileReader, never uploaded anywhere) and fills the Client ID / Secret
+	 * fields below; see sml-admin.js.
 	 */
 	protected function google_json_upload_html() {
-		return '<div class="apx-field-row">'
-			. '<label><strong>' . esc_html__( 'Upload client JSON', 'smart-login' ) . '</strong></label>'
-			. '<p class="description">' . esc_html__( 'The file Google Cloud Console offers to download for this OAuth client. Read locally in your browser — it is never uploaded to this server as a file.', 'smart-login' ) . '</p>'
-			. '<input type="file" id="sml-google-json" accept="application/json,.json" style="margin:6px 0;">'
-			. ' <span id="sml-google-json-status" style="font-size:13px;"></span>'
-			. '</div>'
-			. '<script>( function () {
-				var input = document.getElementById( "sml-google-json" );
-				var status = document.getElementById( "sml-google-json-status" );
-				if ( ! input ) { return; }
-				function fill( name, value ) {
-					var el = document.querySelector( "[name=\\"" + name + "\\"]" );
-					if ( ! el ) { return; }
-					el.value = value;
-					el.dispatchEvent( new Event( "input", { bubbles: true } ) );
-					el.dispatchEvent( new Event( "change", { bubbles: true } ) );
-				}
-				input.addEventListener( "change", function () {
-					var file = input.files && input.files[ 0 ];
-					if ( ! file ) { return; }
-					var reader = new FileReader();
-					reader.onload = function () {
-						var data;
-						try { data = JSON.parse( String( reader.result || "" ) ); } catch ( e ) { data = null; }
-						var block = data ? ( data.web || data.installed ) : null;
-						if ( ! block || ! block.client_id || ! block.client_secret ) {
-							status.style.color = "#d92d20";
-							status.textContent = "' . esc_js( __( 'That does not look like a Google OAuth client JSON.', 'smart-login' ) ) . '";
-							return;
-						}
-						fill( "google_client_id", block.client_id );
-						fill( "google_client_secret", block.client_secret );
-						status.style.color = "#12805c";
-						status.textContent = "' . esc_js( __( 'Filled in below — review and Save.', 'smart-login' ) ) . '";
-					};
-					reader.readAsText( file );
-				} );
-			} )();</script>';
+		return '<div class="slui-field slui-field--row"><label class="slui-label" for="sml-google-json">' . esc_html__( 'Upload client JSON', 'smart-login' ) . '</label><div class="slui-control">'
+			. '<input type="file" id="sml-google-json" accept="application/json,.json">'
+			. '<p class="sml-status" id="sml-google-json-status" role="status"></p>'
+			. '<p class="slui-help">' . esc_html__( 'The file Google Cloud Console offers to download for this OAuth client. Read locally in your browser — it is never uploaded to this server as a file.', 'smart-login' ) . '</p>'
+			. '</div></div>';
 	}
 
 	/**
-	 * SMS gateway settings. The gateways are Iranian services, so the fields
-	 * only appear once Iran is an allowed country; until then a note says how
-	 * to get there.
+	 * SMS gateway settings. Three cards can take the place of each other, decided
+	 * while the page is printed: a note (Iran is not an allowed country), the
+	 * status of the Smart Nik SMS plugin (it delivers the codes), and this
+	 * plugin's own gateway. The fields of a card that is not shown keep their
+	 * saved values.
 	 */
 	protected function panel_sms() {
-		$panel = array(
-			'title'    => __( 'SMS gateway', 'smart-login' ),
-			'desc'     => __( 'Sends verification and password-reset codes by SMS to Iranian mobile numbers.', 'smart-login' ),
-			'sections' => array(),
-		);
-
-		if ( ! SML_SMS::iran_allowed() ) {
-			$panel['sections'][] = array(
-				'heading' => __( 'SMS gateway', 'smart-login' ),
-				'fields'  => array(
-					array(
-						'type' => 'html',
-						'html' => '<div class="apx-row"><p class="description" style="max-width:640px;">'
-							. esc_html__( 'SMS gateways are used for Iranian mobile numbers. Allow Iran under General → "Allowed countries for registration" (or switch on "Iranian registration") and this section opens up.', 'smart-login' )
-							. '</p></div>',
-					),
-				),
-			);
-
-			return $panel;
-		}
-
 		$all      = implode( ',', array_diff( array_keys( SML_SMS::providers() ), array( 'none' ) ) );
 		$patterns = 'kavenegar,ippanel_ws,farazsms,ippanel,melipayamak';
 
-		$panel['sections'][] = array(
-			'heading' => __( 'Gateway', 'smart-login' ),
-			'desc'    => __( 'Choose your SMS provider and enter its credentials, then use the test box to check them. Codes only go to numbers the gateway can reach: Iranian (+98) ones.', 'smart-login' ),
-			'fields'  => array(
+		return array(
+			'title' => __( 'SMS gateway', 'smart-login' ),
+			'desc'  => __( 'Sends verification and password-reset codes by SMS to Iranian mobile numbers.', 'smart-login' ),
+			'cards' => array(
 				array(
-					'type'       => 'select',
-					'name'       => 'sms_provider',
-					'label'      => __( 'SMS gateway', 'smart-login' ),
-					'options'    => SML_SMS::providers(),
-					'dep_master' => 'smsprov',
+					'bare'   => true,
+					'show'   => 'sms_needs_iran',
+					'fields' => array( array( 'type' => 'html', 'cb' => 'sms_iran_note_html' ) ),
 				),
-				array( 'type' => 'text', 'name' => 'sms_site', 'label' => __( 'Site address for messages', 'smart-login' ), 'desc' => __( 'Printed wherever a message uses {site}, for example example.com. Leave empty to use this site\'s own address.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $all ),
-				array( 'type' => 'text', 'name' => 'sms_username', 'label' => __( 'Username', 'smart-login' ), 'desc' => __( 'Melipayamak only.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'melipayamak' ),
-				array( 'type' => 'password', 'name' => 'sms_api_key', 'label' => __( 'API key', 'smart-login' ), 'secret' => true, 'desc' => __( 'IPPanel: the API token (sent as the Authorization header). For Melipayamak this is the account password or API key. Stored with autoload disabled and never rendered back in plaintext. Leave blank to keep the current value.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $all ),
-				array( 'type' => 'text', 'name' => 'sms_sender', 'label' => __( 'Sender line number', 'smart-login' ), 'desc' => __( 'The line your messages are sent from. For the IPPanel web service use the international form, for example +983000505.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'ippanel_ws,farazsms,ippanel' ),
-				array( 'type' => 'textarea', 'name' => 'sms_message', 'label' => __( 'Verification message text', 'smart-login' ), 'desc' => __( 'The text of the sign-up and login code message. Placeholders: {code} (or %code%), {site}, {site_name}, {expiry_minutes}. Plain text only; keep it short and leave out links. The code is a random number of the length set under Verification → Code length (6 by default). If the placeholder is missing the code is added at the end. Not used when a pattern code is set below.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'ippanel_ws' ),
-				array( 'type' => 'textarea', 'name' => 'sms_reset_message', 'label' => __( 'Password-reset message text', 'smart-login' ), 'desc' => __( 'Optional. The text of the password-reset code message; leave empty to use the verification message above.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'ippanel_ws' ),
-				array( 'type' => 'html', 'html' => $this->sms_preview_html() ),
-				array( 'type' => 'text', 'name' => 'sms_template', 'label' => __( 'Template / pattern code', 'smart-login' ), 'desc' => __( 'Kavenegar: the verification template name. IPPanel (web service), FarazSMS and IPPanel (legacy): the pattern code. Melipayamak: the bodyId of the approved template. With the IPPanel web service, a pattern code makes the code go out as a pattern message, which is delivered right away without review; leave it empty to send the message text below instead.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $patterns ),
-				array( 'type' => 'text', 'name' => 'sms_reset_template', 'label' => __( 'Password-reset template / pattern code', 'smart-login' ), 'desc' => __( 'Optional. A separate approved template for password-reset codes; leave empty to reuse the verification template above.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $patterns ),
-				array( 'type' => 'text', 'name' => 'sms_code_variable', 'label' => __( 'Code variable name', 'smart-login' ), 'desc' => __( 'IPPanel (web service), FarazSMS and IPPanel (legacy): the variable in your pattern that receives the code, for example code.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'ippanel_ws,farazsms,ippanel' ),
-				array( 'type' => 'number', 'name' => 'sms_hourly_limit', 'label' => __( 'SMS codes per number per hour', 'smart-login' ), 'min' => 1, 'max' => 100, 'desc' => __( 'The most codes (sign-up, sign-in and password reset together) one phone number can be sent per hour, whichever account or IP asks. Protects you from SMS abuse and cost.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $all ),
-				array( 'type' => 'html', 'html' => $this->test_sms_html() ),
+				array(
+					'bare'   => true,
+					'show'   => 'sms_hub_shown',
+					'fields' => array( array( 'type' => 'html', 'cb' => 'sms_hub_html' ) ),
+				),
+				array(
+					'heading' => __( 'Gateway', 'smart-login' ),
+					'desc'    => __( 'Choose your SMS provider and enter its credentials, then use the test box to check them. Codes only go to numbers the gateway can reach: Iranian (+98) ones.', 'smart-login' ),
+					'show'    => 'sms_own_gateway_shown',
+					'fields'  => array(
+						array(
+							'type'       => 'select',
+							'name'       => 'sms_provider',
+							'label'      => __( 'SMS gateway', 'smart-login' ),
+							'options'    => SML_SMS::providers(),
+							'dep_master' => 'smsprov',
+						),
+						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_username', 'label' => __( 'Username', 'smart-login' ), 'desc' => __( 'Melipayamak only.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'melipayamak' ),
+						array( 'type' => 'password', 'name' => 'sms_api_key', 'label' => __( 'API key', 'smart-login' ), 'secret' => true, 'desc' => __( 'IPPanel: the API token (sent as the Authorization header). For Melipayamak this is the account password or API key. Stored with autoload disabled and never rendered back in plaintext. Leave blank to keep the current value.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $all ),
+						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_sender', 'label' => __( 'Sender line number', 'smart-login' ), 'desc' => __( 'The line your messages are sent from. For the IPPanel web service use the international form, for example +983000505.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'ippanel_ws,farazsms,ippanel' ),
+						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_template', 'label' => __( 'Template / pattern code', 'smart-login' ), 'desc' => __( 'Kavenegar: the verification template name. IPPanel (web service), FarazSMS and IPPanel (legacy): the pattern code. Melipayamak: the bodyId of the approved template. With the IPPanel web service, a pattern code makes the code go out as a pattern message, which is delivered right away without review; leave it empty to send the message text below instead.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $patterns ),
+						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_reset_template', 'label' => __( 'Password-reset template / pattern code', 'smart-login' ), 'desc' => __( 'Optional. A separate approved template for password-reset codes; leave empty to reuse the verification template above.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => $patterns ),
+						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_code_variable', 'label' => __( 'Code variable name', 'smart-login' ), 'desc' => __( 'IPPanel (web service), FarazSMS and IPPanel (legacy): the variable in your pattern that receives the code, for example code.', 'smart-login' ), 'dep' => 'smsprov', 'dep_value' => 'ippanel_ws,farazsms,ippanel' ),
+					),
+				),
+				array(
+					'heading' => __( 'Message text', 'smart-login' ),
+					'show'    => 'sms_own_gateway_shown',
+					'dep'     => 'smsprov',
+					'dep_value' => 'ippanel_ws',
+					'fields'  => array(
+						array( 'type' => 'textarea', 'name' => 'sms_message', 'label' => __( 'Verification message text', 'smart-login' ), 'desc' => __( 'The text of the sign-up and login code message. Placeholders: {code} (or %code%), {site}, {site_name}, {expiry_minutes}. Plain text only; keep it short and leave out links. The code is a random number of the length set under Verification → Code length (6 by default). If the placeholder is missing the code is added at the end. Not used when a pattern code is set.', 'smart-login' ) ),
+						array( 'type' => 'textarea', 'name' => 'sms_reset_message', 'label' => __( 'Password-reset message text', 'smart-login' ), 'desc' => __( 'Optional. The text of the password-reset code message; leave empty to use the verification message above.', 'smart-login' ) ),
+						array( 'type' => 'text', 'ltr' => true, 'name' => 'sms_site', 'label' => __( 'Site address for messages', 'smart-login' ), 'desc' => __( 'Printed wherever a message uses {site}, for example example.com. Leave empty to use this site\'s own address.', 'smart-login' ) ),
+						array( 'type' => 'html', 'cb' => 'sms_preview_html' ),
+					),
+				),
+				array(
+					'heading' => __( 'Limit and test', 'smart-login' ),
+					'show'    => 'sms_available',
+					'fields'  => array(
+						array( 'type' => 'number', 'name' => 'sms_hourly_limit', 'label' => __( 'SMS codes per number per hour', 'smart-login' ), 'min' => 1, 'max' => 100, 'desc' => __( 'The most codes (sign-up, sign-in and password reset together) one phone number can be sent per hour, whichever account or IP asks. Protects you from SMS abuse and cost.', 'smart-login' ) ),
+						array( 'type' => 'html', 'cb' => 'test_sms_html' ),
+					),
+				),
 			),
 		);
+	}
 
-		return $panel;
+	/** Whether the Iranian gateways are of no use yet. */
+	protected function sms_needs_iran() {
+		return ! SML_SMS::iran_allowed();
+	}
+
+	protected function sms_available() {
+		return SML_SMS::iran_allowed();
+	}
+
+	protected function sms_hub_shown() {
+		return SML_SMS::iran_allowed() && SML_SMS_Hub::active();
+	}
+
+	/** The plugin's own gateway is in use unless Smart Nik SMS delivers the codes. */
+	protected function sms_own_gateway_shown() {
+		return SML_SMS::iran_allowed() && ! SML_SMS_Hub::ready();
+	}
+
+	protected function sms_iran_note_html() {
+		return '<div class="slui-source is-warn">' . self::icon( 'warn' )
+			. '<p>' . esc_html__( 'SMS gateways are used for Iranian mobile numbers. Allow Iran under General → "Allowed countries for registration" (or switch on "Iranian registration") and this section opens up.', 'smart-login' ) . '</p>'
+			. '<button type="button" class="slui-btn slui-btn--sm" data-slui-goto="form:general">' . esc_html__( 'Open General', 'smart-login' ) . '</button></div>';
+	}
+
+	/**
+	 * What Smart Nik SMS does for this plugin: the panel and pattern the codes go
+	 * out with, or what is still missing before it can take over.
+	 */
+	protected function sms_hub_html() {
+		$hub  = SML_SMS_Hub::status();
+		$link = '<a class="slui-btn' . ( $hub['ready'] ? '' : ' slui-btn--primary' ) . '" href="' . esc_url( $hub['url'] ) . '">' . esc_html__( 'Open Smart Nik SMS settings', 'smart-login' ) . '</a>';
+
+		if ( ! $hub['ready'] ) {
+			return '<div class="slui-source is-warn">' . self::icon( 'warn' ) . '<p><strong>'
+				. ( $hub['on']
+					? esc_html__( 'Smart Nik SMS is active but not ready yet', 'smart-login' )
+					: esc_html__( 'Smart Login is switched off in Smart Nik SMS', 'smart-login' ) )
+				. '</strong><br>'
+				. ( $hub['on']
+					? esc_html__( 'Connect an SMS panel there and choose an approved pattern with exactly one variable for verification codes. Until then the gateway below is used.', 'smart-login' )
+					: esc_html__( 'Switch it on there to send codes through its panel. Until then the gateway below is used.', 'smart-login' ) )
+				. '</p>' . $link . '</div>';
+		}
+
+		return '<section class="slui-card"><div class="slui-card__head"><div><h3>' . esc_html__( 'Smart Nik SMS', 'smart-login' ) . '</h3>'
+			. '<p>' . esc_html__( 'Codes are sent with the panel and pattern set in Smart Nik SMS. Nothing has to be entered here.', 'smart-login' ) . '</p></div>'
+			. '<span class="slui-badge slui-badge--success">' . esc_html__( 'Connected', 'smart-login' ) . '</span></div>'
+			. '<div class="slui-card__body"><dl class="slui-dl">'
+			. '<dt>' . esc_html__( 'SMS panel', 'smart-login' ) . '</dt><dd><bdi>' . esc_html( $hub['panel'] ? $hub['panel'] : '—' ) . '</bdi></dd>'
+			. '<dt>' . esc_html__( 'Code pattern', 'smart-login' ) . '</dt><dd><bdi>' . esc_html( $hub['pattern'] ) . '</bdi></dd>'
+			. '<dt>' . esc_html__( 'Used for', 'smart-login' ) . '</dt><dd>' . esc_html__( 'Sign-up, sign-in and password-reset codes', 'smart-login' ) . '</dd>'
+			. '</dl><p class="slui-help sml-gap">' . esc_html__( 'To use a gateway of Smart Login itself, switch Smart Login off in Smart Nik SMS. Gateway settings saved earlier are kept.', 'smart-login' ) . '</p></div>'
+			. '<div class="slui-card__foot">' . $link . '</div></section>';
+	}
+
+	/**
+	 * Live preview of the verification message with a sample code, so the
+	 * wording (and where {site} lands) can be judged before saving.
+	 */
+	protected function sms_preview_html() {
+		return '<div class="slui-field slui-field--row"><span class="slui-label">' . esc_html__( 'Preview', 'smart-login' ) . '</span><div class="slui-control">'
+			. '<div class="sml-sms" id="sml-sms-preview" dir="auto" data-site="' . esc_attr( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) . '" data-name="' . esc_attr( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) . '" data-minutes="' . (int) SML_Settings::get( 'code_expiry_minutes', 10 ) . '"></div>'
+			. '<p class="slui-help">' . esc_html__( 'Shown with a sample code. Real codes are random.', 'smart-login' ) . '</p></div></div>';
 	}
 
 	/**
@@ -592,9 +596,9 @@ class SML_Admin_Page extends APX_Admin_Page {
 	 */
 	protected function panel_logs() {
 		return array(
-			'title'    => __( 'Logs', 'smart-login' ),
-			'desc'     => __( 'What happened when Smart Login sent an SMS or an email, and other problems.', 'smart-login' ),
-			'sections' => array(
+			'title' => __( 'Logs', 'smart-login' ),
+			'desc'  => __( 'What happened when Smart Login sent an SMS or an email, and other problems.', 'smart-login' ),
+			'cards' => array(
 				array(
 					'heading' => __( 'Logging', 'smart-login' ),
 					'fields'  => array(
@@ -612,9 +616,9 @@ class SML_Admin_Page extends APX_Admin_Page {
 					),
 				),
 				array(
-					'heading' => __( 'Recent entries', 'smart-login' ),
-					'fields'  => array(
-						array( 'type' => 'html', 'html' => $this->logs_viewer_html() ),
+					'bare'   => true,
+					'fields' => array(
+						array( 'type' => 'html', 'cb' => 'logs_viewer_html' ),
 					),
 				),
 			),
@@ -623,119 +627,43 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 	/**
 	 * Table of recent log entries with a filter, refresh, download and clear.
+	 * The rows are loaded over REST when the section is opened.
 	 */
 	protected function logs_viewer_html() {
-		$t = array(
-			'all'      => __( 'All entries', 'smart-login' ),
-			'sms'      => __( 'SMS', 'smart-login' ),
-			'email'    => __( 'Email', 'smart-login' ),
-			'other'    => __( 'Other', 'smart-login' ),
-			'errors'   => __( 'Problems only', 'smart-login' ),
-			'refresh'  => __( 'Refresh', 'smart-login' ),
-			'download' => __( 'Download', 'smart-login' ),
-			'clear'    => __( 'Clear log', 'smart-login' ),
-			'confirm'  => __( 'Delete all log entries?', 'smart-login' ),
-			'empty'    => __( 'Nothing logged yet.', 'smart-login' ),
-			'time'     => __( 'Time (UTC)', 'smart-login' ),
-			'level'    => __( 'Level', 'smart-login' ),
-			'channel'  => __( 'Channel', 'smart-login' ),
-			'message'  => __( 'Message', 'smart-login' ),
-			'error'    => __( 'Problem', 'smart-login' ),
-			'info'     => __( 'OK', 'smart-login' ),
-			'failed'   => __( 'Could not load the log.', 'smart-login' ),
-		);
-
-		return '<div id="sml-logs" class="apx-row">'
-			. '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">'
-			. '<select id="sml-logs-filter">'
-			. '<option value="">' . esc_html( $t['all'] ) . '</option>'
-			. '<option value="SMS">' . esc_html( $t['sms'] ) . '</option>'
-			. '<option value="Email">' . esc_html( $t['email'] ) . '</option>'
-			. '<option value="Other">' . esc_html( $t['other'] ) . '</option>'
-			. '<option value="errors">' . esc_html( $t['errors'] ) . '</option>'
-			. '</select>'
-			. '<button type="button" class="button" id="sml-logs-refresh">' . esc_html( $t['refresh'] ) . '</button>'
-			. '<button type="button" class="button" id="sml-logs-download">' . esc_html( $t['download'] ) . '</button>'
-			. '<button type="button" class="button" id="sml-logs-clear">' . esc_html( $t['clear'] ) . '</button>'
-			. '<span id="sml-logs-meta" style="font-size:12px;color:#7a7a85;"></span>'
-			. '</div>'
-			. '<div style="overflow:auto;max-height:520px;border:1px solid #dcdcde;border-radius:6px;">'
-			. '<table class="widefat striped" style="border:0;"><thead><tr>'
-			. '<th style="width:150px;">' . esc_html( $t['time'] ) . '</th>'
-			. '<th style="width:80px;">' . esc_html( $t['level'] ) . '</th>'
-			. '<th style="width:90px;">' . esc_html( $t['channel'] ) . '</th>'
-			. '<th>' . esc_html( $t['message'] ) . '</th>'
-			. '</tr></thead><tbody id="sml-logs-body"></tbody></table>'
-			. '</div>'
-			. '</div>'
-			. '<script>(function(){
-				var T = ' . wp_json_encode( $t ) . ';
-				var body = document.getElementById("sml-logs-body");
-				if (!body) { return; }
-				var filter = document.getElementById("sml-logs-filter");
-				var meta = document.getElementById("sml-logs-meta");
-				var last = [];
-				function rest(path, opts) {
-					opts = opts || {};
-					opts.credentials = "same-origin";
-					opts.headers = Object.assign({ "X-WP-Nonce": window.APX_UI.restNonce }, opts.headers || {});
-					return fetch(window.APX_UI.restUrl.replace(/\\/$/, "") + path, opts).then(function(r){ return r.json(); });
-				}
-				function query(limit) {
-					var v = filter.value, q = "?limit=" + limit;
-					if (v === "errors") { q += "&only=errors"; } else if (v) { q += "&channel=" + encodeURIComponent(v); }
-					return q;
-				}
-				function cell(text, style) {
-					var td = document.createElement("td");
-					td.textContent = text;
-					if (style) { td.setAttribute("style", style); }
-					return td;
-				}
-				function draw(entries) {
-					body.textContent = "";
-					if (!entries.length) {
-						var tr = document.createElement("tr");
-						var td = cell(T.empty); td.colSpan = 4; tr.appendChild(td); body.appendChild(tr);
-						return;
-					}
-					entries.forEach(function(e){
-						var tr = document.createElement("tr");
-						tr.appendChild(cell(e.time, "white-space:nowrap;"));
-						tr.appendChild(cell(e.level === "error" ? T.error : T.info, e.level === "error" ? "color:#d92d20;font-weight:600;" : "color:#12805c;"));
-						tr.appendChild(cell(e.channel || "—"));
-						tr.appendChild(cell(e.message, "word-break:break-word;"));
-						body.appendChild(tr);
-					});
-				}
-				function load() {
-					rest("/logs" + query(200)).then(function(d){
-						last = d.entries || [];
-						draw(last);
-						meta.textContent = (d.size ? Math.round(d.size / 1024) + " KB" : "0 KB");
-					}).catch(function(){ meta.textContent = T.failed; });
-				}
-				document.getElementById("sml-logs-refresh").addEventListener("click", load);
-				filter.addEventListener("change", load);
-				document.getElementById("sml-logs-clear").addEventListener("click", function(){
-					if (!window.confirm(T.confirm)) { return; }
-					rest("/logs/clear", { method: "POST" }).then(load);
-				});
-				document.getElementById("sml-logs-download").addEventListener("click", function(){
-					rest("/logs" + query(2000)).then(function(d){
-						var text = (d.entries || []).map(function(e){ return "[" + e.time + "] [" + e.level.toUpperCase() + "] [" + e.channel + "] " + e.message; }).join("\\n");
-						var a = document.createElement("a");
-						a.href = URL.createObjectURL(new Blob([text + "\\n"], { type: "text/plain" }));
-						a.download = "smart-login-log.txt";
-						document.body.appendChild(a); a.click(); a.remove();
-					});
-				});
-				document.addEventListener("click", function(e){
-					var tab = e.target.closest ? e.target.closest("[data-apx-tab=\\"logs\\"]") : null;
-					if (tab) { load(); }
-				});
-				if (location.hash === "#logs") { load(); }
-			})();</script>';
+		ob_start();
+		?>
+		<section class="slui-card" id="sml-logs">
+			<div class="slui-card__head"><div><h3><?php esc_html_e( 'Recent entries', 'smart-login' ); ?></h3><p id="sml-logs-meta" role="status"></p></div></div>
+			<div class="slui-card__body">
+				<div class="slui-toolbar">
+					<select class="slui-select" id="sml-logs-filter" aria-label="<?php esc_attr_e( 'Entries to show', 'smart-login' ); ?>">
+						<option value=""><?php esc_html_e( 'All entries', 'smart-login' ); ?></option>
+						<option value="SMS"><?php esc_html_e( 'SMS', 'smart-login' ); ?></option>
+						<option value="Email"><?php esc_html_e( 'Email', 'smart-login' ); ?></option>
+						<option value="Other"><?php esc_html_e( 'Other', 'smart-login' ); ?></option>
+						<option value="errors"><?php esc_html_e( 'Problems only', 'smart-login' ); ?></option>
+					</select>
+					<button type="button" class="slui-btn" id="sml-logs-refresh"><?php esc_html_e( 'Refresh', 'smart-login' ); ?></button>
+					<div class="slui-toolbar__end">
+						<button type="button" class="slui-btn" id="sml-logs-download"><?php esc_html_e( 'Download', 'smart-login' ); ?></button>
+						<button type="button" class="slui-btn slui-btn--danger" id="sml-logs-clear"><?php esc_html_e( 'Clear log', 'smart-login' ); ?></button>
+					</div>
+				</div>
+				<div class="slui-table-wrap slui-table-wrap--scroll">
+					<table class="slui-table slui-table--stack">
+						<thead><tr>
+							<th scope="col"><?php esc_html_e( 'Time (UTC)', 'smart-login' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Level', 'smart-login' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Channel', 'smart-login' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Message', 'smart-login' ); ?></th>
+						</tr></thead>
+						<tbody id="sml-logs-body"></tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+		<?php
+		return ob_get_clean();
 	}
 
 	/**
@@ -767,12 +695,12 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 	protected function panel_verification() {
 		return array(
-			'title'    => __( 'Verification', 'smart-login' ),
-			'desc'     => __( 'Controls how new accounts confirm their email address or mobile number.', 'smart-login' ),
-			'sections' => array(
+			'title' => __( 'Verification', 'smart-login' ),
+			'desc'  => __( 'Controls how new accounts confirm their email address or mobile number.', 'smart-login' ),
+			'cards' => array(
 				array(
 					'heading' => __( 'Verification method', 'smart-login' ),
-					'desc'    => __( 'Choose what new accounts must prove they own — or nothing at all. Mobile verification needs an SMS gateway (Settings → SMS gateway); until it is fully set up the site keeps verifying by email, so nobody is locked out of registering. Accounts created with Google sign-in are verified by Google and are never sent an SMS.', 'smart-login' ),
+					'desc'    => __( 'Choose what new accounts must prove they own — or nothing at all. Mobile verification needs an SMS gateway (Codes and SMS → SMS gateway); until it is fully set up the site keeps verifying by email, so nobody is locked out of registering. Accounts created with Google sign-in are verified by Google and are never sent an SMS.', 'smart-login' ),
 					'fields'  => array(
 						array(
 							'type'       => 'select',
@@ -830,9 +758,9 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 	protected function panel_security() {
 		return array(
-			'title'    => __( 'Security', 'smart-login' ),
-			'desc'     => __( 'Lockouts, bot protection, and rate limiting.', 'smart-login' ),
-			'sections' => array(
+			'title' => __( 'Security', 'smart-login' ),
+			'desc'  => __( 'Lockouts, bot protection, and rate limiting.', 'smart-login' ),
+			'cards' => array(
 				array(
 					'heading' => __( 'Lockouts', 'smart-login' ),
 					'fields'  => array(
@@ -862,7 +790,7 @@ class SML_Admin_Page extends APX_Admin_Page {
 								'turnstile'  => __( 'Cloudflare Turnstile', 'smart-login' ),
 							),
 						),
-						array( 'type' => 'text', 'name' => 'bot_site_key', 'label' => __( 'Site key', 'smart-login' ), 'desc' => __( 'Used by whichever provider is selected above.', 'smart-login' ) ),
+						array( 'type' => 'text', 'ltr' => true, 'name' => 'bot_site_key', 'label' => __( 'Site key', 'smart-login' ), 'desc' => __( 'Used by whichever provider is selected above.', 'smart-login' ) ),
 						array( 'type' => 'password', 'name' => 'bot_secret_key', 'label' => __( 'Secret key', 'smart-login' ), 'secret' => true, 'desc' => __( 'Stored with autoload disabled and never rendered back in plaintext. Leave blank to keep the current value.', 'smart-login' ) ),
 						array( 'type' => 'decimal', 'name' => 'recaptcha_threshold', 'label' => __( 'reCAPTCHA v3 score threshold', 'smart-login' ), 'min' => 0, 'max' => 1, 'desc' => __( 'Only used when the provider is reCAPTCHA v3 (Turnstile is pass/fail).', 'smart-login' ) ),
 					),
@@ -873,65 +801,74 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 	protected function panel_emails() {
 		return array(
-			'title'    => __( 'Emails', 'smart-login' ),
-			'desc'     => __( 'Sender identity and message templates. Available placeholders: {code}, {link}, {user}, {site_name}, {expiry_minutes}', 'smart-login' ),
-			'sections' => array(
-				array(
-					'heading' => __( 'Sender', 'smart-login' ),
-					'fields'  => array(
-						array( 'type' => 'text', 'name' => 'from_name', 'label' => __( 'From name', 'smart-login' ) ),
-						array( 'type' => 'text', 'name' => 'from_email', 'label' => __( 'From email', 'smart-login' ) ),
-						array( 'type' => 'html', 'html' => $this->test_email_html() ),
-						array( 'type' => 'html', 'html' => $this->email_preview_ui() ),
+			'title' => __( 'Emails', 'smart-login' ),
+			'desc'  => __( 'Sender identity and message templates. Available placeholders: {code}, {link}, {user}, {site_name}, {expiry_minutes}', 'smart-login' ),
+			'tabs'  => array(
+				'emails-sender' => array(
+					'title' => __( 'Sender and footer', 'smart-login' ),
+					'cards' => array(
+						array(
+							'heading' => __( 'Sender', 'smart-login' ),
+							'fields'  => array(
+								array( 'type' => 'text', 'name' => 'from_name', 'label' => __( 'From name', 'smart-login' ) ),
+								array( 'type' => 'text', 'ltr' => true, 'name' => 'from_email', 'label' => __( 'From email', 'smart-login' ) ),
+								array( 'type' => 'html', 'cb' => 'test_email_html' ),
+							),
+						),
+						array(
+							'heading' => __( 'Branding & footer', 'smart-login' ),
+							'desc'    => __( 'Shown at the top and bottom of every email this plugin sends. {site_name} is available in the footer text.', 'smart-login' ),
+							'fields'  => array(
+								array( 'type' => 'text', 'name' => 'email_footer_name', 'label' => __( 'Site name in email', 'smart-login' ), 'desc' => __( 'Heading shown at the top of the email and in the footer line. Leave blank to use the WordPress site title.', 'smart-login' ) ),
+								array( 'type' => 'textarea', 'name' => 'email_footer_text', 'label' => __( 'Extra footer text', 'smart-login' ), 'desc' => __( 'Optional lines below the automated-message notice — company name, postal address, support contact, etc. Basic HTML and line breaks are allowed.', 'smart-login' ) ),
+							),
+						),
 					),
 				),
-				array(
-					'heading' => __( 'Branding & footer', 'smart-login' ),
-					'desc'    => __( 'Shown at the top and bottom of every email this plugin sends. {site_name} is available in the footer text.', 'smart-login' ),
-					'fields'  => array(
-						array( 'type' => 'text', 'name' => 'email_footer_name', 'label' => __( 'Site name in email', 'smart-login' ), 'desc' => __( 'Heading shown at the top of the email and in the footer line. Leave blank to use the WordPress site title.', 'smart-login' ) ),
-						array( 'type' => 'textarea', 'name' => 'email_footer_text', 'label' => __( 'Extra footer text', 'smart-login' ), 'desc' => __( 'Optional lines below the automated-message notice — company name, postal address, support contact, etc. Basic HTML and line breaks are allowed.', 'smart-login' ) ),
-					),
-				),
-				array(
-					'heading' => __( 'Verification email', 'smart-login' ),
-					'fields'  => array(
-						array( 'type' => 'text', 'name' => 'verify_subject', 'label' => __( 'Subject', 'smart-login' ) ),
-						array( 'type' => 'textarea', 'name' => 'verify_body', 'label' => __( 'Body', 'smart-login' ) ),
-						array( 'type' => 'html', 'html' => $this->email_preview_button( 'verify' ) ),
-					),
-				),
-				array(
-					'heading' => __( 'Resend email', 'smart-login' ),
-					'fields'  => array(
-						array( 'type' => 'text', 'name' => 'resend_subject', 'label' => __( 'Subject', 'smart-login' ) ),
-						array( 'type' => 'textarea', 'name' => 'resend_body', 'label' => __( 'Body', 'smart-login' ) ),
-						array( 'type' => 'html', 'html' => $this->email_preview_button( 'resend' ) ),
-					),
-				),
-				array(
-					'heading' => __( 'Welcome email', 'smart-login' ),
-					'fields'  => array(
-						array( 'type' => 'text', 'name' => 'welcome_subject', 'label' => __( 'Subject', 'smart-login' ) ),
-						array( 'type' => 'textarea', 'name' => 'welcome_body', 'label' => __( 'Body', 'smart-login' ) ),
-						array( 'type' => 'html', 'html' => $this->email_preview_button( 'welcome' ) ),
-					),
-				),
-				array(
-					'heading' => __( 'Password reset email', 'smart-login' ),
-					'fields'  => array(
-						array( 'type' => 'text', 'name' => 'reset_subject', 'label' => __( 'Subject', 'smart-login' ) ),
-						array( 'type' => 'textarea', 'name' => 'reset_body', 'label' => __( 'Body', 'smart-login' ) ),
-						array( 'type' => 'html', 'html' => $this->email_preview_button( 'reset' ) ),
-					),
-				),
-				array(
-					'heading' => __( 'Google linked email', 'smart-login' ),
-					'desc'    => __( 'Sent once, the first time a Google account is linked to an existing account — that account can be signed into without its password from then on, so its owner is told.', 'smart-login' ),
-					'fields'  => array(
-						array( 'type' => 'text', 'name' => 'google_linked_subject', 'label' => __( 'Subject', 'smart-login' ) ),
-						array( 'type' => 'textarea', 'name' => 'google_linked_body', 'label' => __( 'Body', 'smart-login' ) ),
-						array( 'type' => 'html', 'html' => $this->email_preview_button( 'google_linked' ) ),
+				'emails-texts'  => array(
+					'title' => __( 'Email texts', 'smart-login' ),
+					'cards' => array(
+						array(
+							'heading' => __( 'Verification email', 'smart-login' ),
+							'fields'  => array(
+								array( 'type' => 'text', 'name' => 'verify_subject', 'label' => __( 'Subject', 'smart-login' ) ),
+								array( 'type' => 'textarea', 'name' => 'verify_body', 'label' => __( 'Body', 'smart-login' ) ),
+								array( 'type' => 'html', 'cb' => 'email_preview_button', 'args' => array( 'verify' ) ),
+							),
+						),
+						array(
+							'heading' => __( 'Resend email', 'smart-login' ),
+							'fields'  => array(
+								array( 'type' => 'text', 'name' => 'resend_subject', 'label' => __( 'Subject', 'smart-login' ) ),
+								array( 'type' => 'textarea', 'name' => 'resend_body', 'label' => __( 'Body', 'smart-login' ) ),
+								array( 'type' => 'html', 'cb' => 'email_preview_button', 'args' => array( 'resend' ) ),
+							),
+						),
+						array(
+							'heading' => __( 'Welcome email', 'smart-login' ),
+							'fields'  => array(
+								array( 'type' => 'text', 'name' => 'welcome_subject', 'label' => __( 'Subject', 'smart-login' ) ),
+								array( 'type' => 'textarea', 'name' => 'welcome_body', 'label' => __( 'Body', 'smart-login' ) ),
+								array( 'type' => 'html', 'cb' => 'email_preview_button', 'args' => array( 'welcome' ) ),
+							),
+						),
+						array(
+							'heading' => __( 'Password reset email', 'smart-login' ),
+							'fields'  => array(
+								array( 'type' => 'text', 'name' => 'reset_subject', 'label' => __( 'Subject', 'smart-login' ) ),
+								array( 'type' => 'textarea', 'name' => 'reset_body', 'label' => __( 'Body', 'smart-login' ) ),
+								array( 'type' => 'html', 'cb' => 'email_preview_button', 'args' => array( 'reset' ) ),
+							),
+						),
+						array(
+							'heading' => __( 'Google linked email', 'smart-login' ),
+							'desc'    => __( 'Sent once, the first time a Google account is linked to an existing account — that account can be signed into without its password from then on, so its owner is told.', 'smart-login' ),
+							'fields'  => array(
+								array( 'type' => 'text', 'name' => 'google_linked_subject', 'label' => __( 'Subject', 'smart-login' ) ),
+								array( 'type' => 'textarea', 'name' => 'google_linked_body', 'label' => __( 'Body', 'smart-login' ) ),
+								array( 'type' => 'html', 'cb' => 'email_preview_button', 'args' => array( 'google_linked' ) ),
+							),
+						),
 					),
 				),
 			),
@@ -940,9 +877,9 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 	protected function panel_woocommerce() {
 		return array(
-			'title'    => __( 'WooCommerce', 'smart-login' ),
-			'desc'     => __( 'Optional integration with the WooCommerce My Account page.', 'smart-login' ),
-			'sections' => array(
+			'title' => __( 'WooCommerce', 'smart-login' ),
+			'desc'  => __( 'Optional integration with the WooCommerce My Account page.', 'smart-login' ),
+			'cards' => array(
 				array(
 					'heading' => __( 'My Account forms', 'smart-login' ),
 					'fields'  => array(
@@ -964,9 +901,9 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 	protected function panel_advanced() {
 		return array(
-			'title'    => __( 'Advanced', 'smart-login' ),
-			'desc'     => __( 'Uninstall behaviour and settings import / export.', 'smart-login' ),
-			'sections' => array(
+			'title' => __( 'Advanced', 'smart-login' ),
+			'desc'  => __( 'Uninstall behaviour and settings import / export.', 'smart-login' ),
+			'cards' => array(
 				array(
 					'heading' => __( 'Danger zone', 'smart-login' ),
 					'fields'  => array(
@@ -981,32 +918,11 @@ class SML_Admin_Page extends APX_Admin_Page {
 				array(
 					'heading' => __( 'Import / export settings', 'smart-login' ),
 					'fields'  => array(
-						array( 'type' => 'html', 'html' => $this->import_export_html() ),
+						array( 'type' => 'html', 'cb' => 'import_export_html' ),
 					),
 				),
 			),
 		);
-	}
-
-	/**
-	 * data-apx-dep attributes for a field row, so the settings screen can show
-	 * the field only while its master (a toggle or a select) is on / has one
-	 * of the listed values.
-	 *
-	 * @param array $f Field config.
-	 * @return string
-	 */
-	protected static function dep_attrs( array $f ) {
-		if ( empty( $f['dep'] ) ) {
-			return '';
-		}
-
-		$out = ' data-apx-dep="' . esc_attr( $f['dep'] ) . '"';
-		if ( ! empty( $f['dep_value'] ) ) {
-			$out .= ' data-apx-dep-value="' . esc_attr( $f['dep_value'] ) . '"';
-		}
-
-		return $out;
 	}
 
 	/**
@@ -1036,116 +952,221 @@ class SML_Admin_Page extends APX_Admin_Page {
 	/* ── dashboard ───────────────────────────────────────────────────── */
 
 	/**
-	 * Builds the whole dashboard panel body as one HTML block (KPI cards,
-	 * sign-up chart, recent-logins table) — rendered as a single 'html'
-	 * field since the kit's schema-driven panels don't otherwise support
-	 * fully custom layouts.
+	 * The dashboard: setup steps while something is missing, shortcuts, numbers,
+	 * the sign-up chart and the latest activity.
 	 *
 	 * @return string
 	 */
 	protected function dashboard_html() {
-		$s = $this->dash_stats();
+		$s      = $this->dash_stats();
+		$checks = $this->setup_checks();
+		$missing = array_filter(
+			$checks,
+			function ( $check ) {
+				return ! $check['done'];
+			}
+		);
+		$design = $this->field_index()['form_design']['options'];
+		$roles  = array(
+			array( __( 'Verified', 'smart-login' ), $s['verified'] ),
+			array( __( 'Pending verification', 'smart-login' ), $s['pending'] ),
+			array( __( 'Legacy accounts', 'smart-login' ), $s['legacy'] ),
+		);
 
 		ob_start();
-		?>
-		<div class="apx-kpi-strip" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:16px;">
-			<?php
-			echo $this->metric_card( __( 'All users', 'smart-login' ), number_format_i18n( $s['total'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo $this->metric_card( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				__( 'Verified', 'smart-login' ),
-				number_format_i18n( $s['verified'] ),
-				'#12805c',
-				$s['total'] > 0 ? sprintf( '%d%%', round( $s['verified'] / $s['total'] * 100 ) ) : ''
-			);
-			echo $this->metric_card( __( 'Pending verification', 'smart-login' ), number_format_i18n( $s['pending'] ), '#92590a' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo $this->metric_card( __( 'Legacy accounts', 'smart-login' ), number_format_i18n( $s['legacy'] ), '#7a7a85' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and activity_table() return escaped markup.
+		if ( $missing ) :
+			$next = reset( $missing );
 			?>
+			<section class="slui-launch"><div>
+				<h3><?php esc_html_e( 'Finish the setup', 'smart-login' ); ?></h3>
+				<p><?php echo esc_html( $next['help'] ); ?></p>
+				<ol>
+					<?php foreach ( $checks as $check ) : ?>
+						<li<?php echo $check['done'] ? ' class="is-done"' : ''; ?>><?php echo self::icon( $check['done'] ? 'ok' : $check['icon'] ); ?><span><?php echo esc_html( $check['label'] ); ?></span><span class="slui-sr-only"><?php $check['done'] ? esc_html_e( 'done', 'smart-login' ) : esc_html_e( 'not done', 'smart-login' ); ?></span></li>
+					<?php endforeach; ?>
+				</ol></div>
+				<button type="button" class="slui-btn slui-launch__btn" data-slui-goto="<?php echo esc_attr( $next['goto'] ); ?>"><?php echo esc_html( $next['button'] ); ?></button>
+			</section>
+		<?php endif; ?>
+
+		<nav class="slui-shortcuts" aria-label="<?php esc_attr_e( 'Shortcuts', 'smart-login' ); ?>">
+			<button type="button" data-slui-goto="form:general"><?php echo self::icon( 'form' ); ?><span><strong><?php esc_html_e( 'Login form', 'smart-login' ); ?></strong><small><?php echo esc_html( $this->login_summary() ); ?></small></span></button>
+			<button type="button" data-slui-goto="codes:sms"><?php echo self::icon( 'code' ); ?><span><strong><?php esc_html_e( 'SMS gateway', 'smart-login' ); ?></strong><small><?php echo esc_html( $this->sms_summary() ); ?></small></span></button>
+			<button type="button" data-slui-goto="appearance"><?php echo self::icon( 'brush' ); ?><span><strong><?php esc_html_e( 'Form design', 'smart-login' ); ?></strong><small><?php echo esc_html( $design[ SML_Settings::form_design() ][0] ); ?></small></span></button>
+		</nav>
+
+		<div class="slui-cols">
+			<section class="slui-card"><div class="slui-card__head"><div><h3><?php esc_html_e( 'New sign-ups and logins', 'smart-login' ); ?></h3></div></div><div class="slui-card__body"><ol class="slui-route">
+				<li><span><?php esc_html_e( 'Sign-ups', 'smart-login' ); ?></span><strong><?php echo esc_html( number_format_i18n( $s['new_24h'] ) ); ?></strong><small><?php esc_html_e( 'last 24h', 'smart-login' ); ?></small></li>
+				<li><span><?php esc_html_e( 'Sign-ups', 'smart-login' ); ?></span><strong><?php echo esc_html( number_format_i18n( $s['new_7d'] ) ); ?></strong><small><?php esc_html_e( 'last 7 days', 'smart-login' ); ?></small></li>
+				<li><span><?php esc_html_e( 'Sign-ups', 'smart-login' ); ?></span><strong><?php echo esc_html( number_format_i18n( $s['new_30d'] ) ); ?></strong><small><?php esc_html_e( 'last 30 days', 'smart-login' ); ?></small></li>
+				<li><span><?php esc_html_e( 'Logins', 'smart-login' ); ?></span><strong><?php echo esc_html( number_format_i18n( $s['logins_24h'] ) ); ?></strong><small><?php esc_html_e( 'last 24h', 'smart-login' ); ?></small></li>
+			</ol></div></section>
+			<section class="slui-card slui-figure"><div class="slui-card__head"><div><h3><?php esc_html_e( 'All users', 'smart-login' ); ?></h3></div></div><div class="slui-card__body"><div class="slui-figure__value"><?php echo esc_html( number_format_i18n( $s['total'] ) ); ?></div>
+				<p>
+				<?php
+				if ( $s['total'] > 0 ) {
+					/* translators: %s: percentage of accounts, e.g. 75 */
+					echo esc_html( sprintf( __( '%s%% verified', 'smart-login' ), number_format_i18n( round( $s['verified'] / $s['total'] * 100 ) ) ) );
+				}
+				?>
+				</p></div></section>
 		</div>
 
-		<div class="apx-kpi-strip" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:28px;">
-			<div class="apx-metric" style="flex:2;min-width:280px;padding:15px 18px;background:#fcfcfd;border:1px solid #e9e9ee;border-top:3px solid #4d5fd6;border-radius:10px;">
-				<div style="font-size:11.5px;font-weight:600;color:#8b8b95;text-transform:uppercase;letter-spacing:.05em;"><?php esc_html_e( 'New sign-ups', 'smart-login' ); ?></div>
-				<div style="display:flex;gap:30px;margin-top:8px;">
-					<div><div style="font-size:23px;font-weight:700;color:#3a3f4b;line-height:1.15;"><?php echo esc_html( number_format_i18n( $s['new_24h'] ) ); ?></div><div style="font-size:11px;color:#8b8b95;"><?php esc_html_e( 'last 24h', 'smart-login' ); ?></div></div>
-					<div><div style="font-size:23px;font-weight:700;color:#3a3f4b;line-height:1.15;"><?php echo esc_html( number_format_i18n( $s['new_7d'] ) ); ?></div><div style="font-size:11px;color:#8b8b95;"><?php esc_html_e( 'last 7 days', 'smart-login' ); ?></div></div>
-					<div><div style="font-size:23px;font-weight:700;color:#3a3f4b;line-height:1.15;"><?php echo esc_html( number_format_i18n( $s['new_30d'] ) ); ?></div><div style="font-size:11px;color:#8b8b95;"><?php esc_html_e( 'last 30 days', 'smart-login' ); ?></div></div>
+		<div class="slui-cols">
+			<section class="slui-card"><div class="slui-card__head"><div><h3><?php esc_html_e( 'Sign-ups — last 6 months', 'smart-login' ); ?></h3>
+				<p>
+				<?php
+				$chart_total = array_sum( wp_list_pluck( $s['chart'], 'ok' ) );
+				/* translators: %s: number of sign-ups */
+				echo esc_html( sprintf( _n( '%s total', '%s total', $chart_total, 'smart-login' ), number_format_i18n( $chart_total ) ) );
+				?>
+				</p></div></div><div class="slui-card__body"><div class="slui-chart" id="sml-chart"
+					data-rows="<?php echo esc_attr( wp_json_encode( $s['chart'] ) ); ?>"
+					data-name="<?php esc_attr_e( 'Sign-ups — last 6 months', 'smart-login' ); ?>"
+					data-value="<?php esc_attr_e( 'Sign-ups', 'smart-login' ); ?>"
+					data-table="<?php esc_attr_e( 'Show as a table', 'smart-login' ); ?>"
+					data-head="<?php esc_attr_e( 'Month', 'smart-login' ); ?>"></div></div></section>
+			<section class="slui-card"><div class="slui-card__head"><div><h3><?php esc_html_e( 'Status', 'smart-login' ); ?></h3></div></div><div class="slui-card__body"><ul class="slui-rows">
+				<?php foreach ( $this->status_rows() as $row ) : ?>
+					<li><?php echo self::icon( $row['ok'] ? 'ok' : 'warn', 'slui-state' . ( $row['ok'] ? '' : ' is-warn' ) ); ?><div class="slui-grow"><span><?php echo esc_html( $row['text'] ); ?></span><small><?php echo esc_html( $row['hint'] ); ?></small></div></li>
+				<?php endforeach; ?>
+				<?php foreach ( $roles as $role ) : ?>
+					<li><div class="slui-grow slui-meter"><span><?php echo esc_html( $role[0] ); ?></span><span><i style="width:<?php echo (int) round( $role[1] / max( 1, $s['total'] ) * 100 ); ?>%"></i></span><b><?php echo esc_html( number_format_i18n( $role[1] ) ); ?></b></div></li>
+				<?php endforeach; ?>
+			</ul></div></section>
+		</div>
+
+		<section class="slui-card">
+			<div class="slui-card__head"><div><h3><?php esc_html_e( 'Recent activity', 'smart-login' ); ?></h3></div>
+				<button type="button" class="slui-btn slui-btn--sm" data-slui-goto="users"><?php esc_html_e( 'All users', 'smart-login' ); ?></button></div>
+			<div class="slui-card__body">
+				<div class="slui-tabs slui-tabs--pills" data-slui-tabs aria-label="<?php esc_attr_e( 'Recent activity', 'smart-login' ); ?>">
+					<button type="button" class="slui-tab" aria-controls="recent-signups"><?php esc_html_e( 'Recent sign-ups', 'smart-login' ); ?></button>
+					<button type="button" class="slui-tab" aria-controls="recent-logins"><?php esc_html_e( 'Recent logins', 'smart-login' ); ?></button>
+					<button type="button" class="slui-tab" aria-controls="recent-resets"><?php esc_html_e( 'Password resets', 'smart-login' ); ?></button>
+				</div>
+				<div class="slui-tabpanel" id="recent-signups"><?php echo $this->activity_table( $s['recent_signups'], __( 'Registered', 'smart-login' ), 'registered' ); ?></div>
+				<div class="slui-tabpanel" id="recent-logins" hidden><?php echo $this->activity_table( $s['recent_logins'], __( 'Last login', 'smart-login' ), 'when' ); ?></div>
+				<div class="slui-tabpanel" id="recent-resets" hidden>
+					<p class="sml-lead"><?php esc_html_e( 'Accounts with the most password-reset requests.', 'smart-login' ); ?></p>
+					<?php
+					$rows = array();
+					foreach ( $s['top_reset'] as $row ) {
+						$rows[] = array( esc_html( $row['name'] ), self::ltr( $row['email'] ), esc_html( number_format_i18n( $row['count'] ) ), esc_html( $row['when'] ) );
+					}
+					echo self::table( array( __( 'User', 'smart-login' ), __( 'Email', 'smart-login' ), __( 'Requests', 'smart-login' ), __( 'Last request', 'smart-login' ) ), $rows, __( 'No password-reset requests yet.', 'smart-login' ) );
+					?>
 				</div>
 			</div>
-			<?php echo $this->metric_card( __( 'Logins (24h)', 'smart-login' ), number_format_i18n( $s['logins_24h'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-		</div>
-
-		<h2 class="apx-section-h">
-			<?php esc_html_e( 'Sign-ups — last 6 months', 'smart-login' ); ?>
-			<span style="font-weight:400;color:#7a7a85;font-size:13px;">
-				<?php
-				$chart_total = array_sum( $s['chart'] );
-				/* translators: %s: number of sign-ups */
-				echo esc_html( '(' . sprintf( _n( '%s total', '%s total', $chart_total, 'smart-login' ), number_format_i18n( $chart_total ) ) . ')' );
-				?>
-			</span>
-		</h2>
-		<?php echo $this->render_signup_chart( $s['chart'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-
-		<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:26px;margin-top:28px;">
-			<div>
-				<h2 class="apx-section-h"><?php esc_html_e( 'Recent sign-ups', 'smart-login' ); ?></h2>
-				<?php echo $this->activity_table( $s['recent_signups'], __( 'Registered', 'smart-login' ), 'registered' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			</div>
-			<div>
-				<h2 class="apx-section-h"><?php esc_html_e( 'Recent logins', 'smart-login' ); ?></h2>
-				<?php echo $this->activity_table( $s['recent_logins'], __( 'Last login', 'smart-login' ), 'when' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			</div>
-		</div>
-
-		<h2 class="apx-section-h" style="margin-top:28px;"><?php esc_html_e( 'Most password-reset requests', 'smart-login' ); ?></h2>
-		<div class="apx-table-scroll">
-			<table class="widefat striped">
-				<thead><tr>
-					<th><?php esc_html_e( 'User', 'smart-login' ); ?></th>
-					<th><?php esc_html_e( 'Email', 'smart-login' ); ?></th>
-					<th><?php esc_html_e( 'Requests', 'smart-login' ); ?></th>
-					<th><?php esc_html_e( 'Last request', 'smart-login' ); ?></th>
-				</tr></thead>
-				<tbody>
-					<?php if ( ! $s['top_reset'] ) : ?>
-						<tr><td colspan="4"><?php esc_html_e( 'No password-reset requests yet.', 'smart-login' ); ?></td></tr>
-					<?php endif; ?>
-					<?php foreach ( $s['top_reset'] as $row ) : ?>
-						<tr>
-							<td><?php echo esc_html( $row['name'] ); ?></td>
-							<td><?php echo esc_html( $row['email'] ); ?></td>
-							<td><strong><?php echo esc_html( number_format_i18n( $row['count'] ) ); ?></strong></td>
-							<td><?php echo esc_html( $row['when'] ); ?></td>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
-		</div>
+		</section>
 		<?php
+		// phpcs:enable
 		return ob_get_clean();
 	}
 
 	/**
-	 * One KPI card. $suffix is a small dimmed figure after the value
-	 * (e.g. a percentage).
+	 * What has to be in place before visitors can sign in.
 	 *
-	 * @param string $label
-	 * @param string $value
-	 * @param string $color
-	 * @param string $suffix
-	 * @return string
+	 * @return array<int,array{done:bool,label:string,help:string,goto:string,button:string,icon:string}>
 	 */
-	protected function metric_card( $label, $value, $color = '#3a3f4b', $suffix = '' ) {
-		return sprintf(
-			'<div class="apx-metric" style="flex:1;min-width:150px;padding:15px 18px;background:#fcfcfd;border:1px solid #e9e9ee;border-top:3px solid %2$s;border-radius:10px;">'
-				. '<div style="font-size:11.5px;font-weight:600;color:#8b8b95;text-transform:uppercase;letter-spacing:.05em;">%1$s</div>'
-				. '<div style="font-size:27px;font-weight:700;color:%2$s;margin-top:5px;line-height:1.15;">%3$s%4$s</div>'
-				. '</div>',
-			esc_html( $label ),
-			esc_attr( $color ),
-			esc_html( $value ),
-			'' !== $suffix ? ' <span style="font-size:13px;font-weight:500;color:#8b8b95;">' . esc_html( $suffix ) . '</span>' : ''
+	protected function setup_checks() {
+		$checks = array(
+			array(
+				'done'   => $this->has_form_page(),
+				'icon'   => 'form',
+				'label'  => __( 'Login page', 'smart-login' ),
+				'help'   => __( 'Put [smart_login_form] on a page and choose it as the Login page, so links in emails open the form.', 'smart-login' ),
+				'goto'   => 'form:general',
+				'button' => __( 'Choose the login page', 'smart-login' ),
+			),
 		);
+
+		if ( $this->sms_wanted() ) {
+			$checks[] = array(
+				'done'   => SML_SMS::is_configured(),
+				'icon'   => 'code',
+				'label'  => __( 'SMS gateway', 'smart-login' ),
+				'help'   => __( 'Your settings send codes to mobile numbers, but no SMS gateway is ready yet.', 'smart-login' ),
+				'goto'   => 'codes:sms',
+				'button' => __( 'Set up SMS', 'smart-login' ),
+			);
+		}
+
+		return $checks;
+	}
+
+	/** Whether the login form can be found on a page of the site. */
+	protected function has_form_page() {
+		return 'page' === get_post_type( (int) SML_Settings::get( 'login_page_id' ) )
+			|| untrailingslashit( SML_Settings::form_page_url() ) !== untrailingslashit( home_url( '/' ) );
+	}
+
+	/** Whether the saved settings rely on SMS. */
+	protected function sms_wanted() {
+		return 'mobile' === SML_Settings::get( 'verification_method' )
+			|| ( 'off' !== SML_Settings::get( 'login_otp', 'off' ) && 'mobile' === SML_Settings::login_identifier() );
+	}
+
+	/** One line on how visitors sign in. */
+	protected function login_summary() {
+		$index = $this->field_index();
+
+		return $index['login_identifier']['options'][ SML_Settings::login_identifier() ];
+	}
+
+	/** One line on who delivers SMS codes. */
+	protected function sms_summary() {
+		if ( SML_SMS_Hub::ready() ) {
+			return __( 'Connected to Smart Nik SMS', 'smart-login' );
+		}
+		if ( ! SML_SMS::is_configured() ) {
+			return __( 'Not set up', 'smart-login' );
+		}
+		$own = SML_SMS::provider();
+
+		return $own ? SML_SMS::providers()[ $own ] : __( 'Another plugin', 'smart-login' );
+	}
+
+	/** @return array<int,array{ok:bool,text:string,hint:string}> */
+	protected function status_rows() {
+		$sms  = SML_SMS::is_configured();
+		$page = $this->has_form_page();
+		$bad  = 0;
+		foreach ( SML_Log::read( 100, '', true ) as $entry ) {
+			$bad += strtotime( $entry['time'] . ' UTC' ) > time() - DAY_IN_SECONDS ? 1 : 0;
+		}
+
+		return array(
+			array(
+				'ok'   => $page,
+				'text' => $page ? __( 'The login page is found', 'smart-login' ) : __( 'No login page yet', 'smart-login' ),
+				'hint' => $page ? (string) wp_parse_url( SML_Settings::form_page_url(), PHP_URL_PATH ) : __( 'Login form → General', 'smart-login' ),
+			),
+			array(
+				'ok'   => $sms || ! $this->sms_wanted(),
+				'text' => $sms ? __( 'SMS codes can be sent', 'smart-login' ) : __( 'Codes go by email only', 'smart-login' ),
+				'hint' => $this->sms_summary(),
+			),
+			array(
+				'ok'   => 0 === $bad,
+				'text' => $bad ? __( 'Problems in the log', 'smart-login' ) : __( 'No problems in the last 24 hours', 'smart-login' ),
+				'hint' => $bad
+					/* translators: %s: number of log entries */
+					? sprintf( _n( '%s entry in the last 24 hours', '%s entries in the last 24 hours', $bad, 'smart-login' ), number_format_i18n( $bad ) )
+					: __( 'SMS and email delivery', 'smart-login' ),
+			),
+		);
+	}
+
+	/** Shortcode to copy and a link to the live form, in the top bar. */
+	protected function render_appbar() {
+		echo '<button type="button" class="slui-infochip" data-sml-copy="[smart_login_form]" title="' . esc_attr__( 'Copy the shortcode', 'smart-login' ) . '"><b dir="ltr">[smart_login_form]</b></button>';
+		if ( $this->has_form_page() ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed icon markup.
+			echo '<a class="slui-btn sml-view" href="' . esc_url( SML_Settings::form_page_url() ) . '" target="_blank" rel="noopener">' . self::icon( 'eye' ) . '<span>' . esc_html__( 'View form', 'smart-login' ) . '</span></a>';
+		}
 	}
 
 	/**
@@ -1157,43 +1178,69 @@ class SML_Admin_Page extends APX_Admin_Page {
 	 * @return string
 	 */
 	protected function activity_table( array $rows, $time_label, $time_key ) {
-		ob_start();
-		?>
-		<div class="apx-table-scroll">
-			<table class="widefat striped">
-				<thead><tr>
-					<th><?php esc_html_e( 'User', 'smart-login' ); ?></th>
-					<th><?php esc_html_e( 'Email', 'smart-login' ); ?></th>
-					<th><?php esc_html_e( 'Phone', 'smart-login' ); ?></th>
-					<th><?php echo esc_html( $time_label ); ?></th>
-					<th><?php esc_html_e( 'Status', 'smart-login' ); ?></th>
-				</tr></thead>
-				<tbody>
-					<?php if ( ! $rows ) : ?>
-						<tr><td colspan="5"><?php esc_html_e( 'Nothing recorded yet.', 'smart-login' ); ?></td></tr>
-					<?php endif; ?>
-					<?php foreach ( $rows as $row ) : ?>
-						<tr>
-							<td><?php echo esc_html( $row['name'] ); ?></td>
-							<td><?php echo esc_html( $row['email'] ); ?></td>
-							<td><?php echo esc_html( $row['phone'] ); ?></td>
-							<td><?php echo esc_html( isset( $row[ $time_key ] ) ? $row[ $time_key ] : '' ); ?></td>
-							<td>
-								<?php if ( 'verified' === $row['status'] ) : ?>
-									<span style="color:#12805c;">● <?php esc_html_e( 'Verified', 'smart-login' ); ?></span>
-								<?php elseif ( 'pending' === $row['status'] ) : ?>
-									<span style="color:#92590a;">● <?php esc_html_e( 'Pending', 'smart-login' ); ?></span>
-								<?php else : ?>
-									<span style="color:#9a9aa2;">— <?php esc_html_e( 'Legacy', 'smart-login' ); ?></span>
-								<?php endif; ?>
-							</td>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
-		</div>
-		<?php
-		return ob_get_clean();
+		$cells = array();
+		foreach ( $rows as $row ) {
+			$cells[] = array(
+				esc_html( $row['name'] ),
+				self::ltr( $row['email'] ),
+				self::ltr( $row['phone'] ),
+				esc_html( isset( $row[ $time_key ] ) ? $row[ $time_key ] : '' ),
+				self::status_badge( $row['status'] ),
+			);
+		}
+
+		return self::table(
+			array( __( 'User', 'smart-login' ), __( 'Email', 'smart-login' ), __( 'Phone', 'smart-login' ), $time_label, __( 'Status', 'smart-login' ) ),
+			$cells,
+			__( 'Nothing recorded yet.', 'smart-login' )
+		);
+	}
+
+	/**
+	 * @param string[]   $heads Column names.
+	 * @param string[][] $rows  Cells as escaped HTML.
+	 * @param string     $empty Message when there are no rows.
+	 * @return string
+	 */
+	protected static function table( array $heads, array $rows, $empty ) {
+		$out = '<div class="slui-table-wrap"><table class="slui-table slui-table--stack"><thead><tr>';
+		foreach ( $heads as $head ) {
+			$out .= '<th scope="col">' . esc_html( $head ) . '</th>';
+		}
+		$out .= '</tr></thead><tbody>';
+		foreach ( $rows as $row ) {
+			$out .= '<tr>' . self::cells( $heads, $row ) . '</tr>';
+		}
+		if ( ! $rows ) {
+			$out .= '<tr class="slui-table__empty"><td colspan="' . count( $heads ) . '">' . esc_html( $empty ) . '</td></tr>';
+		}
+
+		return $out . '</tbody></table></div>';
+	}
+
+	/** Table cells that carry their column name for the stacked mobile view. */
+	protected static function cells( array $heads, array $row ) {
+		$out = '';
+		foreach ( $row as $i => $cell ) {
+			$out .= '<td data-label="' . esc_attr( $heads[ $i ] ) . '">' . ( '' !== $cell ? $cell : '&mdash;' ) . '</td>';
+		}
+		return $out;
+	}
+
+	/** An email address or phone number, kept left to right in RTL pages. */
+	protected static function ltr( $text ) {
+		return '' === (string) $text ? '' : '<bdi dir="ltr">' . esc_html( $text ) . '</bdi>';
+	}
+
+	/** @param string $status verified|pending|legacy */
+	protected static function status_badge( $status ) {
+		if ( 'verified' === $status ) {
+			return '<span class="slui-badge slui-badge--success">' . esc_html__( 'Verified', 'smart-login' ) . '</span>';
+		}
+		if ( 'pending' === $status ) {
+			return '<span class="slui-badge slui-badge--warning">' . esc_html__( 'Pending', 'smart-login' ) . '</span>';
+		}
+		return '<span class="slui-badge">' . esc_html__( 'Legacy', 'smart-login' ) . '</span>';
 	}
 
 	/**
@@ -1341,21 +1388,11 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 	/* ── Users panel ─────────────────────────────────────────────────── */
 
-	/**
-	 * The 'html' is filled in render() (see panel_dashboard note) so the
-	 * per-user queries only run when this screen is actually viewed.
-	 */
 	protected function panel_users() {
 		return array(
-			'title'    => __( 'Users', 'smart-login' ),
-			'desc'     => __( 'Every account, with data pulled together from Smart Login and (when active) WooCommerce.', 'smart-login' ),
-			'sections' => array(
-				array(
-					'fields' => array(
-						array( 'type' => 'html', 'html' => '' ),
-					),
-				),
-			),
+			'title' => __( 'Users', 'smart-login' ),
+			'desc'  => __( 'Every account, with data pulled together from Smart Login and (when active) WooCommerce.', 'smart-login' ),
+			'cards' => array( array( 'bare' => true, 'fields' => array( array( 'type' => 'html', 'cb' => 'users_html' ) ) ) ),
 		);
 	}
 
@@ -1373,155 +1410,88 @@ class SML_Admin_Page extends APX_Admin_Page {
 	}
 
 	/**
-	 * Static shell for the Users panel: filter bar, table, pager container.
-	 * Rows are (re)filled by ajax_users_table() over admin-ajax; the first
-	 * page is also rendered inline so there is no initial flash.
+	 * Column key => name. A key that is also a sort key gets a sort button.
+	 *
+	 * @return array<string,string>
+	 */
+	protected function users_columns() {
+		$columns = array(
+			'name'       => __( 'User', 'smart-login' ),
+			'email'      => __( 'Email', 'smart-login' ),
+			'phone'      => __( 'Phone', 'smart-login' ),
+			'address'    => __( 'Address', 'smart-login' ),
+			'registered' => __( 'Registered', 'smart-login' ),
+			'last_login' => __( 'Last login', 'smart-login' ),
+			'status'     => __( 'Verified', 'smart-login' ),
+			'resets'     => __( 'Resets', 'smart-login' ),
+		);
+
+		if ( function_exists( 'wc_get_customer_order_count' ) ) {
+			$columns += array(
+				'orders'     => __( 'Orders', 'smart-login' ),
+				'spent'      => __( 'Spent', 'smart-login' ),
+				'last_order' => __( 'Last order', 'smart-login' ),
+			);
+		}
+
+		return $columns;
+	}
+
+	/**
+	 * The Users section: filter bar, table and pager. sml-admin.js refills the
+	 * rows through ajax_users_table(); the first page is printed here so there is
+	 * no initial flash.
 	 */
 	protected function users_html() {
-		$wc    = function_exists( 'wc_get_customer_order_count' );
-		$first = $this->users_table_payload( $this->users_table_args( array() ) );
-		$nonce = wp_create_nonce( 'sml_users_table' );
-
-		$col = function ( $key, $label ) {
-			return sprintf(
-				'<th data-sort="%1$s" style="cursor:pointer;user-select:none;white-space:nowrap;">%2$s<span class="sml-arrow" style="color:#4d5fd6;"></span></th>',
-				esc_attr( $key ),
-				esc_html( $label )
-			);
-		};
+		$first   = $this->users_table_payload( $this->users_table_args( array() ) );
+		$columns = $this->users_columns();
+		$sorts   = array_merge( array( 'name', 'email', 'registered' ), array_keys( $this->users_sort_meta() ) );
 
 		ob_start();
 		?>
-		<div id="sml-users" data-nonce="<?php echo esc_attr( $nonce ); ?>">
-
-			<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
-				<input type="search" data-filter="search" placeholder="<?php esc_attr_e( 'Name, email, address, phone…', 'smart-login' ); ?>" style="min-width:260px;flex:1;max-width:420px;">
-				<select data-filter="status">
+		<div id="sml-users" data-nonce="<?php echo esc_attr( wp_create_nonce( 'sml_users_table' ) ); ?>">
+			<div class="slui-toolbar">
+				<div class="slui-search"><?php echo self::icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><input type="search" class="slui-input" data-filter="search" aria-label="<?php esc_attr_e( 'Search users', 'smart-login' ); ?>" placeholder="<?php esc_attr_e( 'Name, email, address, phone…', 'smart-login' ); ?>"></div>
+				<select class="slui-select" data-filter="status" aria-label="<?php esc_attr_e( 'Status', 'smart-login' ); ?>">
 					<option value=""><?php esc_html_e( 'All statuses', 'smart-login' ); ?></option>
 					<option value="verified"><?php esc_html_e( 'Verified', 'smart-login' ); ?></option>
 					<option value="pending"><?php esc_html_e( 'Pending', 'smart-login' ); ?></option>
 					<option value="legacy"><?php esc_html_e( 'Legacy', 'smart-login' ); ?></option>
 				</select>
-				<?php if ( $wc ) : ?>
-					<select data-filter="customer">
+				<?php if ( isset( $columns['orders'] ) ) : ?>
+					<select class="slui-select" data-filter="customer" aria-label="<?php esc_attr_e( 'Orders', 'smart-login' ); ?>">
 						<option value=""><?php esc_html_e( 'All customers', 'smart-login' ); ?></option>
 						<option value="has"><?php esc_html_e( 'Has orders', 'smart-login' ); ?></option>
 						<option value="none"><?php esc_html_e( 'No orders', 'smart-login' ); ?></option>
 					</select>
 				<?php endif; ?>
-				<select data-filter="window">
+				<select class="slui-select" data-filter="window" aria-label="<?php esc_attr_e( 'Registered', 'smart-login' ); ?>">
 					<option value=""><?php esc_html_e( 'Registered: any time', 'smart-login' ); ?></option>
 					<option value="d1"><?php esc_html_e( 'Registered: last 24h', 'smart-login' ); ?></option>
 					<option value="d7"><?php esc_html_e( 'Registered: last 7 days', 'smart-login' ); ?></option>
 					<option value="d30"><?php esc_html_e( 'Registered: last 30 days', 'smart-login' ); ?></option>
 					<option value="m12"><?php esc_html_e( 'Registered: last 12 months', 'smart-login' ); ?></option>
 				</select>
-				<span data-users-count style="font-size:13px;color:#7a7a85;"></span>
 			</div>
 
-			<div class="apx-table-scroll">
-				<table class="widefat striped">
+			<div class="slui-table-wrap">
+				<table class="slui-table slui-table--stack">
 					<thead><tr>
 						<?php
-						echo $col( 'name', __( 'User', 'smart-login' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-						echo $col( 'email', __( 'Email', 'smart-login' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						foreach ( $columns as $key => $label ) {
+							if ( in_array( $key, $sorts, true ) ) {
+								echo '<th scope="col" data-sort="' . esc_attr( $key ) . '"><button type="button" class="slui-sort">' . esc_html( $label ) . '</button></th>';
+							} else {
+								echo '<th scope="col">' . esc_html( $label ) . '</th>';
+							}
+						}
 						?>
-						<th><?php esc_html_e( 'Phone', 'smart-login' ); ?></th>
-						<th><?php esc_html_e( 'Address', 'smart-login' ); ?></th>
-						<?php
-						echo $col( 'registered', __( 'Registered', 'smart-login' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-						echo $col( 'last_login', __( 'Last login', 'smart-login' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-						?>
-						<th><?php esc_html_e( 'Verified', 'smart-login' ); ?></th>
-						<?php echo $col( 'resets', __( 'Resets', 'smart-login' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						<?php if ( $wc ) : ?>
-							<?php
-							echo $col( 'orders', __( 'Orders', 'smart-login' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-							echo $col( 'spent', __( 'Spent', 'smart-login' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-							?>
-							<th><?php esc_html_e( 'Last order', 'smart-login' ); ?></th>
-						<?php endif; ?>
 					</tr></thead>
 					<tbody><?php echo $first['tbody']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></tbody>
 				</table>
 			</div>
-
-			<div data-users-pager style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;"><?php echo $first['pager']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+			<div class="slui-pagination"><span class="slui-pagination__info" data-users-count role="status"><?php echo esc_html( $first['count'] ); ?></span><nav class="slui-pages" data-users-pager aria-label="<?php esc_attr_e( 'Pages', 'smart-login' ); ?>"><?php echo $first['pager']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></nav></div>
 		</div>
-
-		<script>
-		( function () {
-			var wrap = document.getElementById( 'sml-users' );
-			if ( ! wrap || ! window.ajaxurl ) { return; }
-			var tbody = wrap.querySelector( 'tbody' );
-			var pager = wrap.querySelector( '[data-users-pager]' );
-			var count = wrap.querySelector( '[data-users-count]' );
-			var nonce = wrap.dataset.nonce;
-			var timer = null;
-			var state = { search: '', status: '', customer: '', window: '', orderby: 'registered', order: 'desc', page: 1 };
-
-			function arrows() {
-				wrap.querySelectorAll( 'th[data-sort]' ).forEach( function ( th ) {
-					var s = th.querySelector( '.sml-arrow' );
-					if ( ! s ) { return; }
-					s.textContent = th.dataset.sort === state.orderby ? ( state.order === 'asc' ? ' ▲' : ' ▼' ) : '';
-				} );
-			}
-
-			function load() {
-				tbody.style.opacity = '0.45';
-				var body = new URLSearchParams();
-				body.set( 'action', 'sml_users_table' );
-				body.set( 'nonce', nonce );
-				Object.keys( state ).forEach( function ( k ) { body.set( k, state[ k ] ); } );
-				fetch( window.ajaxurl, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() } )
-					.then( function ( r ) { return r.json(); } )
-					.then( function ( res ) {
-						if ( res && res.success ) {
-							tbody.innerHTML = res.data.tbody;
-							pager.innerHTML = res.data.pager;
-							if ( count ) { count.textContent = res.data.count || ''; }
-						}
-					} )
-					.catch( function () {} )
-					.then( function () { tbody.style.opacity = ''; arrows(); } );
-			}
-
-			wrap.addEventListener( 'input', function ( e ) {
-				if ( ! e.target.matches( '[data-filter="search"]' ) ) { return; }
-				state.search = e.target.value;
-				state.page = 1;
-				clearTimeout( timer );
-				timer = setTimeout( load, 350 );
-			} );
-			wrap.addEventListener( 'change', function ( e ) {
-				var el = e.target.closest( 'select[data-filter]' );
-				if ( ! el ) { return; }
-				state[ el.dataset.filter ] = el.value;
-				state.page = 1;
-				load();
-			} );
-			wrap.addEventListener( 'click', function ( e ) {
-				var th = e.target.closest( 'th[data-sort]' );
-				if ( th ) {
-					var k = th.dataset.sort;
-					if ( state.orderby === k ) { state.order = state.order === 'asc' ? 'desc' : 'asc'; }
-					else { state.orderby = k; state.order = 'desc'; }
-					state.page = 1;
-					load();
-					return;
-				}
-				var pg = e.target.closest( '[data-page]' );
-				if ( pg ) {
-					e.preventDefault();
-					state.page = parseInt( pg.dataset.page, 10 ) || 1;
-					load();
-				}
-			} );
-
-			arrows();
-		} )();
-		</script>
 		<?php
 		return ob_get_clean();
 	}
@@ -1706,11 +1676,12 @@ class SML_Admin_Page extends APX_Admin_Page {
 	 * @return string <tr> markup.
 	 */
 	protected function render_users_tbody( array $ids ) {
-		$wc  = function_exists( 'wc_get_customer_order_count' );
-		$fmt = get_option( 'date_format' );
+		$heads = array_values( $this->users_columns() );
+		$wc    = function_exists( 'wc_get_customer_order_count' );
+		$fmt   = get_option( 'date_format' );
 
 		if ( ! $ids ) {
-			return '<tr><td colspan="' . ( $wc ? 11 : 8 ) . '">' . esc_html__( 'No matching users.', 'smart-login' ) . '</td></tr>';
+			return '<tr class="slui-table__empty"><td colspan="' . count( $heads ) . '">' . esc_html__( 'No matching users.', 'smart-login' ) . '</td></tr>';
 		}
 
 		$out = '';
@@ -1720,39 +1691,30 @@ class SML_Admin_Page extends APX_Admin_Page {
 				continue;
 			}
 
-			$status  = $this->user_status( $id );
 			$last_ts = (int) get_user_meta( $id, 'sml_last_login', true );
 			$resets  = (int) get_user_meta( $id, 'sml_reset_requests', true );
+			$name    = $user->display_name ? $user->display_name : trim( $user->first_name . ' ' . $user->last_name );
 
-			if ( 'verified' === $status ) {
-				$badge = '<span style="color:#12805c;">&#9679; ' . esc_html__( 'Verified', 'smart-login' ) . '</span>';
-			} elseif ( 'pending' === $status ) {
-				$badge = '<span style="color:#92590a;">&#9679; ' . esc_html__( 'Pending', 'smart-login' ) . '</span>';
-			} else {
-				$badge = '<span style="color:#9a9aa2;">&mdash; ' . esc_html__( 'Legacy', 'smart-login' ) . '</span>';
-			}
-
-			$phone = $this->user_phone( $id );
-			$addr  = $this->billing_address_line( $id );
-
-			$out .= '<tr>';
-			$out .= '<td>' . esc_html( $user->display_name ? $user->display_name : trim( $user->first_name . ' ' . $user->last_name ) ) . '</td>';
-			$out .= '<td>' . esc_html( $user->user_email ) . '</td>';
-			$out .= '<td>' . ( '' !== $phone ? esc_html( $phone ) : '&mdash;' ) . '</td>';
-			$out .= '<td style="max-width:240px;">' . ( '' !== $addr ? esc_html( $addr ) : '&mdash;' ) . '</td>';
-			$out .= '<td>' . esc_html( $user->user_registered ? date_i18n( $fmt, strtotime( $user->user_registered . ' UTC' ) ) : '' ) . '</td>';
-			$out .= '<td>' . ( $last_ts ? esc_html( sprintf( __( '%s ago', 'smart-login' ), human_time_diff( $last_ts, time() ) ) ) : '&mdash;' ) . '</td>';
-			$out .= '<td>' . $badge . '</td>';
-			$out .= '<td>' . ( $resets ? esc_html( number_format_i18n( $resets ) ) : '&mdash;' ) . '</td>';
+			$row = array(
+				'<a class="slui-table__title" href="' . esc_url( get_edit_user_link( $id ) ) . '">' . esc_html( $name ) . '</a>',
+				self::ltr( $user->user_email ),
+				self::ltr( $this->user_phone( $id ) ),
+				esc_html( $this->billing_address_line( $id ) ),
+				esc_html( $user->user_registered ? date_i18n( $fmt, strtotime( $user->user_registered . ' UTC' ) ) : '' ),
+				/* translators: %s: human-readable time difference, e.g. "3 hours" */
+				$last_ts ? esc_html( sprintf( __( '%s ago', 'smart-login' ), human_time_diff( $last_ts, time() ) ) ) : '',
+				self::status_badge( $this->user_status( $id ) ),
+				$resets ? esc_html( number_format_i18n( $resets ) ) : '',
+			);
 
 			if ( $wc ) {
 				$summary = $this->wc_customer_summary( $id );
-				$out    .= '<td>' . esc_html( number_format_i18n( $summary['orders'] ) ) . '</td>';
-				$out    .= '<td>' . wp_kses_post( $summary['spent'] ) . '</td>';
-				$out    .= '<td>' . ( '' !== $summary['last_order'] ? esc_html( $summary['last_order'] ) : '&mdash;' ) . '</td>';
+				$row[]   = esc_html( number_format_i18n( $summary['orders'] ) );
+				$row[]   = wp_kses_post( $summary['spent'] );
+				$row[]   = esc_html( $summary['last_order'] );
 			}
 
-			$out .= '</tr>';
+			$out .= '<tr>' . self::cells( $heads, $row ) . '</tr>';
 		}
 
 		return $out;
@@ -1770,40 +1732,25 @@ class SML_Admin_Page extends APX_Admin_Page {
 		$page = max( 1, min( $page, $pages ) );
 
 		$btn = function ( $target, $label, $disabled = false, $current = false ) {
-			$style = 'padding:3px 9px;border:1px solid #d5d5dd;border-radius:5px;font-size:12.5px;background:'
-				. ( $current ? '#4d5fd6;color:#fff;' : '#fff;color:#2b2f38;' )
-				. ( $disabled ? 'opacity:.4;pointer-events:none;' : 'cursor:pointer;' );
-			return sprintf(
-				'<button type="button" data-page="%1$d" style="%2$s">%3$s</button>',
-				(int) $target,
-				esc_attr( $style ),
-				esc_html( $label )
-			);
+			return '<button type="button" class="slui-page" data-page="' . (int) $target . '"' . ( $current ? ' aria-current="page"' : '' ) . ( $disabled ? ' disabled' : '' ) . '>' . esc_html( $label ) . '</button>';
 		};
+		$gap = '<span class="slui-page slui-page--gap">&hellip;</span>';
 
 		$out  = $btn( $page - 1, __( 'Prev', 'smart-login' ), $page <= 1 );
 		$from = max( 1, $page - 2 );
 		$to   = min( $pages, $page + 2 );
 
 		if ( $from > 1 ) {
-			$out .= $btn( 1, '1' );
-			if ( $from > 2 ) {
-				$out .= '<span style="color:#9a9aa2;">&hellip;</span>';
-			}
+			$out .= $btn( 1, number_format_i18n( 1 ) ) . ( $from > 2 ? $gap : '' );
 		}
 		for ( $i = $from; $i <= $to; $i++ ) {
-			$out .= $btn( $i, (string) $i, false, $i === $page );
+			$out .= $btn( $i, number_format_i18n( $i ), false, $i === $page );
 		}
 		if ( $to < $pages ) {
-			if ( $to < $pages - 1 ) {
-				$out .= '<span style="color:#9a9aa2;">&hellip;</span>';
-			}
-			$out .= $btn( $pages, (string) $pages );
+			$out .= ( $to < $pages - 1 ? $gap : '' ) . $btn( $pages, number_format_i18n( $pages ) );
 		}
 
-		$out .= $btn( $page + 1, __( 'Next', 'smart-login' ), $page >= $pages );
-
-		return $out;
+		return $out . $btn( $page + 1, __( 'Next', 'smart-login' ), $page >= $pages );
 	}
 
 	/** WooCommerce billing address as one line, or '' when empty. */
@@ -1855,7 +1802,7 @@ class SML_Admin_Page extends APX_Admin_Page {
 	}
 
 	/**
-	 * @return array<string,int> Month label (e.g. "Apr") => sign-up count, oldest first, 6 entries.
+	 * @return array<int,array{label:string,short:string,ok:int}> Sign-ups per month, oldest first, 6 entries.
 	 */
 	protected function signups_last_6_months() {
 		global $wpdb;
@@ -1870,11 +1817,14 @@ class SML_Admin_Page extends APX_Admin_Page {
 
 		$data = array();
 		for ( $i = 5; $i >= 0; $i-- ) {
-			$ts    = strtotime( "-{$i} months" );
-			$key   = gmdate( 'Y-m', $ts );
-			$label = date_i18n( 'M', $ts );
-
-			$data[ $label ] = isset( $rows[ $key ] ) ? (int) $rows[ $key ]->c : 0;
+			// Counted from the first of the month: "-1 month" on the 31st can stay in the same month.
+			$ts     = strtotime( "first day of -{$i} months" );
+			$key    = gmdate( 'Y-m', $ts );
+			$data[] = array(
+				'label' => date_i18n( 'F Y', $ts ),
+				'short' => date_i18n( 'M', $ts ),
+				'ok'    => isset( $rows[ $key ] ) ? (int) $rows[ $key ]->c : 0,
+			);
 		}
 
 		return $data;
@@ -1922,154 +1872,26 @@ class SML_Admin_Page extends APX_Admin_Page {
 	}
 
 	/**
-	 * A dependency-free inline SVG bar chart — no charting library needed
-	 * for six bars, and it keeps the plugin free of external/bundled JS
-	 * assets for something this simple.
+	 * A "Preview" button for one email type; all of them open the shared dialog
+	 * printed by render_dialogs().
 	 *
-	 * @param array<string,int> $data
-	 * @return string
-	 */
-	protected function render_signup_chart( array $data ) {
-		$max     = max( 1, max( $data ) );
-		$bar_w   = 46;
-		$gap     = 30;
-		$top_pad = 24; // headroom so the tallest bar's value label never clips
-		$chart_h = 132;
-		$n       = count( $data );
-		$width   = max( 1, $n * ( $bar_w + $gap ) );
-		$height  = $top_pad + $chart_h + 26;
-		$baseline = $top_pad + $chart_h;
-
-		$font = 'inherit';
-
-		$svg = sprintf(
-			'<svg viewBox="0 0 %1$d %2$d" preserveAspectRatio="xMinYMid meet" role="img" style="width:100%%;max-width:560px;height:auto;font-family:%3$s;">',
-			$width,
-			$height,
-			$font
-		);
-
-		// Soft gradient fill — chic, and clearly not "solid black".
-		$svg .= '<defs><linearGradient id="sml-bar" x1="0" y1="0" x2="0" y2="1">'
-			. '<stop offset="0" stop-color="#7c8cf8"></stop>'
-			. '<stop offset="1" stop-color="#4d5fd6"></stop>'
-			. '</linearGradient></defs>';
-
-		// Faint baseline.
-		$svg .= sprintf(
-			'<line x1="0" y1="%1$d" x2="%2$d" y2="%1$d" stroke="#e6e6ea" stroke-width="1"></line>',
-			$baseline,
-			$width
-		);
-
-		$x = 0;
-		foreach ( $data as $label => $count ) {
-			$bar_h = $count > 0 ? max( 6, ( $count / $max ) * $chart_h ) : 3;
-			$bar_y = $baseline - $bar_h;
-			$cx    = $x + ( $bar_w / 2 );
-
-			// Ghost track behind each column so an empty month still reads as a slot.
-			$svg .= sprintf(
-				'<rect x="%1$.1f" y="%2$d" width="%3$d" height="%4$d" rx="7" fill="#f1f1f4"></rect>',
-				$x,
-				$top_pad,
-				$bar_w,
-				$chart_h
-			);
-
-			$svg .= sprintf(
-				'<rect x="%1$.1f" y="%2$.1f" width="%3$d" height="%4$.1f" rx="7" fill="url(#sml-bar)"></rect>',
-				$x,
-				$bar_y,
-				$bar_w,
-				$bar_h
-			);
-			$svg .= sprintf(
-				'<text x="%1$.1f" y="%2$.1f" text-anchor="middle" font-size="12" font-weight="600" fill="#4b4b55">%3$s</text>',
-				$cx,
-				$bar_y - 8,
-				esc_html( $count )
-			);
-			$svg .= sprintf(
-				'<text x="%1$.1f" y="%2$d" text-anchor="middle" font-size="11" fill="#9aa0a8">%3$s</text>',
-				$cx,
-				$baseline + 18,
-				esc_html( $label )
-			);
-
-			$x += $bar_w + $gap;
-		}
-
-		$svg .= '</svg>';
-
-		return $svg;
-	}
-
-	/**
-	 * A self-contained "does mail even work on this site" button. It calls
-	 * wp_mail() the same way every other email in the plugin does (same
-	 * from-address/content-type filters), independent of the
-	 * registration/verification flow — so if this also fails, the cause is
-	 * the site's mailer (e.g. WP Mail SMTP) or server, not this plugin.
-	 */
-	/**
-	 * A "Preview" button for one email type. Rendered once per email
-	 * section; all of them are wired by the shared script in
-	 * email_preview_ui().
-	 *
-	 * @param string $type verify|resend|welcome|reset
+	 * @param string $type verify|resend|welcome|reset|google_linked
 	 * @return string
 	 */
 	protected function email_preview_button( $type ) {
-		return '<div class="apx-row">'
-			. '<label>' . esc_html__( 'Preview', 'smart-login' ) . '</label>'
-			. '<button type="button" class="button button-secondary" data-sml-email-preview="' . esc_attr( $type ) . '">'
-			. esc_html__( 'Preview email', 'smart-login' ) . '</button>'
-			. '<p class="description">' . esc_html__( 'Shows this email exactly as a customer receives it — header, card, button and footer — using sample data. Unsaved edits above are included.', 'smart-login' ) . '</p>'
-			. '</div>';
+		return '<div class="slui-field slui-field--row"><span class="slui-label">' . esc_html__( 'Preview', 'smart-login' ) . '</span><div class="slui-control">'
+			. '<div class="slui-row"><button type="button" class="slui-btn" data-sml-email-preview="' . esc_attr( $type ) . '">' . self::icon( 'eye' ) . esc_html__( 'Preview email', 'smart-login' ) . '</button></div>'
+			. '<p class="slui-help">' . esc_html__( 'Shows this email exactly as a customer receives it — header, card, button and footer — using sample data. Unsaved edits above are included.', 'smart-login' ) . '</p>'
+			. '</div></div>';
 	}
 
-	/**
-	 * The shared modal + script that every "Preview email" button drives.
-	 * Output once, in the Sender section.
-	 */
-	protected function email_preview_ui() {
-		$nonce = wp_json_encode( wp_create_nonce( 'sml_email_preview' ) );
-
-		return '<div id="sml-email-preview" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100050;display:flex;align-items:center;justify-content:center;padding:24px;">'
-			. '<div style="background:#fff;border-radius:10px;width:min(700px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px -12px rgba(0,0,0,.4);">'
-			. '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #ececf0;">'
-			. '<strong>' . esc_html__( 'Email preview', 'smart-login' ) . '</strong>'
-			. '<button type="button" data-close class="button-link" style="font-size:20px;line-height:1;color:#7a7a85;">&times;</button>'
-			. '</div>'
-			. '<iframe title="' . esc_attr__( 'Email preview', 'smart-login' ) . '" style="border:0;flex:1;width:100%;min-height:440px;background:#f5f5f5;"></iframe>'
-			. '</div></div>'
-			. '<script>( function () {'
-			. 'var box = document.getElementById( "sml-email-preview" );'
-			. 'if ( ! box || ! window.ajaxurl ) { return; }'
-			. 'var frame = box.querySelector( "iframe" );'
-			. 'var nonce = ' . $nonce . ';'
-			. 'function close() { box.hidden = true; frame.srcdoc = ""; }'
-			. 'box.addEventListener( "click", function ( e ) { if ( e.target === box || e.target.closest( "[data-close]" ) ) { close(); } } );'
-			. 'document.addEventListener( "keydown", function ( e ) { if ( "Escape" === e.key && ! box.hidden ) { close(); } } );'
-			. 'document.addEventListener( "click", function ( e ) {'
-			. 'var btn = e.target.closest( "[data-sml-email-preview]" );'
-			. 'if ( ! btn ) { return; }'
-			. 'e.preventDefault();'
-			. 'var type = btn.getAttribute( "data-sml-email-preview" );'
-			. 'var subj = document.querySelector( "[name=\\"" + type + "_subject\\"]" );'
-			. 'var body = document.querySelector( "[name=\\"" + type + "_body\\"]" );'
-			. 'var b = new URLSearchParams();'
-			. 'b.set( "action", "sml_email_preview" ); b.set( "nonce", nonce ); b.set( "type", type );'
-			. 'b.set( "subject", subj ? subj.value : "" ); b.set( "body", body ? body.value : "" );'
-			. 'btn.disabled = true;'
-			. 'fetch( window.ajaxurl, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: b.toString() } )'
-			. '.then( function ( r ) { return r.json(); } )'
-			. '.then( function ( res ) { if ( res && res.success ) { frame.srcdoc = res.data.html; box.hidden = false; } } )'
-			. '.catch( function () {} )'
-			. '.then( function () { btn.disabled = false; } );'
-			. '} );'
-			. '} )();</script>';
+	protected function render_dialogs() {
+		?>
+	<dialog class="slui-modal slui-modal--wide" id="sml-email-preview" aria-labelledby="sml-email-preview-title">
+		<div class="slui-modal__head"><h2 id="sml-email-preview-title"><?php esc_html_e( 'Email preview', 'smart-login' ); ?></h2><button type="button" class="slui-btn slui-btn--icon slui-btn--ghost" data-slui-close aria-label="<?php esc_attr_e( 'Close', 'smart-login' ); ?>"><?php echo self::icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button></div>
+		<div class="slui-modal__body"><iframe class="sml-mail" title="<?php esc_attr_e( 'Email preview', 'smart-login' ); ?>"></iframe></div>
+	</dialog>
+		<?php
 	}
 
 	/** admin-ajax: render one email as the customer sees it. */
@@ -2095,76 +1917,18 @@ class SML_Admin_Page extends APX_Admin_Page {
 	 * registration/verification flow — so if this also fails, the cause is
 	 * the site's mailer (e.g. WP Mail SMTP) or server, not this plugin.
 	 */
-	/**
-	 * Live preview of the verification message with a sample code, so the
-	 * wording (and where {site} lands) can be judged before saving.
-	 */
-	protected function sms_preview_html() {
-		$default_site = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-
-		return '<div class="apx-row" data-apx-dep="smsprov" data-apx-dep-value="ippanel_ws">'
-			. '<label>' . esc_html__( 'Preview', 'smart-login' ) . '</label>'
-			. '<pre id="sml-sms-preview" dir="auto" style="white-space:pre-wrap;margin:6px 0;padding:10px 12px;max-width:640px;background:#f6f7f7;border:1px solid #dcdcde;border-radius:6px;font:inherit;"></pre>'
-			. '<p class="description">' . esc_html__( 'Shown with a sample code. Real codes are random.', 'smart-login' ) . '</p>'
-			. '</div>'
-			. '<script>(function(){
-				var out = document.getElementById("sml-sms-preview");
-				if (!out) { return; }
-				var fallbackSite = ' . wp_json_encode( $default_site ) . ';
-				var minutes = ' . (int) SML_Settings::get( 'code_expiry_minutes', 10 ) . ';
-				function field(n){ return document.querySelector("[name=\"" + n + "\"]"); }
-				function render(){
-					var t = field("sms_message") ? field("sms_message").value : "";
-					t = t.replace(/<[^>]*>/g, "").replace(/\r\n?/g, "\n").slice(0, 280);
-					if (t.indexOf("{code}") === -1 && t.indexOf("%code%") === -1) { t += "\n{code}"; }
-					var site = field("sms_site") ? field("sms_site").value.trim() : "";
-					site = (site || fallbackSite).replace(/^https?:\/\//i, "").replace(/\/+$/, "");
-					out.textContent = t.split("{code}").join("123456").split("%code%").join("123456")
-						.split("{site}").join(site).split("{site_name}").join(document.title.split(" ‹ ")[0])
-						.split("{expiry_minutes}").join(String(minutes));
-				}
-				document.addEventListener("input", function(e){
-					if (e.target && /^sms_(message|site)$/.test(e.target.name || "")) { render(); }
-				});
-				render();
-			})();</script>';
-	}
 
 	/**
 	 * Phone box + button that sends a sample code through the saved SMS
 	 * settings (save first — the test reads the stored values).
 	 */
 	protected function test_sms_html() {
-		return '<div class="apx-row" data-apx-dep="smsprov" data-apx-dep-value="' . esc_attr( implode( ',', array_diff( array_keys( SML_SMS::providers() ), array( 'none' ) ) ) ) . '">'
-			. '<label>' . esc_html__( 'Test SMS', 'smart-login' ) . '</label>'
-			. '<input type="text" id="sml-test-sms-number" dir="ltr" placeholder="09123456789" style="max-width:200px;"> '
-			. '<button type="button" class="button button-secondary" id="sml-test-sms-btn">' . esc_html__( 'Send test SMS', 'smart-login' ) . '</button> '
-			. '<span id="sml-test-sms-status" style="font-size:13px;"></span>'
-			. '<p class="description">' . esc_html__( 'Sends a sample code to this number using the saved gateway settings (save your changes first). Use an Iranian number such as 09123456789, or +<country code><number>.', 'smart-login' ) . '</p>'
-			. '</div>'
-			. '<script>(function(){
-				var btn = document.getElementById("sml-test-sms-btn");
-				var input = document.getElementById("sml-test-sms-number");
-				var status = document.getElementById("sml-test-sms-status");
-				if (!btn) { return; }
-				btn.addEventListener("click", function(){
-					btn.disabled = true;
-					status.textContent = "' . esc_js( __( 'Sending…', 'smart-login' ) ) . '";
-					status.style.color = "";
-					fetch(window.APX_UI.restUrl.replace(/\/$/, "") + "/test-sms", {
-						method: "POST",
-						credentials: "same-origin",
-						headers: { "X-WP-Nonce": window.APX_UI.restNonce, "Content-Type": "application/json" },
-						body: JSON.stringify({ phone: input.value })
-					}).then(function(r){ return r.json(); }).then(function(data){
-						status.textContent = data.message || "";
-						status.style.color = data.sent ? "#12805c" : "#d92d20";
-					}).catch(function(){
-						status.textContent = "' . esc_js( __( 'Request failed.', 'smart-login' ) ) . '";
-						status.style.color = "#d92d20";
-					}).then(function(){ btn.disabled = false; });
-				});
-			})();</script>';
+		return '<div class="slui-field slui-field--row"><label class="slui-label" for="sml-test-sms-number">' . esc_html__( 'Test SMS', 'smart-login' ) . '</label><div class="slui-control">'
+			. '<div class="slui-secret"><input type="tel" class="slui-input slui-ltr" dir="ltr" id="sml-test-sms-number" placeholder="09123456789" autocomplete="off">'
+			. '<button type="button" class="slui-btn" data-sml-test="sms">' . esc_html__( 'Send test SMS', 'smart-login' ) . '</button></div>'
+			. '<p class="sml-status" role="status"></p>'
+			. '<p class="slui-help">' . esc_html__( 'Sends a sample code to this number using the saved gateway settings (save your changes first). Use an Iranian number such as 09123456789, or +<country code><number>.', 'smart-login' ) . '</p>'
+			. '</div></div>';
 	}
 
 	/**
@@ -2233,33 +1997,17 @@ class SML_Admin_Page extends APX_Admin_Page {
 		);
 	}
 
+	/**
+	 * A "does mail even work on this site" button. It calls wp_mail() the same
+	 * way every other email in the plugin does, so if this fails too, the cause
+	 * is the site's mailer (e.g. WP Mail SMTP) or server, not this plugin.
+	 */
 	protected function test_email_html() {
-		return '<div class="apx-row">'
-			. '<label>' . esc_html__( 'Test delivery', 'smart-login' ) . '</label>'
-			. '<button type="button" class="button button-secondary" id="sml-test-email-btn">' . esc_html__( 'Send test email', 'smart-login' ) . '</button> '
-			. '<span id="sml-test-email-status" style="font-size:13px;"></span>'
-			. '<p class="description">' . esc_html__( 'Sends a plain test email to your account using the exact same code path as every other Smart Login email. If this fails too, the problem is your SMTP setup (e.g. WP Mail SMTP), not this plugin.', 'smart-login' ) . '</p>'
-			. '</div>'
-			. '<script>(function(){
-				var btn = document.getElementById("sml-test-email-btn");
-				var status = document.getElementById("sml-test-email-status");
-				if (!btn) { return; }
-				btn.addEventListener("click", function(){
-					btn.disabled = true;
-					status.textContent = "' . esc_js( __( 'Sending…', 'smart-login' ) ) . '";
-					fetch(window.APX_UI.restUrl.replace(/\/$/, "") + "/test-email", {
-						method: "POST",
-						credentials: "same-origin",
-						headers: { "X-WP-Nonce": window.APX_UI.restNonce }
-					}).then(function(r){ return r.json(); }).then(function(data){
-						status.textContent = data.message || "";
-						status.style.color = data.sent ? "#12805c" : "#d92d20";
-					}).catch(function(){
-						status.textContent = "' . esc_js( __( 'Request failed.', 'smart-login' ) ) . '";
-						status.style.color = "#d92d20";
-					}).then(function(){ btn.disabled = false; });
-				});
-			})();</script>';
+		return '<div class="slui-field slui-field--row"><span class="slui-label">' . esc_html__( 'Test delivery', 'smart-login' ) . '</span><div class="slui-control">'
+			. '<div class="slui-row"><button type="button" class="slui-btn" data-sml-test="email">' . esc_html__( 'Send test email', 'smart-login' ) . '</button></div>'
+			. '<p class="sml-status" role="status"></p>'
+			. '<p class="slui-help">' . esc_html__( 'Sends a plain test email to your account using the exact same code path as every other Smart Login email. If this fails too, the problem is your SMTP setup (e.g. WP Mail SMTP), not this plugin.', 'smart-login' ) . '</p>'
+			. '</div></div>';
 	}
 
 	/**
@@ -2314,84 +2062,24 @@ class SML_Admin_Page extends APX_Admin_Page {
 	}
 
 	/**
-	 * "Import / export settings" panel: download the current settings as a
-	 * JSON file, or paste/upload one back. Secret-typed fields are never
-	 * written into the export (they carry the same placeholder the save path
-	 * treats as "unchanged"), so an export is safe to share for review.
+	 * Import / export: download the current settings as a JSON file, or
+	 * paste/upload one back. Secret-typed fields are never written into the
+	 * export (they carry the same placeholder the save path treats as
+	 * "unchanged"), so an export is safe to share for review.
 	 */
 	protected function import_export_html() {
-		$rest = 'window.APX_UI.restUrl.replace(/\/$/, "")';
-
-		return '<div class="apx-row">'
-			. '<label>' . esc_html__( 'Export', 'smart-login' ) . '</label>'
-			. '<button type="button" class="button button-secondary" id="sml-export-btn">' . esc_html__( 'Download settings JSON', 'smart-login' ) . '</button> '
-			. '<span id="sml-export-status" style="font-size:13px;"></span>'
-			. '<p class="description">' . esc_html__( 'Downloads every setting as a JSON file. Bot-protection secret keys are left out, so the file is safe to send for review.', 'smart-login' ) . '</p>'
-			. '</div>'
-			. '<div class="apx-field-row">'
-			. '<label><strong>' . esc_html__( 'Import', 'smart-login' ) . '</strong></label>'
-			. '<p class="description">' . esc_html__( 'Paste an exported JSON below (or choose a file), then Import. Unknown keys are ignored; secret keys already stored are kept.', 'smart-login' ) . '</p>'
-			. '<input type="file" accept="application/json,.json" id="sml-import-file" style="margin:6px 0;">'
-			. '<textarea id="sml-import-json" rows="7" spellcheck="false" style="width:100%;max-width:640px;font-family:monospace;font-size:12px;" placeholder="{ &quot;settings&quot;: { ... } }"></textarea>'
-			. '<div style="margin-top:8px;"><button type="button" class="button button-primary" id="sml-import-btn">' . esc_html__( 'Import', 'smart-login' ) . '</button> '
-			. '<span id="sml-import-status" style="font-size:13px;"></span></div>'
-			. '</div>'
-			. '<script>document.addEventListener("DOMContentLoaded", function(){
-				var R = ' . $rest . ';
-				var N = window.APX_UI.restNonce;
-				var exBtn = document.getElementById("sml-export-btn");
-				var exStatus = document.getElementById("sml-export-status");
-				if (exBtn) {
-					exBtn.addEventListener("click", function(){
-						exBtn.disabled = true; exStatus.textContent = "";
-						fetch(R + "/export", { method:"POST", credentials:"same-origin", headers:{ "X-WP-Nonce": N } })
-							.then(function(r){ return r.json(); })
-							.then(function(d){
-								if (!d || !d.json) { throw 0; }
-								var blob = new Blob([d.json], { type:"application/json" });
-								var a = document.createElement("a");
-								a.href = URL.createObjectURL(blob);
-								a.download = d.filename || "smart-login-settings.json";
-								document.body.appendChild(a); a.click(); a.remove();
-								setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
-								exStatus.style.color = "#12805c";
-								exStatus.textContent = "' . esc_js( __( 'Downloaded.', 'smart-login' ) ) . '";
-							})
-							.catch(function(){ exStatus.style.color = "#d92d20"; exStatus.textContent = "' . esc_js( __( 'Export failed.', 'smart-login' ) ) . '"; })
-							.then(function(){ exBtn.disabled = false; });
-					});
-				}
-				var file = document.getElementById("sml-import-file");
-				var ta = document.getElementById("sml-import-json");
-				if (file && ta) {
-					file.addEventListener("change", function(){
-						var f = file.files && file.files[0];
-						if (!f) { return; }
-						var rd = new FileReader();
-						rd.onload = function(){ ta.value = String(rd.result || ""); };
-						rd.readAsText(f);
-					});
-				}
-				var imBtn = document.getElementById("sml-import-btn");
-				var imStatus = document.getElementById("sml-import-status");
-				if (imBtn && ta) {
-					imBtn.addEventListener("click", function(){
-						imBtn.disabled = true; imStatus.style.color = ""; imStatus.textContent = "' . esc_js( __( 'Importing…', 'smart-login' ) ) . '";
-						fetch(R + "/import", {
-							method:"POST", credentials:"same-origin",
-							headers:{ "X-WP-Nonce": N, "Content-Type":"application/json" },
-							body: JSON.stringify({ json: ta.value })
-						}).then(function(r){ return r.json(); }).then(function(d){
-							imStatus.style.color = d && d.ok ? "#12805c" : "#d92d20";
-							imStatus.textContent = (d && d.message) || "' . esc_js( __( 'Import failed.', 'smart-login' ) ) . '";
-							if (d && d.ok) { setTimeout(function(){ window.location.reload(); }, 900); }
-						}).catch(function(){
-							imStatus.style.color = "#d92d20";
-							imStatus.textContent = "' . esc_js( __( 'Request failed.', 'smart-login' ) ) . '";
-						}).then(function(){ imBtn.disabled = false; });
-					});
-				}
-			});</script>';
+		return '<div class="slui-field slui-field--row"><span class="slui-label">' . esc_html__( 'Export', 'smart-login' ) . '</span><div class="slui-control">'
+			. '<div class="slui-row"><button type="button" class="slui-btn" id="sml-export-btn">' . esc_html__( 'Download settings JSON', 'smart-login' ) . '</button></div>'
+			. '<p class="sml-status" id="sml-export-status" role="status"></p>'
+			. '<p class="slui-help">' . esc_html__( 'Downloads every setting as a JSON file. Bot-protection secret keys are left out, so the file is safe to send for review.', 'smart-login' ) . '</p>'
+			. '</div></div>'
+			. '<div class="slui-field slui-field--row"><label class="slui-label" for="sml-import-json">' . esc_html__( 'Import', 'smart-login' ) . '</label><div class="slui-control">'
+			. '<input type="file" accept="application/json,.json" id="sml-import-file" aria-label="' . esc_attr__( 'Settings file', 'smart-login' ) . '">'
+			. '<textarea class="slui-textarea slui-code slui-ltr" dir="ltr" id="sml-import-json" rows="7" spellcheck="false" placeholder="{ &quot;settings&quot;: { ... } }"></textarea>'
+			. '<div class="slui-row"><button type="button" class="slui-btn" id="sml-import-btn">' . esc_html__( 'Import', 'smart-login' ) . '</button></div>'
+			. '<p class="sml-status" id="sml-import-status" role="status"></p>'
+			. '<p class="slui-help">' . esc_html__( 'Paste an exported JSON above (or choose a file), then Import. Unknown keys are ignored; secret keys already stored are kept.', 'smart-login' ) . '</p>'
+			. '</div></div>';
 	}
 
 	/**
@@ -2557,155 +2245,99 @@ class SML_Admin_Page extends APX_Admin_Page {
 		);
 	}
 
-	/* ── field-type extensions the base kit doesn't ship ────────────── */
+	/* ── field types of this plugin ────────────── */
 
 	protected function render_field( array $f, array $s ) {
-		$f = wp_parse_args( $f, array( 'type' => 'text', 'name' => '', 'label' => '', 'desc' => '' ) );
+		$name = $f['name'];
+		$val  = isset( $s[ $name ] ) ? $s[ $name ] : '';
+		$data = self::field_attrs( $f );
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- $data is escaped in field_attrs().
 
-		if ( 'html' === $f['type'] ) {
-			// Developer-authored markup (never user input) — printed as-is so
-			// the inline copy-to-clipboard handler below isn't stripped by
-			// wp_kses_post(), which removes onclick attributes.
-			echo $f['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			return;
-		}
+		switch ( $f['type'] ) {
 
-		if ( 'textarea' === $f['type'] ) {
-			$name = $f['name'];
-			$val  = isset( $s[ $name ] ) ? $s[ $name ] : '';
-			echo '<div class="apx-field-row"' . self::dep_attrs( $f ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			printf( '<label for="%1$s"><strong>%2$s</strong></label>', esc_attr( $name ), esc_html( $f['label'] ) );
-			if ( $f['desc'] ) {
-				echo '<p class="description">' . wp_kses_post( $f['desc'] ) . '</p>'; // phpcs:ignore
-			}
-			printf(
-				'<textarea id="%1$s" name="%1$s" rows="5" style="width:100%%;max-width:640px" data-apx-field>%2$s</textarea>',
-				esc_attr( $name ),
-				esc_textarea( $val )
-			);
-			echo '</div>';
-			return;
-		}
+			case 'textarea':
+				self::row_open( $f );
+				echo '<textarea class="slui-textarea" dir="auto" id="' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" rows="5"' . $data . '>' . esc_textarea( $val ) . '</textarea>';
+				self::row_close( $f );
+				return;
 
-		if ( 'page_select' === $f['type'] ) {
-			$name  = $f['name'];
-			$val   = isset( $s[ $name ] ) ? (int) $s[ $name ] : 0;
-			$pages = get_pages( array( 'sort_column' => 'post_title' ) );
-			echo '<div class="apx-row">';
-			printf( '<label for="%1$s">%2$s</label>', esc_attr( $name ), esc_html( $f['label'] ) );
-			printf( '<select id="%1$s" name="%1$s" data-apx-field>', esc_attr( $name ) );
-			printf( '<option value="0">%s</option>', esc_html__( '— Select a page —', 'smart-login' ) );
-			foreach ( (array) $pages as $page ) {
+			case 'page_select':
+				self::row_open( $f );
+				echo '<select class="slui-select" id="' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '"' . $data . '>';
+				echo '<option value="0">' . esc_html__( '— Select a page —', 'smart-login' ) . '</option>';
+				foreach ( (array) get_pages( array( 'sort_column' => 'post_title' ) ) as $page ) {
+					echo '<option value="' . (int) $page->ID . '"' . selected( (int) $val, $page->ID, false ) . '>' . esc_html( $page->post_title ) . '</option>';
+				}
+				echo '</select>';
+				self::row_close( $f );
+				return;
+
+			case 'decimal':
+				self::row_open( $f );
 				printf(
-					'<option value="%1$d"%2$s>%3$s</option>',
-					(int) $page->ID,
-					selected( $val, $page->ID, false ),
-					esc_html( $page->post_title )
+					'<input type="number" class="slui-input slui-input--sm" id="%1$s" name="%1$s" value="%2$s" step="0.1" min="%3$s" max="%4$s"%5$s>',
+					esc_attr( $name ),
+					esc_attr( $val ),
+					esc_attr( isset( $f['min'] ) ? $f['min'] : 0 ),
+					esc_attr( isset( $f['max'] ) ? $f['max'] : 1 ),
+					$data
 				);
-			}
-			echo '</select>';
-			if ( $f['desc'] ) {
-				echo '<p class="description">' . wp_kses_post( $f['desc'] ) . '</p>'; // phpcs:ignore
-			}
-			echo '</div>';
-			return;
+				self::row_close( $f );
+				return;
+
+			case 'color':
+				$this->render_color( $f, $s );
+				return;
+
+			case 'image':
+				$this->render_image( $f, $s );
+				return;
+
+			case 'design':
+				$this->render_design_picker( $f, $s );
+				return;
+
+			case 'countries':
+				// Alphabetical by name, so a list of about 195 countries can be scanned.
+				$all   = SML_Countries::all();
+				$names = array();
+				foreach ( $all as $id => $country ) {
+					$names[ $id ] = SML_Countries::name( $id );
+				}
+				asort( $names, SORT_LOCALE_STRING );
+				foreach ( $names as $id => $label ) {
+					$names[ $id ] = $label . ' (' . $all[ $id ]['dial'] . ')';
+				}
+				$f['desc'] = __( 'Only checked countries appear in the mobile-number country selector.', 'smart-login' );
+				$this->render_multiselect( $f, $val, $names );
+				return;
+
+			case 'roles':
+				$options = array();
+				foreach ( wp_roles()->roles as $role_key => $role ) {
+					$options[ $role_key ] = translate_user_role( $role['name'] );
+				}
+				$f['desc'] = __( 'None selected = every role allowed.', 'smart-login' );
+				$this->render_multiselect( $f, $val, $options );
+				return;
+
+			case 'password':
+				if ( empty( $f['secret'] ) ) {
+					break;
+				}
+				$saved = '' !== (string) $val;
+				self::row_open( $f );
+				printf(
+					'<input type="password" class="slui-input slui-ltr" dir="ltr" id="%1$s" name="%1$s" value="%2$s" autocomplete="new-password" placeholder="%3$s"%4$s>',
+					esc_attr( $name ),
+					$saved ? esc_attr( self::SECRET_PLACEHOLDER ) : '',
+					$saved ? esc_attr__( 'Saved — leave unchanged, or type a new value to replace it', 'smart-login' ) : '',
+					$data
+				);
+				self::row_close( $f );
+				return;
 		}
-
-		if ( 'decimal' === $f['type'] ) {
-			$name = $f['name'];
-			$val  = isset( $s[ $name ] ) ? $s[ $name ] : '';
-			echo '<div class="apx-row">';
-			printf( '<label for="%1$s">%2$s</label>', esc_attr( $name ), esc_html( $f['label'] ) );
-			printf(
-				'<input type="number" id="%1$s" name="%1$s" value="%2$s" step="0.1" min="%3$s" max="%4$s" style="width:100px" data-apx-field>',
-				esc_attr( $name ),
-				esc_attr( $val ),
-				esc_attr( isset( $f['min'] ) ? $f['min'] : 0 ),
-				esc_attr( isset( $f['max'] ) ? $f['max'] : 1 )
-			);
-			if ( $f['desc'] ) {
-				echo '<p class="description">' . wp_kses_post( $f['desc'] ) . '</p>'; // phpcs:ignore
-			}
-			echo '</div>';
-			return;
-		}
-
-		if ( 'color' === $f['type'] ) {
-			$this->render_color( $f, $s );
-			return;
-		}
-
-		if ( 'image' === $f['type'] ) {
-			$this->render_image( $f, $s );
-			return;
-		}
-
-		if ( 'design' === $f['type'] ) {
-			$this->render_design_picker( $f, $s );
-			return;
-		}
-
-		if ( 'countries' === $f['type'] ) {
-			$all = SML_Countries::all();
-
-			// Alphabetical by name so a ~195-country list is actually
-			// scannable — the underlying array is grouped default-first for
-			// readability of the source, not for display order here.
-			$names = array();
-			foreach ( $all as $id => $country ) {
-				$names[ $id ] = SML_Countries::name( $id );
-			}
-			asort( $names, SORT_LOCALE_STRING );
-
-			$options = array();
-			foreach ( $names as $id => $label ) {
-				$options[ $id ] = $label . ' (' . $all[ $id ]['dial'] . ')';
-			}
-
-			$this->render_searchable_multiselect(
-				$f,
-				$s,
-				$options,
-				__( 'Search countries…', 'smart-login' ),
-				__( 'Only checked countries appear in the mobile-number country selector.', 'smart-login' )
-			);
-			return;
-		}
-
-		if ( 'roles' === $f['type'] ) {
-			$options = array();
-			foreach ( wp_roles()->roles as $role_key => $role ) {
-				$options[ $role_key ] = translate_user_role( $role['name'] );
-			}
-
-			$this->render_searchable_multiselect(
-				$f,
-				$s,
-				$options,
-				__( 'Search roles…', 'smart-login' ),
-				__( 'None selected = every role allowed.', 'smart-login' )
-			);
-			return;
-		}
-
-		if ( 'password' === $f['type'] && ! empty( $f['secret'] ) ) {
-			$name    = $f['name'];
-			$hasval  = '' !== (string) ( isset( $s[ $name ] ) ? $s[ $name ] : '' );
-			$display = $hasval ? self::SECRET_PLACEHOLDER : '';
-			echo '<div class="apx-row"' . self::dep_attrs( $f ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			printf( '<label for="%1$s">%2$s</label>', esc_attr( $name ), esc_html( $f['label'] ) );
-			printf(
-				'<input type="password" id="%1$s" name="%1$s" value="%2$s" autocomplete="new-password" placeholder="%3$s" style="min-width:340px" data-apx-field data-apx-secret="1">',
-				esc_attr( $name ),
-				esc_attr( $display ),
-				$hasval ? esc_attr__( 'Saved — leave unchanged, or type a new value to replace it', 'smart-login' ) : ''
-			);
-			if ( $f['desc'] ) {
-				echo '<p class="description">' . wp_kses_post( $f['desc'] ) . '</p>'; // phpcs:ignore
-			}
-			echo '</div>';
-			return;
-		}
+		// phpcs:enable
 
 		parent::render_field( $f, $s );
 	}
@@ -2722,26 +2354,52 @@ class SML_Admin_Page extends APX_Admin_Page {
 			$val = '#000000';
 		}
 
-		echo '<div class="apx-row" data-sml-color' . ( $auto ? ' data-auto="' . esc_attr( $auto ) . '"' : '' ) . '>';
-		printf( '<label for="%1$s-pick">%2$s</label>', esc_attr( $name ), esc_html( $f['label'] ) );
-		echo '<span style="display:flex;align-items:center;gap:10px">';
-		printf( '<input type="hidden" id="%1$s" name="%1$s" value="%2$s" data-apx-field>', esc_attr( $name ), esc_attr( $val ) );
-		printf( '<input type="color" id="%1$s-pick" value="%2$s" style="width:60px;height:36px;padding:2px;cursor:pointer">', esc_attr( $name ), esc_attr( $val ? $val : '#000000' ) );
-		echo ' <code data-hex></code>';
+		self::row_open( $f, $name . '-pick' );
+		echo '<div class="slui-row" data-sml-color' . ( $auto ? ' data-auto="' . esc_attr( $auto ) . '"' : '' ) . '>';
+		printf( '<input type="hidden" id="%1$s" name="%1$s" value="%2$s" data-sml-field>', esc_attr( $name ), esc_attr( $val ) );
+		printf( '<input type="color" class="sml-swatch" id="%1$s-pick" value="%2$s">', esc_attr( $name ), esc_attr( $val ? $val : '#000000' ) );
+		echo '<code data-hex></code>';
 		if ( $auto ) {
-			echo ' <button type="button" class="button button-secondary" data-reset>' . esc_html__( 'Automatic', 'smart-login' ) . '</button>';
-		}
-		echo '</span>';
-		if ( $f['desc'] ) {
-			echo '<p class="description">' . wp_kses_post( $f['desc'] ) . '</p>';
+			echo '<button type="button" class="slui-btn slui-btn--sm" data-reset>' . esc_html__( 'Automatic', 'smart-login' ) . '</button>';
 		}
 		echo '</div>';
+		self::row_close( $f );
 	}
 
 	/** The settings page plus the media library, for the logo picker. */
-	public function enqueue() {
-		parent::enqueue();
-		wp_enqueue_media();
+	public function enqueue( $hook ) {
+		parent::enqueue( $hook );
+		if ( $hook === $this->hook ) {
+			wp_enqueue_media();
+		}
+	}
+
+	protected function script_data() {
+		$data          = parent::script_data();
+		$data['i18n'] += array(
+			'copied'       => __( 'Copied!', 'smart-login' ),
+			'automatic'    => __( 'Automatic', 'smart-login' ),
+			'badGoogle'    => __( 'That does not look like a Google OAuth client JSON.', 'smart-login' ),
+			'googleFilled' => __( 'Filled in below — review and Save.', 'smart-login' ),
+			'sending'      => __( 'Sending…', 'smart-login' ),
+			'failed'       => __( 'Request failed.', 'smart-login' ),
+			'downloaded'   => __( 'Downloaded.', 'smart-login' ),
+			'exportFailed' => __( 'Export failed.', 'smart-login' ),
+			'importing'    => __( 'Importing…', 'smart-login' ),
+			'importFailed' => __( 'Import failed.', 'smart-login' ),
+			'logEmpty'     => __( 'Nothing logged yet.', 'smart-login' ),
+			'logConfirm'   => __( 'Delete all log entries?', 'smart-login' ),
+			'logFailed'    => __( 'Could not load the log.', 'smart-login' ),
+			'logTime'      => __( 'Time (UTC)', 'smart-login' ),
+			'logLevel'     => __( 'Level', 'smart-login' ),
+			'logChannel'   => __( 'Channel', 'smart-login' ),
+			'logMessage'   => __( 'Message', 'smart-login' ),
+			'problem'      => __( 'Problem', 'smart-login' ),
+			'ok'           => __( 'OK', 'smart-login' ),
+		);
+		$data['previewNonce'] = wp_create_nonce( 'sml_email_preview' );
+
+		return $data;
 	}
 
 	/**
@@ -2751,45 +2409,17 @@ class SML_Admin_Page extends APX_Admin_Page {
 		$name = $f['name'];
 		$id   = isset( $s[ $name ] ) ? absint( $s[ $name ] ) : 0;
 		$url  = $id ? (string) wp_get_attachment_image_url( $id, 'medium' ) : '';
+
+		self::row_open( $f, $name . '-pick' );
 		?>
-		<div class="apx-row"<?php echo self::dep_attrs( $f ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-			<label for="<?php echo esc_attr( $name ); ?>-pick"><?php echo esc_html( $f['label'] ); ?></label>
-			<span data-sml-image style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-				<input type="hidden" id="<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo (int) $id; ?>" data-apx-field>
-				<img src="<?php echo esc_url( $url ); ?>" alt="" style="max-width:180px;max-height:72px;padding:6px;border:1px solid #d5d8df;border-radius:6px;box-sizing:border-box"<?php echo $url ? '' : ' hidden'; ?>>
-				<button type="button" class="button button-secondary" id="<?php echo esc_attr( $name ); ?>-pick" data-pick><?php esc_html_e( 'Choose image', 'smart-login' ); ?></button>
-				<button type="button" class="button button-secondary" data-remove<?php echo $url ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'smart-login' ); ?></button>
-			</span>
+		<div class="slui-row" data-sml-image="<?php echo esc_attr( $f['label'] ); ?>">
+			<input type="hidden" id="<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo (int) $id; ?>" data-sml-field>
+			<img class="sml-logo" src="<?php echo esc_url( $url ); ?>" alt=""<?php echo $url ? '' : ' hidden'; ?>>
+			<button type="button" class="slui-btn" id="<?php echo esc_attr( $name ); ?>-pick" data-pick><?php esc_html_e( 'Choose image', 'smart-login' ); ?></button>
+			<button type="button" class="slui-btn slui-btn--ghost" data-remove<?php echo $url ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'smart-login' ); ?></button>
 		</div>
-		<script>
-		document.addEventListener( 'DOMContentLoaded', function () {
-			var box = document.getElementById( <?php echo wp_json_encode( $name ); ?> ).parentNode;
-			var input = box.querySelector( 'input' ), img = box.querySelector( 'img' ), remove = box.querySelector( '[data-remove]' );
-			var saved = { id: input.value, url: img.getAttribute( 'src' ) };
-			var frame;
-			function show( url ) { if ( url ) { img.src = url; } img.hidden = ! url; remove.hidden = ! url; }
-			function set( id, url ) { input.value = id; show( url ); input.dispatchEvent( new Event( 'change', { bubbles: true } ) ); saved[ 'url' + id ] = url; }
-			box.querySelector( '[data-pick]' ).addEventListener( 'click', function () {
-				if ( ! frame ) {
-					frame = wp.media( { title: <?php echo wp_json_encode( $f['label'] ); ?>, library: { type: 'image' }, multiple: false } );
-					frame.on( 'select', function () {
-						var a = frame.state().get( 'selection' ).first().toJSON();
-						set( a.id, a.sizes && a.sizes.medium ? a.sizes.medium.url : a.url );
-					} );
-				}
-				frame.open();
-			} );
-			remove.addEventListener( 'click', function () { set( 0, '' ); } );
-			var discard = document.querySelector( '.apx-savebar__discard' );
-			if ( discard ) {
-				discard.addEventListener( 'click', function () {
-					// The kit has put the last saved ID back; show its picture again.
-					setTimeout( function () { show( input.value === saved.id ? saved.url : saved[ 'url' + input.value ] ); }, 0 );
-				} );
-			}
-		} );
-		</script>
 		<?php
+		self::row_close( $f );
 	}
 
 	/**
@@ -2799,35 +2429,8 @@ class SML_Admin_Page extends APX_Admin_Page {
 		$name = $f['name'];
 		$val  = SML_Settings::form_design();
 		?>
-		<style>
-		.sml-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; max-width: 860px; margin: 8px 0 18px; }
-		.sml-designs button { display: flex; flex-direction: column; gap: 3px; padding: 10px 10px 12px; text-align: start; font: inherit; color: inherit; background: #fff; border: 1px solid #d5d8df; border-radius: 8px; cursor: pointer; }
-		.sml-designs button:hover { border-color: #8c93a5; }
-		.sml-designs button[aria-checked="true"] { border-color: #4d5fd6; box-shadow: 0 0 0 1px #4d5fd6; }
-		.sml-designs button:focus-visible { outline: 2px solid #4d5fd6; outline-offset: 2px; }
-		.sml-designs small { font-size: 12px; line-height: 1.6; color: #6b7080; }
-		.sml-dz { display: flex; height: 118px; margin-bottom: 7px; background: #f4f5f7; border-radius: 5px; align-items: center; justify-content: center; overflow: hidden; }
-		.sml-dz-card { display: flex; flex-direction: column; justify-content: center; gap: 7px; width: 100px; padding: 10px; box-sizing: border-box; background: #fff; }
-		.sml-dz i { display: block; box-sizing: border-box; }
-		.sml-dz .h { width: 44%; height: 5px; margin: 0 auto; background: #3a3f4b; border-radius: 2px; }
-		.sml-dz .l { width: 34%; height: 3px; margin-bottom: -4px; background: #9aa0ad; }
-		.sml-dz .f { position: relative; height: 15px; border: 1px solid #c3c7d0; }
-		.sml-dz .b { height: 15px; background: var(--dz-bg); }
-		.sml-dz .b::after { content: ""; display: block; width: 30%; height: 3px; margin: 6px auto; background: var(--dz-fg); }
-		.sml-dz--google .f, .sml-dz--google .b { border-radius: 3px; }
-		.sml-dz--google .f::before { content: ""; position: absolute; top: -3px; inset-inline-start: 6px; width: 30%; height: 4px; background: #9aa0ad; box-shadow: 0 0 0 2px #fff; }
-		.sml-dz--soft .sml-dz-card { border-radius: 10px; box-shadow: 0 5px 14px rgba(20, 24, 40, .16); }
-		.sml-dz--soft .f { background: #eceef3; border: 0; border-radius: 5px; }
-		.sml-dz--soft .b { border-radius: 5px; }
-		.sml-dz--split .sml-dz-card { width: 88px; height: 90px; }
-		.sml-dz--split .sml-dz-side { width: 58px; height: 90px; background: var(--dz-bg); border-start-start-radius: 6px; border-end-start-radius: 6px; }
-		.sml-dz--split .sml-dz-side::before { content: ""; display: block; width: 28px; height: 5px; margin: 62px 9px 0; background: var(--dz-fg); }
-		.sml-dz--split .h { margin: 0; }
-		.sml-dz--split .f { border-width: 0 0 1px; }
-		.sml-dz--split .b { border-radius: 3px; }
-		</style>
-		<div class="sml-designs-wrap">
-			<input type="hidden" id="<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $val ); ?>" data-apx-field data-apx-dep-master="formdesign">
+		<div class="sml-designs-row">
+			<input type="hidden" id="<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $val ); ?>" data-sml-field data-sml-master="formdesign">
 			<div class="sml-designs" role="radiogroup" aria-label="<?php echo esc_attr( $f['label'] ); ?>" data-sml-designs="<?php echo esc_attr( $name ); ?>">
 				<?php foreach ( $f['options'] as $key => $text ) : ?>
 					<button type="button" role="radio" data-value="<?php echo esc_attr( $key ); ?>" aria-checked="<?php echo $key === $val ? 'true' : 'false'; ?>">
@@ -2841,220 +2444,29 @@ class SML_Admin_Page extends APX_Admin_Page {
 				<?php endforeach; ?>
 			</div>
 		</div>
-		<script>
-		document.addEventListener( 'DOMContentLoaded', function () {
-			var auto = <?php echo wp_json_encode( __( 'Automatic', 'smart-login' ) ); ?>;
-			var picker = document.querySelector( '[data-sml-designs]' );
-			var field = document.getElementById( picker.getAttribute( 'data-sml-designs' ) );
-			var colors = [].slice.call( document.querySelectorAll( '[data-sml-color]' ) );
-			function store( row ) { return row.querySelector( '[data-apx-field]' ); }
-			function set( el, value ) { el.value = value; el.dispatchEvent( new Event( 'change', { bubbles: true } ) ); draw(); }
-			function draw() {
-				[].forEach.call( picker.children, function ( b ) { b.setAttribute( 'aria-checked', b.getAttribute( 'data-value' ) === field.value ? 'true' : 'false' ); } );
-				colors.forEach( function ( row ) {
-					var v = store( row ).value;
-					var from = row.getAttribute( 'data-auto' );
-					row.querySelector( '[type="color"]' ).value = v || document.getElementById( from ).value;
-					row.querySelector( '[data-hex]' ).textContent = v || auto;
-				} );
-				picker.style.setProperty( '--dz-bg', document.getElementById( 'button_bg_color' ).value );
-				picker.style.setProperty( '--dz-fg', document.getElementById( 'button_text_color' ).value );
-			}
-			picker.addEventListener( 'click', function ( e ) {
-				var b = e.target.closest( 'button' );
-				if ( b ) { set( field, b.getAttribute( 'data-value' ) ); }
-			} );
-			colors.forEach( function ( row ) {
-				row.querySelector( '[type="color"]' ).addEventListener( 'input', function () { set( store( row ), this.value ); } );
-				var reset = row.querySelector( '[data-reset]' );
-				if ( reset ) { reset.addEventListener( 'click', function () { set( store( row ), '' ); } ); }
-			} );
-			var discard = document.querySelector( '.apx-savebar__discard' );
-			if ( discard ) { discard.addEventListener( 'click', function () { setTimeout( draw, 0 ); } ); }
-			draw();
-		} );
-		</script>
 		<?php
 	}
 
 	/**
-	 * A searchable, checkbox-driven multi-select dropdown (search box + a
-	 * filterable list of checkboxes + removable chips for what's already
-	 * selected), backed by the same hidden CSV input the plain multi-select
-	 * used — so save/sanitize logic for 'countries'/'roles' fields is
-	 * unchanged. Built from scratch rather than a native <select multiple>
-	 * because a ctrl/cmd-click listbox doesn't scale to ~195 countries.
+	 * A searchable multi-select. The value is saved as a comma-separated list in
+	 * a hidden input, which sml-admin.js keeps in step with the list.
 	 *
-	 * The CSS/JS for it is only printed once per page load (guarded, since
-	 * this page can render this widget more than once) and only reaches the
-	 * browser on this admin settings screen — never site-wide.
-	 *
-	 * @param array<string,mixed>  $f       Field config (name, label, desc).
-	 * @param array<string,mixed>  $s       Current saved settings.
+	 * @param array<string,mixed>  $f       Field config.
+	 * @param string               $val     Saved comma-separated ids.
 	 * @param array<string,string> $options id => display label.
-	 * @param string               $search_placeholder
-	 * @param string               $extra_desc Appended after $f['desc'], if any.
 	 */
-	protected function render_searchable_multiselect( array $f, array $s, array $options, $search_placeholder, $extra_desc = '' ) {
-		$name    = $f['name'];
-		$current = isset( $s[ $name ] ) ? (string) $s[ $name ] : '';
-		$allowed = array_filter( array_map( 'trim', explode( ',', $current ) ) );
+	protected function render_multiselect( array $f, $val, array $options ) {
+		$name     = $f['name'];
+		$selected = array_filter( array_map( 'trim', explode( ',', (string) $val ) ) );
 
-		if ( ! self::$ms_assets_printed ) {
-			self::$ms_assets_printed = true;
-			echo self::multiselect_assets(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		}
-
-		echo '<div class="apx-field-row">';
-		printf( '<label for="%1$s-search"><strong>%2$s</strong></label>', esc_attr( $name ), esc_html( $f['label'] ) );
-		printf( '<input type="hidden" id="%1$s" name="%1$s" value="%2$s" data-apx-field>', esc_attr( $name ), esc_attr( $current ) );
-
-		echo '<div class="sml-ms" data-sml-ms="' . esc_attr( $name ) . '">';
-		echo '<div class="sml-ms-control" data-sml-ms-control tabindex="-1">';
-		echo '<div class="sml-ms-chips" data-sml-ms-chips></div>';
-		printf(
-			'<input type="text" class="sml-ms-search" id="%1$s-search" placeholder="%2$s" autocomplete="off" data-sml-ms-search>',
-			esc_attr( $name ),
-			esc_attr( $search_placeholder )
-		);
-		echo '</div>';
-		echo '<div class="sml-ms-dropdown" data-sml-ms-dropdown hidden>';
+		self::row_open( $f, $name . '-list' );
+		printf( '<input type="hidden" id="%1$s" name="%1$s" value="%2$s" data-sml-field>', esc_attr( $name ), esc_attr( $val ) );
+		echo '<select class="slui-multiselect" multiple data-actions id="' . esc_attr( $name ) . '-list" data-sml-csv="' . esc_attr( $name ) . '">';
 		foreach ( $options as $id => $label ) {
-			printf(
-				'<label class="sml-ms-option" data-sml-ms-label="%1$s"><input type="checkbox" value="%1$s"%2$s>%3$s</label>',
-				esc_attr( $id ),
-				checked( in_array( $id, $allowed, true ), true, false ),
-				esc_html( $label )
-			);
+			echo '<option value="' . esc_attr( $id ) . '"' . selected( in_array( (string) $id, $selected, true ), true, false ) . '>' . esc_html( $label ) . '</option>';
 		}
-		echo '<div class="sml-ms-empty" data-sml-ms-empty hidden>' . esc_html__( 'No matches.', 'smart-login' ) . '</div>';
-		echo '</div>';
-		echo '</div>';
-
-		$desc = trim( ( $f['desc'] ? $f['desc'] . ' ' : '' ) . $extra_desc );
-		if ( $desc ) {
-			echo '<p class="description">' . wp_kses_post( $desc ) . '</p>'; // phpcs:ignore
-		}
-
-		echo '<script>window.smlInitMultiselect && window.smlInitMultiselect(' . wp_json_encode( $name ) . ', ' . wp_json_encode( $options ) . ');</script>';
-		echo '</div>';
-	}
-
-	/** @var bool Printed once per page load regardless of how many multiselect fields render. */
-	protected static $ms_assets_printed = false;
-
-	/**
-	 * @return string <style> + <script> for the searchable multi-select, and
-	 *                the smlInitMultiselect() factory it calls per field.
-	 */
-	protected static function multiselect_assets() {
-		ob_start();
-		?>
-		<style>
-		.sml-ms { position: relative; max-width: 420px; }
-		.sml-ms-control { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; border: 1px solid #8c8f94; border-radius: 4px; padding: 4px 6px; background: #fff; min-height: 32px; }
-		.sml-ms-control:focus-within { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
-		.sml-ms-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-		.sml-ms-chip { display: inline-flex; align-items: center; gap: 4px; background: #f0f0f1; border-radius: 3px; padding: 2px 4px 2px 8px; font-size: 12px; line-height: 1.6; }
-		.sml-ms-chip button { border: 0; background: none; cursor: pointer; padding: 0 4px; font-size: 13px; line-height: 1; color: #646970; }
-		.sml-ms-chip button:hover { color: #d63638; }
-		.sml-ms-search { flex: 1 1 80px; min-width: 80px; border: 0 !important; box-shadow: none !important; padding: 2px 4px !important; margin: 0 !important; }
-		.sml-ms-dropdown { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; margin-top: 2px; max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid #8c8f94; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
-		.sml-ms-option { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-weight: 400; cursor: pointer; }
-		.sml-ms-option:hover { background: #f0f6fc; }
-		.sml-ms-empty { padding: 8px 10px; color: #646970; font-size: 12.5px; }
-		</style>
-		<script>
-		(function () {
-			if ( window.smlInitMultiselect ) { return; }
-
-			window.smlInitMultiselect = function ( name, labels ) {
-				var root = document.querySelector( '[data-sml-ms="' + name + '"]' );
-				var hidden = document.getElementById( name );
-				if ( ! root || ! hidden ) { return; }
-
-				var control  = root.querySelector( '[data-sml-ms-control]' );
-				var chips    = root.querySelector( '[data-sml-ms-chips]' );
-				var search   = root.querySelector( '[data-sml-ms-search]' );
-				var dropdown = root.querySelector( '[data-sml-ms-dropdown]' );
-				var empty    = root.querySelector( '[data-sml-ms-empty]' );
-				var options  = Array.prototype.slice.call( root.querySelectorAll( '.sml-ms-option' ) );
-
-				function selectedIds() {
-					return options.filter( function ( o ) { return o.querySelector( 'input' ).checked; } )
-						.map( function ( o ) { return o.getAttribute( 'data-sml-ms-label' ); } );
-				}
-
-				function renderChips() {
-					var ids = selectedIds();
-					chips.innerHTML = '';
-					ids.forEach( function ( id ) {
-						var chip = document.createElement( 'span' );
-						chip.className = 'sml-ms-chip';
-						var text = document.createElement( 'span' );
-						text.textContent = labels[ id ] || id;
-						chip.appendChild( text );
-						var remove = document.createElement( 'button' );
-						remove.type = 'button';
-						remove.setAttribute( 'aria-label', 'Remove' );
-						remove.textContent = '×';
-						remove.addEventListener( 'click', function ( e ) {
-							e.stopPropagation();
-							var opt = options.filter( function ( o ) { return o.getAttribute( 'data-sml-ms-label' ) === id; } )[0];
-							if ( opt ) { opt.querySelector( 'input' ).checked = false; }
-							sync();
-						} );
-						chip.appendChild( remove );
-						chips.appendChild( chip );
-					} );
-				}
-
-				function sync() {
-					hidden.value = selectedIds().join( ',' );
-					hidden.dispatchEvent( new Event( 'change', { bubbles: true } ) );
-					renderChips();
-				}
-
-				function filter() {
-					var q = search.value.trim().toLowerCase();
-					var visible = 0;
-					options.forEach( function ( o ) {
-						var match = ! q || o.textContent.toLowerCase().indexOf( q ) !== -1;
-						o.hidden = ! match;
-						if ( match ) { visible++; }
-					} );
-					empty.hidden = visible !== 0;
-				}
-
-				function open() {
-					dropdown.hidden = false;
-					filter();
-				}
-				function close() {
-					dropdown.hidden = true;
-				}
-
-				control.addEventListener( 'click', function () { open(); search.focus(); } );
-				search.addEventListener( 'focus', open );
-				search.addEventListener( 'input', filter );
-				search.addEventListener( 'keydown', function ( e ) {
-					if ( 'Escape' === e.key ) { close(); search.blur(); }
-				} );
-
-				options.forEach( function ( o ) {
-					o.querySelector( 'input' ).addEventListener( 'change', sync );
-				} );
-
-				document.addEventListener( 'click', function ( e ) {
-					if ( ! root.contains( e.target ) ) { close(); }
-				} );
-
-				renderChips();
-			};
-		})();
-		</script>
-		<?php
-		return ob_get_clean();
+		echo '</select>';
+		self::row_close( $f );
 	}
 
 	protected function sanitize( $value, array $field ) {

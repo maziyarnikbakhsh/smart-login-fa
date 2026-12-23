@@ -1,0 +1,73 @@
+/*
+ * Smart Login — the parts of the settings page the UI kit (slui-*) does not have.
+ * Logical properties only, so the same file serves LTR and RTL.
+ */
+
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("fonts/vazirmatn-variable.woff2") format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+/* wp-admin sets Arial on headings of right-to-left screens. */
+.slui[data-layout] :is(h1, h2, h3, h4) { font-family: inherit; }
+
+/* The last row that is shown closes its card without a line, also when rows after it are hidden. */
+.slui .slui-card__body > :is(.slui-field--row, .slui-switch-row):not(:has(~ :not([hidden]))) { padding-block-end: 0; border-block-end: 0; }
+
+.slui .sml-lead { margin: 0 0 16px; color: var(--slui-muted); }
+.slui .sml-gap { margin-block-start: 16px; }
+.slui .sml-status { margin: 0; font-size: 13px; }
+.slui .sml-status:empty { display: none; }
+.slui .sml-status.is-ok { color: var(--slui-success); }
+.slui .sml-status.is-bad { color: var(--slui-danger); }
+.slui .sml-code { padding: 7px 10px; overflow-wrap: anywhere; background: var(--slui-bg-subtle); border: 1px solid var(--slui-border); border-radius: var(--slui-radius-sm); }
+.slui .slui-switch-row .slui-help { max-width: 640px; }
+.slui .slui-control > .slui-input:not(.slui-input--sm), .slui .slui-control > .slui-select { max-width: 420px; }
+.slui .slui-control > .slui-textarea, .slui .slui-control > .slui-ms { max-width: 640px; }
+.slui tbody[aria-busy="true"] { opacity: .45; }
+
+/* Text message preview */
+.slui .sml-sms { max-width: 420px; padding: 10px 14px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--slui-bg-subtle); border: 1px solid var(--slui-border); border-radius: var(--slui-radius); }
+
+/* Email preview: emails are designed on a light page, in both schemes. */
+.slui .sml-mail { display: block; width: 100%; height: min(62vh, 560px); margin-block-start: 8px; background: #f5f5f5; border: 0; border-radius: var(--slui-radius-sm); }
+
+/* Colour and logo rows */
+.slui input.sml-swatch { width: 56px; height: var(--slui-control-h); padding: 3px; cursor: pointer; background: var(--slui-field-bg); border: 1px solid var(--slui-border); border-radius: var(--slui-radius-sm); }
+.slui input.sml-swatch:focus-visible { outline: none; box-shadow: var(--slui-focus); }
+.slui .sml-logo { max-width: 180px; max-height: 64px; padding: 6px; background: #fff; border: 1px solid var(--slui-border); border-radius: var(--slui-radius-sm); }
+
+/* Form design picker. The drawings show the public form, which is light. */
+.slui .sml-designs-row { padding-block: 4px 18px; }
+.slui .sml-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.slui .sml-designs button { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 10px 10px 12px; text-align: start; font: inherit; color: inherit; background: var(--slui-bg); border: 1px solid var(--slui-border); border-radius: var(--slui-radius-sm); cursor: pointer; }
+.slui .sml-designs button:hover { border-color: var(--slui-subtle); }
+.slui .sml-designs button[aria-checked="true"] { border-color: var(--slui-text); box-shadow: 0 0 0 1px var(--slui-text); }
+.slui .sml-designs button:focus-visible { outline: 2px solid var(--slui-text); outline-offset: 2px; }
+.slui .sml-designs small { font-size: 12px; line-height: 1.7; color: var(--slui-muted); }
+.sml-dz { display: flex; height: 118px; margin-block-end: 7px; background: #f1f1ee; border-radius: 5px; align-items: center; justify-content: center; overflow: hidden; }
+.sml-dz-card { display: flex; flex-direction: column; justify-content: center; gap: 7px; width: 100px; padding: 10px; background: #fff; }
+.sml-dz i { display: block; }
+.sml-dz .h { width: 44%; height: 5px; margin: 0 auto; background: #3a3f4b; border-radius: 2px; }
+.sml-dz .l { width: 34%; height: 3px; margin-block-end: -4px; background: #9aa0ad; }
+.sml-dz .f { position: relative; height: 15px; border: 1px solid #c3c7d0; }
+.sml-dz .b { height: 15px; background: var(--dz-bg); }
+.sml-dz .b::after { content: ""; display: block; width: 30%; height: 3px; margin: 6px auto; background: var(--dz-fg); }
+.sml-dz--google .f, .sml-dz--google .b { border-radius: 3px; }
+.sml-dz--google .f::before { content: ""; position: absolute; inset-block-start: -3px; inset-inline-start: 6px; width: 30%; height: 4px; background: #9aa0ad; box-shadow: 0 0 0 2px #fff; }
+.sml-dz--soft .sml-dz-card { border-radius: 10px; box-shadow: 0 5px 14px rgb(20 24 40 / .16); }
+.sml-dz--soft .f { background: #eceef3; border: 0; border-radius: 5px; }
+.sml-dz--soft .b { border-radius: 5px; }
+.sml-dz--split .sml-dz-card { width: 88px; height: 90px; }
+.sml-dz--split .sml-dz-side { width: 58px; height: 90px; background: var(--dz-bg); border-start-start-radius: 6px; border-end-start-radius: 6px; }
+.sml-dz--split .sml-dz-side::before { content: ""; display: block; width: 28px; height: 5px; margin: 62px 9px 0; background: var(--dz-fg); }
+.sml-dz--split .h { margin: 0; }
+.sml-dz--split .f { border-width: 0 0 1px; }
+.sml-dz--split .b { border-radius: 3px; }
+
+@media (max-width: 600px) {
+	.slui .sml-view span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.slui #sml-users .slui-toolbar > *, .slui #sml-users .slui-search .slui-input { width: 100%; }
+}

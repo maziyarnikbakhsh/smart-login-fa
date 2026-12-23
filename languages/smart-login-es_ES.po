@@ -12,1477 +12,1745 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: smart-login\n"
 
-#: admin/class-sml-admin-page.php:1053
-msgid "All users"
-msgstr "Todos los usuarios"
+#: admin/class-sml-admin-page.php:100
+msgid "General"
+msgstr "General"
 
-#: admin/class-sml-admin-page.php:1055 admin/class-sml-admin-page.php:1183 admin/class-sml-admin-page.php:1401 admin/class-sml-admin-page.php:1435 admin/class-sml-admin-page.php:1728 includes/class-sml-user-profile.php:91 includes/class-sml-users-list.php:29 includes/class-sml-users-list.php:56 includes/class-sml-users-list.php:104
-msgid "Verified"
-msgstr "Verificado"
+#: admin/class-sml-admin-page.php:1000
+msgid "New sign-ups and logins"
+msgstr "Nuevos registros e inicios de sesión"
 
-#: admin/class-sml-admin-page.php:1060 includes/class-sml-users-list.php:105
-msgid "Pending verification"
-msgstr "Pendientes de verificación"
+#: admin/class-sml-admin-page.php:1001 admin/class-sml-admin-page.php:1002 admin/class-sml-admin-page.php:1003 admin/class-sml-admin-page.php:1028
+msgid "Sign-ups"
+msgstr "Registros"
 
-#: admin/class-sml-admin-page.php:1061
-msgid "Legacy accounts"
-msgstr "Cuentas antiguas"
-
-#: admin/class-sml-admin-page.php:1067
-msgid "New sign-ups"
-msgstr "Registros nuevos"
-
-#: admin/class-sml-admin-page.php:1069
+#: admin/class-sml-admin-page.php:1001 admin/class-sml-admin-page.php:1004
 msgid "last 24h"
 msgstr "últimas 24 h"
 
-#: admin/class-sml-admin-page.php:1070
+#: admin/class-sml-admin-page.php:1002
 msgid "last 7 days"
 msgstr "últimos 7 días"
 
-#: admin/class-sml-admin-page.php:1071
+#: admin/class-sml-admin-page.php:1003
 msgid "last 30 days"
 msgstr "últimos 30 días"
 
-#: admin/class-sml-admin-page.php:1074
-msgid "Logins (24h)"
-msgstr "Inicios de sesión (24 h)"
+#: admin/class-sml-admin-page.php:1004
+msgid "Logins"
+msgstr "Inicios de sesión"
 
-#: admin/class-sml-admin-page.php:1078
+#: admin/class-sml-admin-page.php:1006 admin/class-sml-admin-page.php:1043
+msgid "All users"
+msgstr "Todos los usuarios"
+
+#: admin/class-sml-admin-page.php:101
+msgid "Core behaviour of the login and registration form."
+msgstr "Comportamiento principal del formulario de inicio de sesión y registro."
+
+#. translators: %s: percentage of accounts, e.g. 75
+#: admin/class-sml-admin-page.php:1011
+#, php-format
+msgid "%s%% verified"
+msgstr "%s%% verificados"
+
+#: admin/class-sml-admin-page.php:1018 admin/class-sml-admin-page.php:1027
 msgid "Sign-ups — last 6 months"
 msgstr "Registros: últimos 6 meses"
 
 #. translators: %s: number of sign-ups
-#: admin/class-sml-admin-page.php:1083
+#: admin/class-sml-admin-page.php:1023
 #, php-format
 msgid "%s total"
 msgid_plural "%s total"
 msgstr[0] "%s en total"
 msgstr[1] "%s en total"
 
-#: admin/class-sml-admin-page.php:1091
-msgid "Recent sign-ups"
-msgstr "Registros recientes"
+#: admin/class-sml-admin-page.php:1029
+msgid "Show as a table"
+msgstr "Ver como tabla"
 
-#: admin/class-sml-admin-page.php:1092 admin/class-sml-admin-page.php:1432 includes/class-sml-users-list.php:32
-msgid "Registered"
-msgstr "Registrado"
+#: admin/class-sml-admin-page.php:1030
+msgid "Month"
+msgstr "Mes"
 
-#: admin/class-sml-admin-page.php:1095
-msgid "Recent logins"
-msgstr "Inicios de sesión recientes"
-
-#: admin/class-sml-admin-page.php:1096 admin/class-sml-admin-page.php:1433 includes/class-sml-users-list.php:31
-msgid "Last login"
-msgstr "Último inicio de sesión"
-
-#: admin/class-sml-admin-page.php:1100
-msgid "Most password-reset requests"
-msgstr "Más solicitudes de restablecimiento de contraseña"
-
-#: admin/class-sml-admin-page.php:1104 admin/class-sml-admin-page.php:1165 admin/class-sml-admin-page.php:1426
-msgid "User"
-msgstr "Usuario"
-
-#: admin/class-sml-admin-page.php:1106
-msgid "Requests"
-msgstr "Solicitudes"
-
-#: admin/class-sml-admin-page.php:1107
-msgid "Last request"
-msgstr "Última solicitud"
-
-#: admin/class-sml-admin-page.php:1111
-msgid "No password-reset requests yet."
-msgstr "Aún no hay solicitudes de restablecimiento de contraseña."
-
-#: admin/class-sml-admin-page.php:116
-msgid "Sign-ups, verification, and recent activity at a glance."
-msgstr "Registros, verificación y actividad reciente de un vistazo."
-
-#: admin/class-sml-admin-page.php:1167 admin/class-sml-admin-page.php:1429 includes/class-sml-users-list.php:30
-msgid "Phone"
-msgstr "Teléfono"
-
-#: admin/class-sml-admin-page.php:1169
+#: admin/class-sml-admin-page.php:1031 admin/class-sml-admin-page.php:1193 admin/class-sml-admin-page.php:1455
 msgid "Status"
 msgstr "Estado"
 
-#: admin/class-sml-admin-page.php:1173
+#: admin/class-sml-admin-page.php:104
+msgid "Sign-in method"
+msgstr "Método de inicio de sesión"
+
+#: admin/class-sml-admin-page.php:1042 admin/class-sml-admin-page.php:1045
+msgid "Recent activity"
+msgstr "Actividad reciente"
+
+#: admin/class-sml-admin-page.php:1046
+msgid "Recent sign-ups"
+msgstr "Registros recientes"
+
+#: admin/class-sml-admin-page.php:1047
+msgid "Recent logins"
+msgstr "Inicios de sesión recientes"
+
+#: admin/class-sml-admin-page.php:1048
+msgid "Password resets"
+msgstr "Restablecimientos de contraseña"
+
+#: admin/class-sml-admin-page.php:105
+msgid "Choose what visitors sign in with. The detail that is not used to sign in becomes optional on the registration form — unless verification needs it: email verification needs an email address and mobile verification needs a mobile number. When only one country is allowed its code is filled in automatically, and a number typed as +98…, 0098…, 0912… or 912… (even with Persian digits) is read as the same number."
+msgstr "Elige con qué inician sesión los visitantes. El dato que no se usa para iniciar sesión pasa a ser opcional en el registro, salvo que la verificación lo necesite: la verificación por correo necesita un correo electrónico y la verificación por móvil necesita un número de móvil. Si solo se permite un país, su prefijo se rellena automáticamente, y un número escrito como +98…, 0098…, 0912… o 912… (incluso con dígitos persas) se interpreta como el mismo número."
+
+#: admin/class-sml-admin-page.php:1050 admin/class-sml-admin-page.php:1423 admin/class-sml-admin-page.php:1468 includes/class-sml-users-list.php:32
+msgid "Registered"
+msgstr "Registrado"
+
+#: admin/class-sml-admin-page.php:1051 admin/class-sml-admin-page.php:1424 includes/class-sml-users-list.php:31
+msgid "Last login"
+msgstr "Último inicio de sesión"
+
+#: admin/class-sml-admin-page.php:1053
+msgid "Accounts with the most password-reset requests."
+msgstr "Cuentas con más solicitudes de restablecimiento de contraseña."
+
+#: admin/class-sml-admin-page.php:1059
+msgid "Last request"
+msgstr "Última solicitud"
+
+#: admin/class-sml-admin-page.php:1059
+msgid "No password-reset requests yet."
+msgstr "Aún no hay solicitudes de restablecimiento de contraseña."
+
+#: admin/class-sml-admin-page.php:1059
+msgid "Requests"
+msgstr "Solicitudes"
+
+#: admin/class-sml-admin-page.php:1059 admin/class-sml-admin-page.php:1193 admin/class-sml-admin-page.php:1419
+msgid "User"
+msgstr "Usuario"
+
+#: admin/class-sml-admin-page.php:1080
+msgid "Put [smart_login_form] on a page and choose it as the Login page, so links in emails open the form."
+msgstr "Pon [smart_login_form] en una página y elígela como página de inicio de sesión, para que los enlaces de los correos abran el formulario."
+
+#: admin/class-sml-admin-page.php:1082
+msgid "Choose the login page"
+msgstr "Elegir la página de inicio de sesión"
+
+#: admin/class-sml-admin-page.php:1091
+msgid "Your settings send codes to mobile numbers, but no SMS gateway is ready yet."
+msgstr "Tus ajustes envían códigos a móviles, pero aún no hay ninguna pasarela SMS lista."
+
+#: admin/class-sml-admin-page.php:1093
+msgid "Set up SMS"
+msgstr "Configurar SMS"
+
+#: admin/class-sml-admin-page.php:110
+msgid "Sign in with"
+msgstr "Iniciar sesión con"
+
+#: admin/class-sml-admin-page.php:112
+msgid "Email and mobile number (two tabs)"
+msgstr "Correo y número de móvil (dos pestañas)"
+
+#: admin/class-sml-admin-page.php:1122
+msgid "Connected to Smart Nik SMS"
+msgstr "Conectado a Smart Nik SMS"
+
+#: admin/class-sml-admin-page.php:1125
+msgid "Not set up"
+msgstr "Sin configurar"
+
+#: admin/class-sml-admin-page.php:1129
+msgid "Another plugin"
+msgstr "Otro plugin"
+
+#: admin/class-sml-admin-page.php:113
+msgid "Email only"
+msgstr "Solo correo electrónico"
+
+#: admin/class-sml-admin-page.php:114
+msgid "Mobile number only"
+msgstr "Solo número de móvil"
+
+#: admin/class-sml-admin-page.php:1144
+msgid "No login page yet"
+msgstr "Aún no hay página de inicio de sesión"
+
+#: admin/class-sml-admin-page.php:1144
+msgid "The login page is found"
+msgstr "La página de inicio de sesión está lista"
+
+#: admin/class-sml-admin-page.php:1145
+msgid "Login form → General"
+msgstr "Formulario → General"
+
+#: admin/class-sml-admin-page.php:1149
+msgid "Codes go by email only"
+msgstr "Los códigos solo se envían por correo"
+
+#: admin/class-sml-admin-page.php:1149
+msgid "SMS codes can be sent"
+msgstr "Se pueden enviar códigos por SMS"
+
+#: admin/class-sml-admin-page.php:1154
+msgid "No problems in the last 24 hours"
+msgstr "Sin problemas en las últimas 24 horas"
+
+#: admin/class-sml-admin-page.php:1154
+msgid "Problems in the log"
+msgstr "Hay problemas en el registro"
+
+#. translators: %s: number of log entries
+#: admin/class-sml-admin-page.php:1157
+#, php-format
+msgid "%s entry in the last 24 hours"
+msgid_plural "%s entries in the last 24 hours"
+msgstr[0] "%s entrada en las últimas 24 horas"
+msgstr[1] "%s entradas en las últimas 24 horas"
+
+#: admin/class-sml-admin-page.php:1158
+msgid "SMS and email delivery"
+msgstr "Envío de SMS y correo"
+
+#: admin/class-sml-admin-page.php:116
+msgid "This only changes the Smart Login form; wp-login.php still accepts usernames and emails. With \"Mobile number only\", accounts that have no mobile number — for example administrators created in the dashboard — sign in through wp-login.php instead."
+msgstr "Esto solo cambia el formulario de Smart Login; wp-login.php sigue aceptando nombres de usuario y correos. Con «Solo número de móvil», las cuentas sin número de móvil (por ejemplo, administradores creados en el escritorio) inician sesión por wp-login.php."
+
+#: admin/class-sml-admin-page.php:1165
+msgid "Copy the shortcode"
+msgstr "Copiar el shortcode"
+
+#: admin/class-sml-admin-page.php:1168
+msgid "View form"
+msgstr "Ver formulario"
+
+#: admin/class-sml-admin-page.php:1193 admin/class-sml-admin-page.php:1421 includes/class-sml-users-list.php:30
+msgid "Phone"
+msgstr "Teléfono"
+
+#: admin/class-sml-admin-page.php:1195
 msgid "Nothing recorded yet."
 msgstr "Aún no hay nada registrado."
 
-#: admin/class-sml-admin-page.php:1185 admin/class-sml-admin-page.php:1402 admin/class-sml-admin-page.php:1730 includes/class-sml-user-profile.php:96 includes/class-sml-users-list.php:59
+#: admin/class-sml-admin-page.php:121
+msgid "One-time code (OTP)"
+msgstr "Código de un solo uso (OTP)"
+
+#: admin/class-sml-admin-page.php:122
+msgid "Let visitors sign in with a code sent to their mobile (SMS) or email instead of — or on top of — a password. The code goes by SMS when the account has an Iranian mobile number and an SMS gateway is set up (Codes and SMS → SMS gateway), otherwise by email. Nothing tells a visitor whether an account exists. Administrators can always use wp-login.php."
+msgstr "Permite que los visitantes inicien sesión con un código enviado a su móvil (SMS) o correo, en lugar de — o además de — una contraseña. El código se envía por SMS cuando la cuenta tiene un número móvil iraní y hay una pasarela SMS configurada (Códigos y SMS → Pasarela SMS); si no, por correo. Nada indica al visitante si una cuenta existe. Los administradores siempre pueden usar wp-login.php."
+
+#: admin/class-sml-admin-page.php:1241 admin/class-sml-admin-page.php:1458 includes/class-sml-user-profile.php:96 includes/class-sml-users-list.php:59
 msgid "Pending"
 msgstr "Pendiente"
 
-#: admin/class-sml-admin-page.php:1187 admin/class-sml-admin-page.php:1403 admin/class-sml-admin-page.php:1732 includes/class-sml-users-list.php:61 includes/class-sml-users-list.php:106
+#: admin/class-sml-admin-page.php:1243 admin/class-sml-admin-page.php:1459 includes/class-sml-users-list.php:61 includes/class-sml-users-list.php:106
 msgid "Legacy"
 msgstr "Antigua"
 
+#: admin/class-sml-admin-page.php:127 includes/class-sml-shortcode.php:682
+msgid "Sign in with a code"
+msgstr "Iniciar sesión con un código"
+
+#: admin/class-sml-admin-page.php:129
+msgid "Off — password only"
+msgstr "Desactivado — solo contraseña"
+
+#: admin/class-sml-admin-page.php:130
+msgid "Optional — a \"Sign in with a code\" button next to the password"
+msgstr "Opcional — un botón «Iniciar sesión con un código» junto a la contraseña"
+
+#: admin/class-sml-admin-page.php:131
+msgid "Code only — no password on the form"
+msgstr "Solo código — sin contraseña en el formulario"
+
+#: admin/class-sml-admin-page.php:132
+msgid "Password, then a code (two steps)"
+msgstr "Contraseña y después un código (dos pasos)"
+
 #. translators: %s: human-readable time difference, e.g. "3 hours"
-#: admin/class-sml-admin-page.php:1283 admin/class-sml-admin-page.php:1319 admin/class-sml-admin-page.php:1744 admin/class-sml-admin-page.php:1916 includes/class-sml-users-list.php:76
+#: admin/class-sml-admin-page.php:1330 admin/class-sml-admin-page.php:1366 admin/class-sml-admin-page.php:1705 admin/class-sml-admin-page.php:1866 includes/class-sml-users-list.php:76
 #, php-format
 msgid "%s ago"
 msgstr "hace %s"
 
-#: admin/class-sml-admin-page.php:1351
+#: admin/class-sml-admin-page.php:135
+msgid "With \"Mobile number only\" sign-in and no SMS gateway there is no way to deliver a code, so this stays off until a gateway is configured."
+msgstr "Con el inicio de sesión «Solo número móvil» y sin pasarela SMS no hay forma de enviar un código, así que esto permanece desactivado hasta configurar una pasarela."
+
+#: admin/class-sml-admin-page.php:1394
 msgid "Every account, with data pulled together from Smart Login and (when active) WooCommerce."
 msgstr "Todas las cuentas, con datos reunidos de Smart Login y (si está activo) WooCommerce."
 
-#: admin/class-sml-admin-page.php:1398
-msgid "Name, email, address, phone…"
-msgstr "Nombre, correo, dirección, teléfono…"
-
-#: admin/class-sml-admin-page.php:1400
-msgid "All statuses"
-msgstr "Todos los estados"
-
-#: admin/class-sml-admin-page.php:1407
-msgid "All customers"
-msgstr "Todos los clientes"
-
-#: admin/class-sml-admin-page.php:1408
-msgid "Has orders"
-msgstr "Con pedidos"
-
-#: admin/class-sml-admin-page.php:1409
-msgid "No orders"
-msgstr "Sin pedidos"
+#: admin/class-sml-admin-page.php:140
+msgid "Hide the password field when registering"
+msgstr "Ocultar el campo de contraseña al registrarse"
 
 #: admin/class-sml-admin-page.php:141
-msgid "Core behaviour of the login and registration form."
-msgstr "Comportamiento principal del formulario de inicio de sesión y registro."
+msgid "Only with \"Code only\". New accounts get a long random password that nobody needs; people sign in with codes."
+msgstr "Solo con «Solo código». Las cuentas nuevas reciben una contraseña aleatoria larga que nadie necesita; las personas inician sesión con códigos."
 
-#: admin/class-sml-admin-page.php:1413
-msgid "Registered: any time"
-msgstr "Registro: cualquier fecha"
-
-#: admin/class-sml-admin-page.php:1414
-msgid "Registered: last 24h"
-msgstr "Registro: últimas 24 h"
-
-#: admin/class-sml-admin-page.php:1415
-msgid "Registered: last 7 days"
-msgstr "Registro: últimos 7 días"
-
-#: admin/class-sml-admin-page.php:1416
-msgid "Registered: last 30 days"
-msgstr "Registro: últimos 30 días"
-
-#: admin/class-sml-admin-page.php:1417
-msgid "Registered: last 12 months"
-msgstr "Registro: últimos 12 meses"
-
-#: admin/class-sml-admin-page.php:1430
+#: admin/class-sml-admin-page.php:1422
 msgid "Address"
 msgstr "Dirección"
 
-#: admin/class-sml-admin-page.php:1436
+#: admin/class-sml-admin-page.php:1426
 msgid "Resets"
 msgstr "Restablecimientos"
 
-#: admin/class-sml-admin-page.php:1439
+#: admin/class-sml-admin-page.php:1431 admin/class-sml-admin-page.php:1462
 msgid "Orders"
 msgstr "Pedidos"
 
-#: admin/class-sml-admin-page.php:144
-msgid "Sign-in method"
-msgstr "Método de inicio de sesión"
-
-#: admin/class-sml-admin-page.php:1440
+#: admin/class-sml-admin-page.php:1432
 msgid "Spent"
 msgstr "Gastado"
 
-#: admin/class-sml-admin-page.php:1442
+#: admin/class-sml-admin-page.php:1433
 msgid "Last order"
 msgstr "Último pedido"
 
-#: admin/class-sml-admin-page.php:145
-msgid "Choose what visitors sign in with. The detail that is not used to sign in becomes optional on the registration form — unless verification needs it: email verification needs an email address and mobile verification needs a mobile number. When only one country is allowed its code is filled in automatically, and a number typed as +98…, 0098…, 0912… or 912… (even with Persian digits) is read as the same number."
-msgstr "Elige con qué inician sesión los visitantes. El dato que no se usa para iniciar sesión pasa a ser opcional en el registro, salvo que la verificación lo necesite: la verificación por correo necesita un correo electrónico y la verificación por móvil necesita un número de móvil. Si solo se permite un país, su prefijo se rellena automáticamente, y un número escrito como +98…, 0098…, 0912… o 912… (incluso con dígitos persas) se interpreta como el mismo número."
+#: admin/class-sml-admin-page.php:1454
+msgid "Name, email, address, phone…"
+msgstr "Nombre, correo, dirección, teléfono…"
 
-#: admin/class-sml-admin-page.php:150
-msgid "Sign in with"
-msgstr "Iniciar sesión con"
+#: admin/class-sml-admin-page.php:1454
+msgid "Search users"
+msgstr "Buscar usuarios"
 
-#: admin/class-sml-admin-page.php:152
-msgid "Email and mobile number (two tabs)"
-msgstr "Correo y número de móvil (dos pestañas)"
+#: admin/class-sml-admin-page.php:1456
+msgid "All statuses"
+msgstr "Todos los estados"
+
+#: admin/class-sml-admin-page.php:1463
+msgid "All customers"
+msgstr "Todos los clientes"
+
+#: admin/class-sml-admin-page.php:1464
+msgid "Has orders"
+msgstr "Con pedidos"
+
+#: admin/class-sml-admin-page.php:1465
+msgid "No orders"
+msgstr "Sin pedidos"
+
+#: admin/class-sml-admin-page.php:1469
+msgid "Registered: any time"
+msgstr "Registro: cualquier fecha"
+
+#: admin/class-sml-admin-page.php:1470
+msgid "Registered: last 24h"
+msgstr "Registro: últimas 24 h"
+
+#: admin/class-sml-admin-page.php:1471
+msgid "Registered: last 7 days"
+msgstr "Registro: últimos 7 días"
+
+#: admin/class-sml-admin-page.php:1472
+msgid "Registered: last 30 days"
+msgstr "Registro: últimos 30 días"
+
+#: admin/class-sml-admin-page.php:1473
+msgid "Registered: last 12 months"
+msgstr "Registro: últimos 12 meses"
+
+#: admin/class-sml-admin-page.php:148
+msgid "Registration form"
+msgstr "Formulario de registro"
+
+#: admin/class-sml-admin-page.php:1493
+msgid "Pages"
+msgstr "Páginas"
 
 #: admin/class-sml-admin-page.php:153
-msgid "Email only"
-msgstr "Solo correo electrónico"
+msgid "Hide the email field when registering"
+msgstr "Ocultar el campo de correo al registrarse"
 
 #: admin/class-sml-admin-page.php:154
-msgid "Mobile number only"
-msgstr "Solo número de móvil"
-
-#: admin/class-sml-admin-page.php:156
-msgid "This only changes the Smart Login form; wp-login.php still accepts usernames and emails. With \"Mobile number only\", accounts that have no mobile number — for example administrators created in the dashboard — sign in through wp-login.php instead."
-msgstr "Esto solo cambia el formulario de Smart Login; wp-login.php sigue aceptando nombres de usuario y correos. Con «Solo número de móvil», las cuentas sin número de móvil (por ejemplo, administradores creados en el escritorio) inician sesión por wp-login.php."
+msgid "Works while no email is needed: mobile-number sign-in with SMS verification. The account then gets an internal address that is never mailed. If email verification or email sign-in is on, the field stays."
+msgstr "Funciona mientras no se necesite correo: inicio de sesión por número móvil con verificación por SMS. La cuenta recibe una dirección interna a la que nunca se envía correo. Si la verificación o el inicio de sesión por correo está activo, el campo permanece."
 
 #. translators: %s: number of users
-#: admin/class-sml-admin-page.php:1586
+#: admin/class-sml-admin-page.php:1556
 #, php-format
 msgid "%s user"
 msgid_plural "%s users"
 msgstr[0] "%s usuario"
 msgstr[1] "%s usuarios"
 
-#: admin/class-sml-admin-page.php:161
-msgid "One-time code (OTP)"
-msgstr "Código de un solo uso (OTP)"
-
-#: admin/class-sml-admin-page.php:162
-msgid "Let visitors sign in with a code sent to their mobile (SMS) or email instead of — or on top of — a password. The code goes by SMS when the account has an Iranian mobile number and an SMS gateway is set up (Settings → SMS gateway), otherwise by email. Nothing tells a visitor whether an account exists. Administrators can always use wp-login.php."
-msgstr "Permite que los visitantes inicien sesión con un código enviado a su móvil (SMS) o correo, en lugar de — o además de — una contraseña. El código se envía por SMS cuando la cuenta tiene un número móvil iraní y hay una pasarela SMS configurada (Ajustes → Pasarela SMS); si no, por correo. Nada indica al visitante si una cuenta existe. Los administradores siempre pueden usar wp-login.php."
-
-#: admin/class-sml-admin-page.php:167 includes/class-sml-shortcode.php:682
-msgid "Sign in with a code"
-msgstr "Iniciar sesión con un código"
-
-#: admin/class-sml-admin-page.php:169
-msgid "Off — password only"
-msgstr "Desactivado — solo contraseña"
-
-#: admin/class-sml-admin-page.php:170
-msgid "Optional — a \"Sign in with a code\" button next to the password"
-msgstr "Opcional — un botón «Iniciar sesión con un código» junto a la contraseña"
-
-#: admin/class-sml-admin-page.php:171
-msgid "Code only — no password on the form"
-msgstr "Solo código — sin contraseña en el formulario"
-
-#: admin/class-sml-admin-page.php:1713
-msgid "No matching users."
-msgstr "No hay usuarios que coincidan."
-
-#: admin/class-sml-admin-page.php:172
-msgid "Password, then a code (two steps)"
-msgstr "Contraseña y después un código (dos pasos)"
-
-#: admin/class-sml-admin-page.php:175
-msgid "With \"Mobile number only\" sign-in and no SMS gateway there is no way to deliver a code, so this stays off until a gateway is configured."
-msgstr "Con el inicio de sesión «Solo número móvil» y sin pasarela SMS no hay forma de enviar un código, así que esto permanece desactivado hasta configurar una pasarela."
-
-#: admin/class-sml-admin-page.php:1784
-msgid "Prev"
-msgstr "Anterior"
-
-#: admin/class-sml-admin-page.php:180
-msgid "Hide the password field when registering"
-msgstr "Ocultar el campo de contraseña al registrarse"
-
-#: admin/class-sml-admin-page.php:1804
-msgid "Next"
-msgstr "Siguiente"
-
-#: admin/class-sml-admin-page.php:181
-msgid "Only with \"Code only\". New accounts get a long random password that nobody needs; people sign in with codes."
-msgstr "Solo con «Solo código». Las cuentas nuevas reciben una contraseña aleatoria larga que nadie necesita; las personas inician sesión con códigos."
-
-#: admin/class-sml-admin-page.php:188
-msgid "Registration form"
-msgstr "Formulario de registro"
-
-#: admin/class-sml-admin-page.php:193
-msgid "Hide the email field when registering"
-msgstr "Ocultar el campo de correo al registrarse"
-
-#: admin/class-sml-admin-page.php:194
-msgid "Works while no email is needed: mobile-number sign-in with SMS verification. The account then gets an internal address that is never mailed. If email verification or email sign-in is on, the field stays."
-msgstr "Funciona mientras no se necesite correo: inicio de sesión por número móvil con verificación por SMS. La cuenta recibe una dirección interna a la que nunca se envía correo. Si la verificación o el inicio de sesión por correo está activo, el campo permanece."
-
-#: admin/class-sml-admin-page.php:199
+#: admin/class-sml-admin-page.php:159
 msgid "Behaviour"
 msgstr "Comportamiento"
 
-#: admin/class-sml-admin-page.php:2025 admin/class-sml-admin-page.php:2106
-msgid "Preview"
-msgstr "Vista previa"
-
-#: admin/class-sml-admin-page.php:2027
-msgid "Preview email"
-msgstr "Vista previa del correo"
-
-#: admin/class-sml-admin-page.php:2028
-msgid "Shows this email exactly as a customer receives it — header, card, button and footer — using sample data. Unsaved edits above are included."
-msgstr "Muestra este correo exactamente como lo recibe un cliente (cabecera, tarjeta, botón y pie) con datos de ejemplo. Se incluyen los cambios sin guardar de arriba."
-
-#: admin/class-sml-admin-page.php:204
+#: admin/class-sml-admin-page.php:164
 msgid "Enable registration"
 msgstr "Activar el registro"
 
-#: admin/class-sml-admin-page.php:2042 admin/class-sml-admin-page.php:2045
-msgid "Email preview"
-msgstr "Vista previa del correo"
-
-#: admin/class-sml-admin-page.php:205
+#: admin/class-sml-admin-page.php:165
 msgid "When off, the shortcode renders a login-only form and hides the Register tab."
 msgstr "Si está desactivado, el shortcode muestra solo el formulario de inicio de sesión y oculta la pestaña Registrarse."
 
-#: admin/class-sml-admin-page.php:210
+#: admin/class-sml-admin-page.php:1684
+msgid "No matching users."
+msgstr "No hay usuarios que coincidan."
+
+#: admin/class-sml-admin-page.php:170
 msgid "Enable custom login form"
 msgstr "Activar el formulario de inicio de sesión personalizado"
 
-#: admin/class-sml-admin-page.php:2108
-msgid "Shown with a sample code. Real codes are random."
-msgstr "Se muestra con un código de ejemplo. Los códigos reales son aleatorios."
-
-#: admin/class-sml-admin-page.php:211
+#: admin/class-sml-admin-page.php:171
 msgid "Lets an admin disable the entire front-end form (shortcode renders nothing) without deactivating the plugin."
 msgstr "Permite a un administrador desactivar todo el formulario del sitio (el shortcode no muestra nada) sin desactivar el plugin."
 
-#: admin/class-sml-admin-page.php:2139
-msgid "Test SMS"
-msgstr "SMS de prueba"
+#: admin/class-sml-admin-page.php:1739
+msgid "Prev"
+msgstr "Anterior"
 
-#: admin/class-sml-admin-page.php:2141
-msgid "Send test SMS"
-msgstr "Enviar SMS de prueba"
+#: admin/class-sml-admin-page.php:1753
+msgid "Next"
+msgstr "Siguiente"
 
-#: admin/class-sml-admin-page.php:2143
-msgid "Sends a sample code to this number using the saved gateway settings (save your changes first). Use an Iranian number such as 09123456789, or +<country code><number>."
-msgstr "Envía un código de ejemplo a este número con los ajustes guardados de la pasarela (guarda los cambios antes). Usa un número iraní como 09123456789, o +<prefijo del país><número>."
-
-#: admin/class-sml-admin-page.php:2152 admin/class-sml-admin-page.php:2249 includes/class-sml-shortcode.php:433
-msgid "Sending…"
-msgstr "Enviando…"
-
-#: admin/class-sml-admin-page.php:216
+#: admin/class-sml-admin-page.php:176
 msgid "Default role for new users"
 msgstr "Rol predeterminado para usuarios nuevos"
 
-#: admin/class-sml-admin-page.php:2163 admin/class-sml-admin-page.php:2258 admin/class-sml-admin-page.php:2390
-msgid "Request failed."
-msgstr "La solicitud falló."
-
-#: admin/class-sml-admin-page.php:2195 includes/class-sml-password-reset-handler.php:219 includes/class-sml-phone.php:312 includes/class-sml-user-profile.php:141
-msgid "Please enter a valid mobile number."
-msgstr "Introduce un número de móvil válido."
-
-#: admin/class-sml-admin-page.php:2204
-msgid "Fill in the gateway settings and save them first."
-msgstr "Rellena los ajustes de la pasarela y guárdalos primero."
-
-#: admin/class-sml-admin-page.php:222
+#: admin/class-sml-admin-page.php:182
 msgid "Redirect after login"
 msgstr "Redirigir tras iniciar sesión"
 
+#: admin/class-sml-admin-page.php:183
+msgid "Where users land after logging in, verifying their email, or resetting their password — unless a specific destination was already requested (e.g. Cart/Checkout). Leave unset to use the site home page. Tip: point this at your My Account page."
+msgstr "Dónde llegan los usuarios tras iniciar sesión, verificar su correo o restablecer su contraseña, salvo que ya se haya pedido un destino concreto (p. ej., Carrito/Finalizar compra). Déjalo sin definir para usar la página de inicio. Consejo: apúntalo a tu página Mi cuenta."
+
+#: admin/class-sml-admin-page.php:188
+msgid "Shortcode & form page"
+msgstr "Shortcode y página del formulario"
+
+#: admin/class-sml-admin-page.php:1883
+msgid "Preview email"
+msgstr "Vista previa del correo"
+
+#: admin/class-sml-admin-page.php:1884
+msgid "Shows this email exactly as a customer receives it — header, card, button and footer — using sample data. Unsaved edits above are included."
+msgstr "Muestra este correo exactamente como lo recibe un cliente (cabecera, tarjeta, botón y pie) con datos de ejemplo. Se incluyen los cambios sin guardar de arriba."
+
+#: admin/class-sml-admin-page.php:1891
+msgid "Close"
+msgstr "Cerrar"
+
+#: admin/class-sml-admin-page.php:1891 admin/class-sml-admin-page.php:1892
+msgid "Email preview"
+msgstr "Vista previa del correo"
+
+#: admin/class-sml-admin-page.php:1926
+msgid "Test SMS"
+msgstr "SMS de prueba"
+
+#: admin/class-sml-admin-page.php:1928
+msgid "Send test SMS"
+msgstr "Enviar SMS de prueba"
+
+#: admin/class-sml-admin-page.php:1930
+msgid "Sends a sample code to this number using the saved gateway settings (save your changes first). Use an Iranian number such as 09123456789, or +<country code><number>."
+msgstr "Envía un código de ejemplo a este número con los ajustes guardados de la pasarela (guarda los cambios antes). Usa un número iraní como 09123456789, o +<prefijo del país><número>."
+
+#: admin/class-sml-admin-page.php:1959 includes/class-sml-password-reset-handler.php:219 includes/class-sml-phone.php:312 includes/class-sml-user-profile.php:141
+msgid "Please enter a valid mobile number."
+msgstr "Introduce un número de móvil válido."
+
+#: admin/class-sml-admin-page.php:1968
+msgid "Fill in the gateway settings and save them first."
+msgstr "Rellena los ajustes de la pasarela y guárdalos primero."
+
+#: admin/class-sml-admin-page.php:197 admin/class-sml-admin-page.php:1079
+msgid "Login page"
+msgstr "Página de inicio de sesión"
+
+#: admin/class-sml-admin-page.php:198
+msgid "The page that contains the [smart_login_form] shortcode. Password-reset and email-verification links point here so they open the form. Also used as the redirect target for login-gated Cart/Checkout. If left unset, the plugin tries to find the page automatically."
+msgstr "La página que contiene el shortcode [smart_login_form]. Los enlaces de restablecimiento de contraseña y de verificación de correo apuntan aquí para abrir el formulario. También se usa como destino de redirección del Carrito/Finalizar compra con acceso restringido. Si no se define, el plugin intenta encontrar la página automáticamente."
+
 #. translators: %s: error detail from the SMS gateway
-#: admin/class-sml-admin-page.php:2222
+#: admin/class-sml-admin-page.php:1986
 #, php-format
 msgid "The gateway refused the message: %s"
 msgstr "La pasarela rechazó el mensaje: %s"
 
-#: admin/class-sml-admin-page.php:223
-msgid "Where users land after logging in, verifying their email, or resetting their password — unless a specific destination was already requested (e.g. Cart/Checkout). Leave unset to use the site home page. Tip: point this at your My Account page."
-msgstr "Dónde llegan los usuarios tras iniciar sesión, verificar su correo o restablecer su contraseña, salvo que ya se haya pedido un destino concreto (p. ej., Carrito/Finalizar compra). Déjalo sin definir para usar la página de inicio. Consejo: apúntalo a tu página Mi cuenta."
-
 #. translators: %s: masked phone number
-#: admin/class-sml-admin-page.php:2231
+#: admin/class-sml-admin-page.php:1995
 #, php-format
 msgid "Sample code sent to %s."
 msgstr "Código de ejemplo enviado a %s."
 
-#: admin/class-sml-admin-page.php:2238
+#: admin/class-sml-admin-page.php:2006
 msgid "Test delivery"
 msgstr "Prueba de entrega"
 
-#: admin/class-sml-admin-page.php:2239
+#: admin/class-sml-admin-page.php:2007
 msgid "Send test email"
 msgstr "Enviar correo de prueba"
 
-#: admin/class-sml-admin-page.php:2241
+#: admin/class-sml-admin-page.php:2009
 msgid "Sends a plain test email to your account using the exact same code path as every other Smart Login email. If this fails too, the problem is your SMTP setup (e.g. WP Mail SMTP), not this plugin."
 msgstr "Envía un correo de prueba sencillo a tu cuenta con exactamente el mismo proceso que el resto de correos de Smart Login. Si esto también falla, el problema es tu configuración SMTP (p. ej., WP Mail SMTP), no este plugin."
 
-#: admin/class-sml-admin-page.php:228
-msgid "Shortcode & form page"
-msgstr "Shortcode y página del formulario"
+#: admin/class-sml-admin-page.php:203
+msgid "Allowed countries for registration"
+msgstr "Países permitidos para el registro"
 
-#: admin/class-sml-admin-page.php:2287
+#: admin/class-sml-admin-page.php:2035
 msgid "Smart Login test email"
 msgstr "Correo de prueba de Smart Login"
 
-#: admin/class-sml-admin-page.php:2288
+#: admin/class-sml-admin-page.php:2036
 msgid "If you are reading this, Smart Login was able to send email through this site's configured mailer."
 msgstr "Si estás leyendo esto, Smart Login pudo enviar correo a través del sistema de envío configurado en este sitio."
 
-#: admin/class-sml-admin-page.php:2302
+#: admin/class-sml-admin-page.php:204
+msgid "Only checked countries appear in the mobile-number country selector on the registration form; registering with any other country is rejected server-side too. Enabled by default: United States, Canada, and Western Europe."
+msgstr "Solo los países marcados aparecen en el selector de país del número móvil del formulario de registro; registrarse con cualquier otro país también se rechaza en el servidor. Activados por defecto: Estados Unidos, Canadá y Europa occidental."
+
+#: admin/class-sml-admin-page.php:2050
 msgid "wp_mail() returned false with no further detail from your mailer."
 msgstr "wp_mail() devolvió false sin más detalles de tu sistema de correo."
 
 #. translators: %s: email address
-#: admin/class-sml-admin-page.php:2311
+#: admin/class-sml-admin-page.php:2059
 #, php-format
 msgid "Sent to %s — check your inbox (and spam folder)."
 msgstr "Enviado a %s: revisa tu bandeja de entrada (y la carpeta de spam)."
 
-#: admin/class-sml-admin-page.php:232
-msgid "Shortcode"
-msgstr "Shortcode"
-
-#: admin/class-sml-admin-page.php:2326
-msgid "Export"
-msgstr "Exportar"
-
-#: admin/class-sml-admin-page.php:2327
-msgid "Download settings JSON"
-msgstr "Descargar ajustes en JSON"
-
-#: admin/class-sml-admin-page.php:2329
-msgid "Downloads every setting as a JSON file. Bot-protection secret keys are left out, so the file is safe to send for review."
-msgstr "Descarga todos los ajustes como archivo JSON. Las claves secretas de protección contra bots se omiten, así que el archivo es seguro para enviar a revisión."
-
-#: admin/class-sml-admin-page.php:2332 admin/class-sml-admin-page.php:2336
-msgid "Import"
-msgstr "Importar"
-
-#: admin/class-sml-admin-page.php:2333
-msgid "Paste an exported JSON below (or choose a file), then Import. Unknown keys are ignored; secret keys already stored are kept."
-msgstr "Pega abajo un JSON exportado (o elige un archivo) y pulsa Importar. Las claves desconocidas se ignoran; las claves secretas ya guardadas se conservan."
-
-#: admin/class-sml-admin-page.php:234 admin/class-sml-admin-page.php:479
-msgid "Copied!"
-msgstr "¡Copiado!"
-
-#: admin/class-sml-admin-page.php:234 admin/class-sml-admin-page.php:479
-msgid "Copy"
-msgstr "Copiar"
-
-#: admin/class-sml-admin-page.php:2358
-msgid "Downloaded."
-msgstr "Descargado."
-
-#: admin/class-sml-admin-page.php:2360
-msgid "Export failed."
-msgstr "La exportación falló."
-
-#: admin/class-sml-admin-page.php:2379
-msgid "Importing…"
-msgstr "Importando…"
-
-#: admin/class-sml-admin-page.php:2386
-msgid "Import failed."
-msgstr "La importación falló."
-
-#: admin/class-sml-admin-page.php:239
-msgid "Login page"
-msgstr "Página de inicio de sesión"
-
-#: admin/class-sml-admin-page.php:240
-msgid "The page that contains the [smart_login_form] shortcode. Password-reset and email-verification links point here so they open the form. Also used as the redirect target for login-gated Cart/Checkout. If left unset, the plugin tries to find the page automatically."
-msgstr "La página que contiene el shortcode [smart_login_form]. Los enlaces de restablecimiento de contraseña y de verificación de correo apuntan aquí para abrir el formulario. También se usa como destino de redirección del Carrito/Finalizar compra con acceso restringido. Si no se define, el plugin intenta encontrar la página automáticamente."
-
-#: admin/class-sml-admin-page.php:2446
-msgid "That is not valid JSON."
-msgstr "Eso no es un JSON válido."
-
-#: admin/class-sml-admin-page.php:245
-msgid "Allowed countries for registration"
-msgstr "Países permitidos para el registro"
-
-#: admin/class-sml-admin-page.php:2454
-msgid "This file is an export from a different plugin."
-msgstr "Este archivo es una exportación de otro plugin."
-
-#: admin/class-sml-admin-page.php:246
-msgid "Only checked countries appear in the mobile-number country selector on the registration form; registering with any other country is rejected server-side too. Enabled by default: United States, Canada, and Western Europe."
-msgstr "Solo los países marcados aparecen en el selector de país del número móvil del formulario de registro; registrarse con cualquier otro país también se rechaza en el servidor. Activados por defecto: Estados Unidos, Canadá y Europa occidental."
-
-#: admin/class-sml-admin-page.php:248
+#: admin/class-sml-admin-page.php:206
 msgid "Allowed countries"
 msgstr "Países permitidos"
 
-#: admin/class-sml-admin-page.php:2481
+#: admin/class-sml-admin-page.php:2071
+msgid "Export"
+msgstr "Exportar"
+
+#: admin/class-sml-admin-page.php:2072
+msgid "Download settings JSON"
+msgstr "Descargar ajustes en JSON"
+
+#: admin/class-sml-admin-page.php:2074
+msgid "Downloads every setting as a JSON file. Bot-protection secret keys are left out, so the file is safe to send for review."
+msgstr "Descarga todos los ajustes como archivo JSON. Las claves secretas de protección contra bots se omiten, así que el archivo es seguro para enviar a revisión."
+
+#: admin/class-sml-admin-page.php:2076 admin/class-sml-admin-page.php:2079
+msgid "Import"
+msgstr "Importar"
+
+#: admin/class-sml-admin-page.php:2077
+msgid "Settings file"
+msgstr "Archivo de ajustes"
+
+#: admin/class-sml-admin-page.php:2081
+msgid "Paste an exported JSON above (or choose a file), then Import. Unknown keys are ignored; secret keys already stored are kept."
+msgstr "Pega arriba un JSON exportado (o elige un archivo) y pulsa Importar. Las claves desconocidas se ignoran; las claves secretas guardadas se conservan."
+
+#: admin/class-sml-admin-page.php:210
+msgid "Persian digits"
+msgstr "Dígitos persas"
+
+#: admin/class-sml-admin-page.php:2134
+msgid "That is not valid JSON."
+msgstr "Eso no es un JSON válido."
+
+#: admin/class-sml-admin-page.php:2142
+msgid "This file is an export from a different plugin."
+msgstr "Este archivo es una exportación de otro plugin."
+
+#: admin/class-sml-admin-page.php:215
+msgid "Convert Persian digits in email and phone fields"
+msgstr "Convertir los dígitos persas en los campos de correo y teléfono"
+
+#: admin/class-sml-admin-page.php:216
+msgid "On every email and phone field of the public site — not only Smart Login's own forms, but also the WooCommerce checkout and My Account, contact forms and so on — Persian and Arabic digits are turned into English digits as they are typed. Smart Login's own forms and the user edit screen always do this on the server too."
+msgstr "En cada campo de correo y teléfono del sitio público (no solo en los formularios de Smart Login, también en el pago y Mi cuenta de WooCommerce, formularios de contacto, etc.) los dígitos persas y árabes se convierten en dígitos ingleses mientras se escribe. Los formularios de Smart Login y la pantalla de edición de usuario lo hacen siempre también en el servidor."
+
+#: admin/class-sml-admin-page.php:2169
 msgid "No recognised settings found in that file."
 msgstr "No se encontraron ajustes reconocidos en ese archivo."
 
 #. translators: %d: number of settings applied
-#: admin/class-sml-admin-page.php:2491
+#: admin/class-sml-admin-page.php:2179
 #, php-format
 msgid "Imported %d settings. Reloading…"
 msgstr "Se importaron %d ajustes. Recargando…"
 
-#: admin/class-sml-admin-page.php:252
-msgid "Persian digits"
-msgstr "Dígitos persas"
-
-#: admin/class-sml-admin-page.php:257
-msgid "Convert Persian digits in email and phone fields"
-msgstr "Convertir los dígitos persas en los campos de correo y teléfono"
-
-#: admin/class-sml-admin-page.php:258
-msgid "On every email and phone field of the public site — not only Smart Login's own forms, but also the WooCommerce checkout and My Account, contact forms and so on — Persian and Arabic digits are turned into English digits as they are typed. Smart Login's own forms and the user edit screen always do this on the server too."
-msgstr "En cada campo de correo y teléfono del sitio público (no solo en los formularios de Smart Login, también en el pago y Mi cuenta de WooCommerce, formularios de contacto, etc.) los dígitos persas y árabes se convierten en dígitos ingleses mientras se escribe. Los formularios de Smart Login y la pantalla de edición de usuario lo hacen siempre también en el servidor."
-
-#: admin/class-sml-admin-page.php:2597
-msgid "— Select a page —"
-msgstr "— Selecciona una página —"
-
-#: admin/class-sml-admin-page.php:263
+#: admin/class-sml-admin-page.php:221
 msgid "Iranian registration"
 msgstr "Registro iraní"
 
-#: admin/class-sml-admin-page.php:264
+#: admin/class-sml-admin-page.php:222
 msgid "Adds Iran to the country list, validates Iranian mobile numbers (10 digits starting with 9, a leading 0 is accepted) and can ask for the national ID when Iran is selected. Persian and Arabic digits are accepted in both fields."
 msgstr "Añade Irán a la lista de países, valida los números móviles iraníes (10 dígitos que empiezan por 9; se acepta un 0 inicial) y puede pedir el documento nacional de identidad cuando se selecciona Irán. En ambos campos se aceptan dígitos persas y árabes."
 
-#: admin/class-sml-admin-page.php:2669
-msgid "Search countries…"
-msgstr "Buscar países…"
+#: admin/class-sml-admin-page.php:2267
+msgid "— Select a page —"
+msgstr "— Selecciona una página —"
 
-#: admin/class-sml-admin-page.php:2670
-msgid "Only checked countries appear in the mobile-number country selector."
-msgstr "Solo los países marcados aparecen en el selector de país del número móvil."
-
-#: admin/class-sml-admin-page.php:2685
-msgid "Search roles…"
-msgstr "Buscar roles…"
-
-#: admin/class-sml-admin-page.php:2686
-msgid "None selected = every role allowed."
-msgstr "Si no se selecciona ninguno, se permiten todos los roles."
-
-#: admin/class-sml-admin-page.php:269
+#: admin/class-sml-admin-page.php:227
 msgid "Iranian mobile numbers & national ID"
 msgstr "Móviles iraníes y documento de identidad"
 
-#: admin/class-sml-admin-page.php:2701
-msgid "Saved — leave unchanged, or type a new value to replace it"
-msgstr "Guardado: déjalo sin cambios o escribe un valor nuevo para reemplazarlo"
+#: admin/class-sml-admin-page.php:2311
+msgid "Only checked countries appear in the mobile-number country selector."
+msgstr "Solo los países marcados aparecen en el selector de país del número móvil."
 
-#: admin/class-sml-admin-page.php:2732 admin/class-sml-admin-page.php:2846
-msgid "Automatic"
-msgstr "Automático"
+#: admin/class-sml-admin-page.php:2320
+msgid "None selected = every role allowed."
+msgstr "Si no se selecciona ninguno, se permiten todos los roles."
 
-#: admin/class-sml-admin-page.php:275
+#: admin/class-sml-admin-page.php:233
 msgid "Require the national ID"
 msgstr "Exigir el documento nacional de identidad"
 
-#: admin/class-sml-admin-page.php:276
+#: admin/class-sml-admin-page.php:2334
+msgid "Saved — leave unchanged, or type a new value to replace it"
+msgstr "Guardado: déjalo sin cambios o escribe un valor nuevo para reemplazarlo"
+
+#: admin/class-sml-admin-page.php:234
 msgid "When off, the field is still shown but may be left empty. Anything entered is always checked and must not already belong to another account."
 msgstr "Si está desactivado, el campo se sigue mostrando pero puede dejarse vacío. Lo que se introduzca siempre se comprueba y no debe pertenecer ya a otra cuenta."
 
-#: admin/class-sml-admin-page.php:2760
-msgid "Choose image"
-msgstr "Elegir imagen"
-
-#: admin/class-sml-admin-page.php:2761
-msgid "Remove"
-msgstr "Quitar"
-
-#: admin/class-sml-admin-page.php:282
-msgid "Disposable email protection"
-msgstr "Protección contra correos desechables"
-
-#: admin/class-sml-admin-page.php:283
-msgid "Rejects registration when the email address's domain matches the list below — reduces fake/fraudulent sign-ups from throwaway inboxes."
-msgstr "Rechaza el registro cuando el dominio del correo coincide con la lista de abajo; reduce los registros falsos o fraudulentos con bandejas desechables."
-
-#: admin/class-sml-admin-page.php:288
-msgid "Block disposable/temporary email addresses"
-msgstr "Bloquear correos desechables o temporales"
-
-#: admin/class-sml-admin-page.php:29
-msgid "Overview"
-msgstr "Resumen"
-
-#: admin/class-sml-admin-page.php:293
-msgid "Blocked domains"
-msgstr "Dominios bloqueados"
-
-#: admin/class-sml-admin-page.php:2930
-msgid "No matches."
-msgstr "Sin coincidencias."
-
-#: admin/class-sml-admin-page.php:294
-msgid "One domain per line, e.g. mailinator.com — no @ sign."
-msgstr "Un dominio por línea, p. ej. mailinator.com, sin el signo @."
-
-#: admin/class-sml-admin-page.php:309
-msgid "The look of the login and registration form. Fonts always come from your theme."
-msgstr "El aspecto del formulario de acceso y registro. Las fuentes siempre son las de tu tema."
-
-#: admin/class-sml-admin-page.php:31 admin/class-sml-admin-page.php:115
-msgid "Dashboard"
-msgstr "Panel"
-
-#: admin/class-sml-admin-page.php:312 admin/class-sml-admin-page.php:317
-msgid "Form design"
-msgstr "Diseño del formulario"
-
-#: admin/class-sml-admin-page.php:319
-msgid "Minimal"
-msgstr "Minimalista"
-
-#: admin/class-sml-admin-page.php:319
-msgid "Plain boxes with fixed labels above them"
-msgstr "Campos sencillos con etiquetas fijas encima"
-
-#: admin/class-sml-admin-page.php:32 admin/class-sml-admin-page.php:1350
-msgid "Users"
-msgstr "Usuarios"
-
-#: admin/class-sml-admin-page.php:320
-msgid "Google style"
-msgstr "Estilo Google"
-
-#: admin/class-sml-admin-page.php:320
-msgid "Outlined boxes; the label moves up onto the border"
-msgstr "Campos con contorno; la etiqueta sube hasta el borde"
-
-#: admin/class-sml-admin-page.php:321
-msgid "Rounded card with a shadow and filled boxes"
-msgstr "Tarjeta redondeada con sombra y campos rellenos"
-
-#: admin/class-sml-admin-page.php:321
-msgid "Soft"
-msgstr "Suave"
-
-#: admin/class-sml-admin-page.php:322
-msgid "A panel in the button color beside the form"
-msgstr "Un panel del color del botón junto al formulario"
-
-#: admin/class-sml-admin-page.php:322
-msgid "Two columns"
-msgstr "Dos columnas"
-
-#: admin/class-sml-admin-page.php:328
-msgid "Panel title"
-msgstr "Título del panel"
-
-#: admin/class-sml-admin-page.php:329
-msgid "Shown on the colored panel under the site name. Leave empty for \"Welcome\"."
-msgstr "Se muestra en el panel de color, bajo el nombre del sitio. Déjalo vacío para «Bienvenido»."
-
-#: admin/class-sml-admin-page.php:336
-msgid "Panel text"
-msgstr "Texto del panel"
-
-#: admin/class-sml-admin-page.php:337
-msgid "One or two sentences under the title. Leave empty for the standard text. Hidden where the form is narrow, for example on phones."
-msgstr "Una o dos frases bajo el título. Déjalo vacío para el texto estándar. Se oculta donde el formulario es estrecho, por ejemplo en móviles."
-
-#: admin/class-sml-admin-page.php:344
-msgid "Logo"
-msgstr "Logotipo"
-
-#: admin/class-sml-admin-page.php:349
-msgid "Logo above the form"
-msgstr "Logotipo sobre el formulario"
-
-#: admin/class-sml-admin-page.php:352
-msgid "No logo"
-msgstr "Sin logotipo"
-
-#: admin/class-sml-admin-page.php:353
-msgid "Site logo"
-msgstr "Logotipo del sitio"
-
-#: admin/class-sml-admin-page.php:354
-msgid "Another image"
-msgstr "Otra imagen"
-
-#: admin/class-sml-admin-page.php:356
-msgid "\"Site logo\" is the one set in your theme (Appearance → Customize or the Site Editor). Without one nothing is shown."
-msgstr "«Logotipo del sitio» es el que está configurado en tu tema (Apariencia → Personalizar o el editor del sitio). Si no hay ninguno, no se muestra nada."
-
-#: admin/class-sml-admin-page.php:36
-msgid "Setup"
-msgstr "Configuración"
-
-#: admin/class-sml-admin-page.php:361
-msgid "Logo image"
-msgstr "Imagen del logotipo"
-
-#: admin/class-sml-admin-page.php:368
-msgid "Maximum logo height (pixels)"
-msgstr "Altura máxima del logotipo (píxeles)"
-
-#: admin/class-sml-admin-page.php:377
-msgid "Button colors"
-msgstr "Colores del botón"
-
-#: admin/class-sml-admin-page.php:378
-msgid "Colors of the main button (Log In, Create Account, Verify). The background color is also used for the active box and, in the two-column design, for the panel."
-msgstr "Colores del botón principal (Iniciar sesión, Crear cuenta, Verificar). El color de fondo también se usa para el campo activo y, en el diseño de dos columnas, para el panel."
-
-#: admin/class-sml-admin-page.php:38 admin/class-sml-admin-page.php:140
-msgid "General"
-msgstr "General"
-
-#: admin/class-sml-admin-page.php:380
-msgid "Button background color"
-msgstr "Color de fondo del botón"
-
-#: admin/class-sml-admin-page.php:381
-msgid "Button text color"
-msgstr "Color del texto del botón"
-
-#: admin/class-sml-admin-page.php:382
-msgid "Button color on hover"
-msgstr "Color del botón al pasar el ratón"
-
-#: admin/class-sml-admin-page.php:382
-msgid "On \"Automatic\" a slightly different shade of the background color is used."
-msgstr "En «Automático» se usa un tono ligeramente distinto del color de fondo."
-
-#: admin/class-sml-admin-page.php:386
-msgid "Terms and conditions"
-msgstr "Términos y condiciones"
-
-#: admin/class-sml-admin-page.php:39 admin/class-sml-admin-page.php:308
-msgid "Appearance"
-msgstr "Apariencia"
-
-#: admin/class-sml-admin-page.php:391
-msgid "Show a terms and conditions note under the form"
-msgstr "Mostrar una nota de términos y condiciones bajo el formulario"
-
-#: admin/class-sml-admin-page.php:392
-msgid "\"By signing in or creating an account on this site you accept its terms and conditions.\""
-msgstr "«Al iniciar sesión o crear una cuenta en este sitio aceptas sus términos y condiciones.»"
-
-#: admin/class-sml-admin-page.php:397
-msgid "Terms and conditions page"
-msgstr "Página de términos y condiciones"
-
-#: admin/class-sml-admin-page.php:398
-msgid "The note links to this page. Without one it is shown as plain text."
-msgstr "La nota enlaza a esta página. Sin una página se muestra como texto sin enlace."
-
-#: admin/class-sml-admin-page.php:40 admin/class-sml-admin-page.php:414
-msgid "Social Login"
-msgstr "Inicio de sesión social"
-
-#: admin/class-sml-admin-page.php:41 admin/class-sml-admin-page.php:770
-msgid "Verification"
-msgstr "Verificación"
-
-#: admin/class-sml-admin-page.php:415
-msgid "Let visitors sign in or register with their Google account. Independent of the email/password flow — off by default."
-msgstr "Permite que los visitantes inicien sesión o se registren con su cuenta de Google. Es independiente del flujo de correo/contraseña y está desactivado por defecto."
-
-#: admin/class-sml-admin-page.php:418
-msgid "Google"
-msgstr "Google"
-
-#: admin/class-sml-admin-page.php:42 admin/class-sml-admin-page.php:537 admin/class-sml-admin-page.php:544 admin/class-sml-admin-page.php:568
-msgid "SMS gateway"
-msgstr "Pasarela SMS"
-
-#: admin/class-sml-admin-page.php:423
-msgid "Enable \"Continue with Google\""
-msgstr "Activar «Continuar con Google»"
-
-#: admin/class-sml-admin-page.php:424
-msgid "Adds a Google button above the Log In and Create Account forms. Requires a Client ID and Secret below."
-msgstr "Añade un botón de Google sobre los formularios de Iniciar sesión y Crear cuenta. Requiere un ID de cliente y un secreto (abajo)."
-
-#: admin/class-sml-admin-page.php:429 admin/class-sml-admin-page.php:477
-msgid "Redirect URI"
-msgstr "URI de redirección"
-
-#: admin/class-sml-admin-page.php:43 admin/class-sml-admin-page.php:833
-msgid "Security"
-msgstr "Seguridad"
-
-#: admin/class-sml-admin-page.php:430
-msgid "Add this exact URL to the OAuth client's \"Authorized redirect URIs\" in the Google Cloud Console — Google will refuse to sign in otherwise."
-msgstr "Añade esta URL exacta a los «URI de redireccionamiento autorizados» del cliente OAuth en Google Cloud Console; de lo contrario, Google rechazará el inicio de sesión."
-
-#: admin/class-sml-admin-page.php:436
-msgid "Credentials"
-msgstr "Credenciales"
-
-#: admin/class-sml-admin-page.php:437
-msgid "From an OAuth 2.0 \"Web application\" client in Google Cloud Console → APIs & Services → Credentials. Upload the downloaded client JSON to fill both fields, or paste them in by hand."
-msgstr "De un cliente OAuth 2.0 de tipo «Aplicación web» en Google Cloud Console → APIs y servicios → Credenciales. Sube el JSON del cliente descargado para rellenar ambos campos, o pégalos a mano."
-
-#: admin/class-sml-admin-page.php:44 admin/class-sml-admin-page.php:876
-msgid "Emails"
-msgstr "Correos"
-
-#: admin/class-sml-admin-page.php:440
-msgid "Client ID"
-msgstr "ID de cliente"
-
-#: admin/class-sml-admin-page.php:441
-msgid "Client secret"
-msgstr "Secreto de cliente"
-
-#: admin/class-sml-admin-page.php:441 admin/class-sml-admin-page.php:866
-msgid "Stored with autoload disabled and never rendered back in plaintext. Leave blank to keep the current value."
-msgstr "Se guarda con la carga automática desactivada y nunca se muestra en texto plano. Déjalo en blanco para conservar el valor actual."
-
-#: admin/class-sml-admin-page.php:445
-msgid "Access &amp; account linking"
-msgstr "Acceso y vinculación de cuentas"
-
-#: admin/class-sml-admin-page.php:446
-msgid "Google sign-in does not go through the normal WordPress login, so plugins that add two-factor authentication there do not run on it. These settings decide how far that shortcut is allowed to reach."
-msgstr "El inicio de sesión con Google no pasa por el inicio de sesión normal de WordPress, por lo que los plugins que añaden autenticación de dos factores ahí no se ejecutan. Estos ajustes deciden hasta dónde puede llegar ese atajo."
-
-#: admin/class-sml-admin-page.php:45 admin/class-sml-admin-page.php:595
-msgid "Logs"
-msgstr "Registros"
-
-#: admin/class-sml-admin-page.php:451
-msgid "Link Google to existing accounts"
-msgstr "Vincular Google a cuentas existentes"
-
-#: admin/class-sml-admin-page.php:452
-msgid "When someone signs in with a Google address that already has an account here, connect the two. Google confirms the address belongs to them first. Turning this off means those visitors must use their password instead. The account owner is emailed the first time a link is made."
-msgstr "Cuando alguien inicia sesión con una dirección de Google que ya tiene una cuenta aquí, se conectan ambas. Google confirma primero que la dirección le pertenece. Si lo desactivas, esos visitantes deberán usar su contraseña. Se envía un correo al propietario de la cuenta la primera vez que se crea el vínculo."
-
-#: admin/class-sml-admin-page.php:457
-msgid "Allow Google sign-in for site administrators"
-msgstr "Permitir el inicio de sesión con Google a los administradores del sitio"
-
-#: admin/class-sml-admin-page.php:458
-msgid "Off by default, and best left off: with it on, anyone who controls an administrator's Google mailbox can sign in as that administrator without the WordPress password and without any second factor."
-msgstr "Desactivado por defecto y mejor así: si se activa, cualquiera que controle el buzón de Google de un administrador puede iniciar sesión como ese administrador sin la contraseña de WordPress y sin ningún segundo factor."
-
-#: admin/class-sml-admin-page.php:463
-msgid "Keep Google sign-ins signed in"
-msgstr "Mantener abiertas las sesiones de Google"
-
-#: admin/class-sml-admin-page.php:464
-msgid "Stay signed in for 14 days after a Google sign-in. Turn off for shared or public computers, so the session ends when the browser closes."
-msgstr "Mantén la sesión iniciada durante 14 días tras iniciar sesión con Google. Desactívalo en equipos compartidos o públicos para que la sesión termine al cerrar el navegador."
-
-#: admin/class-sml-admin-page.php:491
-msgid "Upload client JSON"
-msgstr "Subir el JSON del cliente"
-
-#: admin/class-sml-admin-page.php:492
-msgid "The file Google Cloud Console offers to download for this OAuth client. Read locally in your browser — it is never uploaded to this server as a file."
-msgstr "El archivo que Google Cloud Console ofrece descargar para este cliente OAuth. Se lee localmente en tu navegador; nunca se sube a este servidor como archivo."
-
-#: admin/class-sml-admin-page.php:51 admin/class-sml-admin-page.php:943
-msgid "WooCommerce"
-msgstr "WooCommerce"
-
-#: admin/class-sml-admin-page.php:517
+#: admin/class-sml-admin-page.php:2363 admin/class-sml-admin-page.php:2381
+msgid "Automatic"
+msgstr "Automático"
+
+#: admin/class-sml-admin-page.php:2380
+msgid "Copied!"
+msgstr "¡Copiado!"
+
+#: admin/class-sml-admin-page.php:2382
 msgid "That does not look like a Google OAuth client JSON."
 msgstr "Eso no parece un JSON de cliente OAuth de Google."
 
-#: admin/class-sml-admin-page.php:523
+#: admin/class-sml-admin-page.php:2383
 msgid "Filled in below — review and Save."
 msgstr "Rellenado abajo: revisa y guarda."
 
-#: admin/class-sml-admin-page.php:538
+#: admin/class-sml-admin-page.php:2384 includes/class-sml-shortcode.php:433
+msgid "Sending…"
+msgstr "Enviando…"
+
+#: admin/class-sml-admin-page.php:2385
+msgid "Request failed."
+msgstr "La solicitud falló."
+
+#: admin/class-sml-admin-page.php:2386
+msgid "Downloaded."
+msgstr "Descargado."
+
+#: admin/class-sml-admin-page.php:2387
+msgid "Export failed."
+msgstr "La exportación falló."
+
+#: admin/class-sml-admin-page.php:2388
+msgid "Importing…"
+msgstr "Importando…"
+
+#: admin/class-sml-admin-page.php:2389
+msgid "Import failed."
+msgstr "La importación falló."
+
+#: admin/class-sml-admin-page.php:2390
+msgid "Nothing logged yet."
+msgstr "Aún no se ha registrado nada."
+
+#: admin/class-sml-admin-page.php:2391
+msgid "Delete all log entries?"
+msgstr "¿Eliminar todas las entradas del registro?"
+
+#: admin/class-sml-admin-page.php:2392
+msgid "Could not load the log."
+msgstr "No se pudo cargar el registro."
+
+#: admin/class-sml-admin-page.php:2397
+msgid "Problem"
+msgstr "Problema"
+
+#: admin/class-sml-admin-page.php:2398
+msgid "OK"
+msgstr "Correcto"
+
+#: admin/class-sml-admin-page.php:240
+msgid "Disposable email protection"
+msgstr "Protección contra correos desechables"
+
+#: admin/class-sml-admin-page.php:241
+msgid "Rejects registration when the email address's domain matches the list below — reduces fake/fraudulent sign-ups from throwaway inboxes."
+msgstr "Rechaza el registro cuando el dominio del correo coincide con la lista de abajo; reduce los registros falsos o fraudulentos con bandejas desechables."
+
+#: admin/class-sml-admin-page.php:2418
+msgid "Choose image"
+msgstr "Elegir imagen"
+
+#: admin/class-sml-admin-page.php:2419
+msgid "Remove"
+msgstr "Quitar"
+
+#: admin/class-sml-admin-page.php:246
+msgid "Block disposable/temporary email addresses"
+msgstr "Bloquear correos desechables o temporales"
+
+#: admin/class-sml-admin-page.php:251
+msgid "Blocked domains"
+msgstr "Dominios bloqueados"
+
+#: admin/class-sml-admin-page.php:252
+msgid "One domain per line, e.g. mailinator.com — no @ sign."
+msgstr "Un dominio por línea, p. ej. mailinator.com, sin el signo @."
+
+#: admin/class-sml-admin-page.php:267
+msgid "The look of the login and registration form. Fonts always come from your theme."
+msgstr "El aspecto del formulario de acceso y registro. Las fuentes siempre son las de tu tema."
+
+#: admin/class-sml-admin-page.php:270 admin/class-sml-admin-page.php:275 admin/class-sml-admin-page.php:996
+msgid "Form design"
+msgstr "Diseño del formulario"
+
+#: admin/class-sml-admin-page.php:277
+msgid "Minimal"
+msgstr "Minimalista"
+
+#: admin/class-sml-admin-page.php:277
+msgid "Plain boxes with fixed labels above them"
+msgstr "Campos sencillos con etiquetas fijas encima"
+
+#: admin/class-sml-admin-page.php:278
+msgid "Google style"
+msgstr "Estilo Google"
+
+#: admin/class-sml-admin-page.php:278
+msgid "Outlined boxes; the label moves up onto the border"
+msgstr "Campos con contorno; la etiqueta sube hasta el borde"
+
+#: admin/class-sml-admin-page.php:279
+msgid "Rounded card with a shadow and filled boxes"
+msgstr "Tarjeta redondeada con sombra y campos rellenos"
+
+#: admin/class-sml-admin-page.php:279
+msgid "Soft"
+msgstr "Suave"
+
+#: admin/class-sml-admin-page.php:280
+msgid "A panel in the button color beside the form"
+msgstr "Un panel del color del botón junto al formulario"
+
+#: admin/class-sml-admin-page.php:280
+msgid "Two columns"
+msgstr "Dos columnas"
+
+#: admin/class-sml-admin-page.php:286
+msgid "Panel title"
+msgstr "Título del panel"
+
+#: admin/class-sml-admin-page.php:287
+msgid "Shown on the colored panel under the site name. Leave empty for \"Welcome\"."
+msgstr "Se muestra en el panel de color, bajo el nombre del sitio. Déjalo vacío para «Bienvenido»."
+
+#: admin/class-sml-admin-page.php:294
+msgid "Panel text"
+msgstr "Texto del panel"
+
+#: admin/class-sml-admin-page.php:295
+msgid "One or two sentences under the title. Leave empty for the standard text. Hidden where the form is narrow, for example on phones."
+msgstr "Una o dos frases bajo el título. Déjalo vacío para el texto estándar. Se oculta donde el formulario es estrecho, por ejemplo en móviles."
+
+#: admin/class-sml-admin-page.php:302
+msgid "Logo"
+msgstr "Logotipo"
+
+#: admin/class-sml-admin-page.php:307
+msgid "Logo above the form"
+msgstr "Logotipo sobre el formulario"
+
+#: admin/class-sml-admin-page.php:310
+msgid "No logo"
+msgstr "Sin logotipo"
+
+#: admin/class-sml-admin-page.php:311
+msgid "Site logo"
+msgstr "Logotipo del sitio"
+
+#: admin/class-sml-admin-page.php:312
+msgid "Another image"
+msgstr "Otra imagen"
+
+#: admin/class-sml-admin-page.php:314
+msgid "\"Site logo\" is the one set in your theme (Appearance → Customize or the Site Editor). Without one nothing is shown."
+msgstr "«Logotipo del sitio» es el que está configurado en tu tema (Apariencia → Personalizar o el editor del sitio). Si no hay ninguno, no se muestra nada."
+
+#: admin/class-sml-admin-page.php:319
+msgid "Logo image"
+msgstr "Imagen del logotipo"
+
+#: admin/class-sml-admin-page.php:326
+msgid "Maximum logo height (pixels)"
+msgstr "Altura máxima del logotipo (píxeles)"
+
+#: admin/class-sml-admin-page.php:335
+msgid "Button colors"
+msgstr "Colores del botón"
+
+#: admin/class-sml-admin-page.php:336
+msgid "Colors of the main button (Log In, Create Account, Verify). The background color is also used for the active box and, in the two-column design, for the panel."
+msgstr "Colores del botón principal (Iniciar sesión, Crear cuenta, Verificar). El color de fondo también se usa para el campo activo y, en el diseño de dos columnas, para el panel."
+
+#: admin/class-sml-admin-page.php:338
+msgid "Button background color"
+msgstr "Color de fondo del botón"
+
+#: admin/class-sml-admin-page.php:339
+msgid "Button text color"
+msgstr "Color del texto del botón"
+
+#: admin/class-sml-admin-page.php:340
+msgid "Button color on hover"
+msgstr "Color del botón al pasar el ratón"
+
+#: admin/class-sml-admin-page.php:340
+msgid "On \"Automatic\" a slightly different shade of the background color is used."
+msgstr "En «Automático» se usa un tono ligeramente distinto del color de fondo."
+
+#: admin/class-sml-admin-page.php:349
+msgid "Show a terms and conditions note under the form"
+msgstr "Mostrar una nota de términos y condiciones bajo el formulario"
+
+#: admin/class-sml-admin-page.php:350
+msgid "\"By signing in or creating an account on this site you accept its terms and conditions.\""
+msgstr "«Al iniciar sesión o crear una cuenta en este sitio aceptas sus términos y condiciones.»"
+
+#: admin/class-sml-admin-page.php:355
+msgid "Terms and conditions page"
+msgstr "Página de términos y condiciones"
+
+#: admin/class-sml-admin-page.php:356
+msgid "The note links to this page. Without one it is shown as plain text."
+msgstr "La nota enlaza a esta página. Sin una página se muestra como texto sin enlace."
+
+#: admin/class-sml-admin-page.php:36 includes/class-sml-user-profile.php:59
+msgid "Smart Login"
+msgstr "Smart Login"
+
+#: admin/class-sml-admin-page.php:37
+msgid "Smart Login Settings"
+msgstr "Ajustes de Smart Login"
+
+#: admin/class-sml-admin-page.php:372
+msgid "Social Login"
+msgstr "Inicio de sesión social"
+
+#: admin/class-sml-admin-page.php:373
+msgid "Let visitors sign in or register with their Google account. Independent of the email/password flow — off by default."
+msgstr "Permite que los visitantes inicien sesión o se registren con su cuenta de Google. Es independiente del flujo de correo/contraseña y está desactivado por defecto."
+
+#: admin/class-sml-admin-page.php:376
+msgid "Google"
+msgstr "Google"
+
+#: admin/class-sml-admin-page.php:381
+msgid "Enable \"Continue with Google\""
+msgstr "Activar «Continuar con Google»"
+
+#: admin/class-sml-admin-page.php:382
+msgid "Adds a Google button above the Log In and Create Account forms. Requires a Client ID and Secret below."
+msgstr "Añade un botón de Google sobre los formularios de Iniciar sesión y Crear cuenta. Requiere un ID de cliente y un secreto (abajo)."
+
+#: admin/class-sml-admin-page.php:387 admin/class-sml-admin-page.php:432
+msgid "Redirect URI"
+msgstr "URI de redirección"
+
+#: admin/class-sml-admin-page.php:388
+msgid "Add this exact URL to the OAuth client's \"Authorized redirect URIs\" in the Google Cloud Console — Google will refuse to sign in otherwise."
+msgstr "Añade esta URL exacta a los «URI de redireccionamiento autorizados» del cliente OAuth en Google Cloud Console; de lo contrario, Google rechazará el inicio de sesión."
+
+#: admin/class-sml-admin-page.php:394
+msgid "Credentials"
+msgstr "Credenciales"
+
+#: admin/class-sml-admin-page.php:395
+msgid "From an OAuth 2.0 \"Web application\" client in Google Cloud Console → APIs & Services → Credentials. Upload the downloaded client JSON to fill both fields, or paste them in by hand."
+msgstr "De un cliente OAuth 2.0 de tipo «Aplicación web» en Google Cloud Console → APIs y servicios → Credenciales. Sube el JSON del cliente descargado para rellenar ambos campos, o pégalos a mano."
+
+#: admin/class-sml-admin-page.php:398
+msgid "Client ID"
+msgstr "ID de cliente"
+
+#: admin/class-sml-admin-page.php:399
+msgid "Client secret"
+msgstr "Secreto de cliente"
+
+#: admin/class-sml-admin-page.php:399 admin/class-sml-admin-page.php:794
+msgid "Stored with autoload disabled and never rendered back in plaintext. Leave blank to keep the current value."
+msgstr "Se guarda con la carga automática desactivada y nunca se muestra en texto plano. Déjalo en blanco para conservar el valor actual."
+
+#: admin/class-sml-admin-page.php:403
+msgid "Access &amp; account linking"
+msgstr "Acceso y vinculación de cuentas"
+
+#: admin/class-sml-admin-page.php:404
+msgid "Google sign-in does not go through the normal WordPress login, so plugins that add two-factor authentication there do not run on it. These settings decide how far that shortcut is allowed to reach."
+msgstr "El inicio de sesión con Google no pasa por el inicio de sesión normal de WordPress, por lo que los plugins que añaden autenticación de dos factores ahí no se ejecutan. Estos ajustes deciden hasta dónde puede llegar ese atajo."
+
+#: admin/class-sml-admin-page.php:409
+msgid "Link Google to existing accounts"
+msgstr "Vincular Google a cuentas existentes"
+
+#: admin/class-sml-admin-page.php:410
+msgid "When someone signs in with a Google address that already has an account here, connect the two. Google confirms the address belongs to them first. Turning this off means those visitors must use their password instead. The account owner is emailed the first time a link is made."
+msgstr "Cuando alguien inicia sesión con una dirección de Google que ya tiene una cuenta aquí, se conectan ambas. Google confirma primero que la dirección le pertenece. Si lo desactivas, esos visitantes deberán usar su contraseña. Se envía un correo al propietario de la cuenta la primera vez que se crea el vínculo."
+
+#: admin/class-sml-admin-page.php:415
+msgid "Allow Google sign-in for site administrators"
+msgstr "Permitir el inicio de sesión con Google a los administradores del sitio"
+
+#: admin/class-sml-admin-page.php:416
+msgid "Off by default, and best left off: with it on, anyone who controls an administrator's Google mailbox can sign in as that administrator without the WordPress password and without any second factor."
+msgstr "Desactivado por defecto y mejor así: si se activa, cualquiera que controle el buzón de Google de un administrador puede iniciar sesión como ese administrador sin la contraseña de WordPress y sin ningún segundo factor."
+
+#: admin/class-sml-admin-page.php:421
+msgid "Keep Google sign-ins signed in"
+msgstr "Mantener abiertas las sesiones de Google"
+
+#: admin/class-sml-admin-page.php:422
+msgid "Stay signed in for 14 days after a Google sign-in. Turn off for shared or public computers, so the session ends when the browser closes."
+msgstr "Mantén la sesión iniciada durante 14 días tras iniciar sesión con Google. Desactívalo en equipos compartidos o públicos para que la sesión termine al cerrar el navegador."
+
+#: admin/class-sml-admin-page.php:443
+msgid "Copy"
+msgstr "Copiar"
+
+#: admin/class-sml-admin-page.php:453
+msgid "Upload client JSON"
+msgstr "Subir el JSON del cliente"
+
+#: admin/class-sml-admin-page.php:456
+msgid "The file Google Cloud Console offers to download for this OAuth client. Read locally in your browser — it is never uploaded to this server as a file."
+msgstr "El archivo que Google Cloud Console ofrece descargar para este cliente OAuth. Se lee localmente en tu navegador; nunca se sube a este servidor como archivo."
+
+#: admin/class-sml-admin-page.php:47 admin/class-sml-admin-page.php:61
+msgid "Dashboard"
+msgstr "Panel"
+
+#: admin/class-sml-admin-page.php:47
+msgid "Statistics and status"
+msgstr "Estadísticas y estado"
+
+#: admin/class-sml-admin-page.php:472 admin/class-sml-admin-page.php:493 admin/class-sml-admin-page.php:995 admin/class-sml-admin-page.php:1090
+msgid "SMS gateway"
+msgstr "Pasarela SMS"
+
+#: admin/class-sml-admin-page.php:473
 msgid "Sends verification and password-reset codes by SMS to Iranian mobile numbers."
 msgstr "Envía por SMS los códigos de verificación y de restablecimiento de contraseña a números móviles iraníes."
 
-#: admin/class-sml-admin-page.php:54 admin/class-sml-admin-page.php:967
-msgid "Advanced"
-msgstr "Avanzado"
+#: admin/class-sml-admin-page.php:48
+msgid "Accounts and their activity"
+msgstr "Cuentas y su actividad"
+
+#: admin/class-sml-admin-page.php:48 admin/class-sml-admin-page.php:1393
+msgid "Users"
+msgstr "Usuarios"
+
+#: admin/class-sml-admin-page.php:486
+msgid "Gateway"
+msgstr "Pasarela"
+
+#: admin/class-sml-admin-page.php:487
+msgid "Choose your SMS provider and enter its credentials, then use the test box to check them. Codes only go to numbers the gateway can reach: Iranian (+98) ones."
+msgstr "Elige tu proveedor de SMS e introduce sus credenciales; después usa el cuadro de prueba para comprobarlas. Los códigos solo se envían a números que la pasarela puede alcanzar: los iraníes (+98)."
+
+#: admin/class-sml-admin-page.php:49 admin/class-sml-admin-page.php:67 admin/class-sml-admin-page.php:994
+msgid "Login form"
+msgstr "Formulario de acceso"
+
+#: admin/class-sml-admin-page.php:49 includes/class-sml-loader.php:151
+msgid "Settings"
+msgstr "Ajustes"
+
+#: admin/class-sml-admin-page.php:49 admin/class-sml-admin-page.php:436
+msgid "Shortcode"
+msgstr "Shortcode"
+
+#: admin/class-sml-admin-page.php:49
+msgid "Sign-in, registration, Google"
+msgstr "Acceso, registro, Google"
+
+#: admin/class-sml-admin-page.php:497
+msgid "Melipayamak only."
+msgstr "Solo Melipayamak."
+
+#: admin/class-sml-admin-page.php:497
+msgid "Username"
+msgstr "Usuario"
+
+#: admin/class-sml-admin-page.php:498
+msgid "API key"
+msgstr "Clave de API"
+
+#: admin/class-sml-admin-page.php:498
+msgid "IPPanel: the API token (sent as the Authorization header). For Melipayamak this is the account password or API key. Stored with autoload disabled and never rendered back in plaintext. Leave blank to keep the current value."
+msgstr "IPPanel: el token de la API (se envía como cabecera Authorization). En Melipayamak es la contraseña de la cuenta o la clave de API. Se guarda con la carga automática desactivada y nunca se muestra en texto plano. Déjalo en blanco para conservar el valor actual."
+
+#: admin/class-sml-admin-page.php:499
+msgid "Sender line number"
+msgstr "Número de línea del remitente"
+
+#: admin/class-sml-admin-page.php:499
+msgid "The line your messages are sent from. For the IPPanel web service use the international form, for example +983000505."
+msgstr "La línea desde la que se envían tus mensajes. Para el servicio web de IPPanel usa la forma internacional, por ejemplo +983000505."
+
+#: admin/class-sml-admin-page.php:50 admin/class-sml-admin-page.php:266
+msgid "Appearance"
+msgstr "Apariencia"
+
+#: admin/class-sml-admin-page.php:50
+msgid "Design, logo and colors"
+msgstr "Diseño, logotipo y colores"
+
+#: admin/class-sml-admin-page.php:50 admin/class-sml-admin-page.php:344
+msgid "Terms and conditions"
+msgstr "Términos y condiciones"
+
+#: admin/class-sml-admin-page.php:500
+msgid "Kavenegar: the verification template name. IPPanel (web service), FarazSMS and IPPanel (legacy): the pattern code. Melipayamak: the bodyId of the approved template. With the IPPanel web service, a pattern code makes the code go out as a pattern message, which is delivered right away without review; leave it empty to send the message text below instead."
+msgstr "Kavenegar: el nombre de la plantilla de verificación. IPPanel (servicio web), FarazSMS e IPPanel (heredado): el código del patrón. Melipayamak: el bodyId de la plantilla aprobada. Con el servicio web de IPPanel, un código de patrón envía el código como mensaje de patrón, que se entrega de inmediato sin revisión; déjalo vacío para enviar el texto del mensaje de abajo."
+
+#: admin/class-sml-admin-page.php:500
+msgid "Template / pattern code"
+msgstr "Código de plantilla / patrón"
+
+#: admin/class-sml-admin-page.php:501
+msgid "Optional. A separate approved template for password-reset codes; leave empty to reuse the verification template above."
+msgstr "Opcional. Una plantilla aprobada aparte para los códigos de restablecimiento de contraseña; déjalo vacío para reutilizar la plantilla de verificación de arriba."
+
+#: admin/class-sml-admin-page.php:501
+msgid "Password-reset template / pattern code"
+msgstr "Código de plantilla / patrón de restablecimiento de contraseña"
+
+#: admin/class-sml-admin-page.php:502
+msgid "Code variable name"
+msgstr "Nombre de la variable del código"
+
+#: admin/class-sml-admin-page.php:502
+msgid "IPPanel (web service), FarazSMS and IPPanel (legacy): the variable in your pattern that receives the code, for example code."
+msgstr "IPPanel (servicio web), FarazSMS e IPPanel (heredado): la variable de tu patrón que recibe el código, por ejemplo code."
+
+#: admin/class-sml-admin-page.php:506
+msgid "Message text"
+msgstr "Texto del mensaje"
+
+#: admin/class-sml-admin-page.php:51 admin/class-sml-admin-page.php:73
+msgid "Codes and SMS"
+msgstr "Códigos y SMS"
+
+#: admin/class-sml-admin-page.php:51 admin/class-sml-admin-page.php:698
+msgid "Verification"
+msgstr "Verificación"
+
+#: admin/class-sml-admin-page.php:51
+msgid "Verification and SMS gateway"
+msgstr "Verificación y pasarela SMS"
+
+#: admin/class-sml-admin-page.php:511
+msgid "The text of the sign-up and login code message. Placeholders: {code} (or %code%), {site}, {site_name}, {expiry_minutes}. Plain text only; keep it short and leave out links. The code is a random number of the length set under Verification → Code length (6 by default). If the placeholder is missing the code is added at the end. Not used when a pattern code is set."
+msgstr "El texto del mensaje con el código de registro e inicio de sesión. Marcadores: {code} (o %code%), {site}, {site_name}, {expiry_minutes}. Solo texto sin formato; que sea corto y sin enlaces. El código es un número aleatorio con la longitud indicada en Verificación → Longitud del código (6 por defecto). Si falta el marcador, el código se añade al final. No se usa si hay un código de patrón."
+
+#: admin/class-sml-admin-page.php:511
+msgid "Verification message text"
+msgstr "Texto del mensaje de verificación"
+
+#: admin/class-sml-admin-page.php:512
+msgid "Optional. The text of the password-reset code message; leave empty to use the verification message above."
+msgstr "Opcional. El texto del mensaje con el código de restablecimiento de contraseña; déjalo vacío para usar el mensaje de verificación de arriba."
+
+#: admin/class-sml-admin-page.php:512
+msgid "Password-reset message text"
+msgstr "Texto del mensaje de restablecimiento de contraseña"
+
+#: admin/class-sml-admin-page.php:513
+msgid "Printed wherever a message uses {site}, for example example.com. Leave empty to use this site's own address."
+msgstr "Se imprime donde un mensaje use {site}, por ejemplo example.com. Déjalo vacío para usar la dirección de este sitio."
+
+#: admin/class-sml-admin-page.php:513
+msgid "Site address for messages"
+msgstr "Dirección del sitio para los mensajes"
+
+#: admin/class-sml-admin-page.php:518
+msgid "Limit and test"
+msgstr "Límite y prueba"
+
+#: admin/class-sml-admin-page.php:52 admin/class-sml-admin-page.php:804
+msgid "Emails"
+msgstr "Correos"
+
+#: admin/class-sml-admin-page.php:52
+msgid "Sender and email texts"
+msgstr "Remitente y textos"
+
+#: admin/class-sml-admin-page.php:521
+msgid "SMS codes per number per hour"
+msgstr "Códigos SMS por número y hora"
+
+#: admin/class-sml-admin-page.php:521
+msgid "The most codes (sign-up, sign-in and password reset together) one phone number can be sent per hour, whichever account or IP asks. Protects you from SMS abuse and cost."
+msgstr "El máximo de códigos (registro, inicio de sesión y restablecimiento de contraseña juntos) que se puede enviar a un número de teléfono por hora, sin importar qué cuenta o IP lo pida. Te protege del abuso y del coste de SMS."
+
+#: admin/class-sml-admin-page.php:53
+msgid "Lockouts and bot protection"
+msgstr "Bloqueos y protección contra bots"
+
+#: admin/class-sml-admin-page.php:53 admin/class-sml-admin-page.php:761
+msgid "Security"
+msgstr "Seguridad"
+
+#: admin/class-sml-admin-page.php:54 admin/class-sml-admin-page.php:599
+msgid "Logs"
+msgstr "Registros"
+
+#: admin/class-sml-admin-page.php:54
+msgid "SMS, email and problems"
+msgstr "SMS, correo y problemas"
 
 #: admin/class-sml-admin-page.php:549
 msgid "SMS gateways are used for Iranian mobile numbers. Allow Iran under General → \"Allowed countries for registration\" (or switch on \"Iranian registration\") and this section opens up."
 msgstr "Las pasarelas SMS se usan para números móviles iraníes. Permite Irán en General → «Países permitidos para el registro» (o activa «Registro iraní») y esta sección se abrirá."
 
-#: admin/class-sml-admin-page.php:562
-msgid "Gateway"
-msgstr "Pasarela"
+#: admin/class-sml-admin-page.php:55
+msgid "Advanced settings"
+msgstr "Ajustes avanzados"
 
-#: admin/class-sml-admin-page.php:563
-msgid "Choose your SMS provider and enter its credentials, then use the test box to check them. Codes only go to numbers the gateway can reach: Iranian (+98) ones."
-msgstr "Elige tu proveedor de SMS e introduce sus credenciales; después usa el cuadro de prueba para comprobarlas. Los códigos solo se envían a números que la pasarela puede alcanzar: los iraníes (+98)."
+#: admin/class-sml-admin-page.php:55
+msgid "Import, export and uninstall"
+msgstr "Importar, exportar y desinstalar"
 
-#: admin/class-sml-admin-page.php:572
-msgid "Printed wherever a message uses {site}, for example example.com. Leave empty to use this site's own address."
-msgstr "Se imprime donde un mensaje use {site}, por ejemplo example.com. Déjalo vacío para usar la dirección de este sitio."
+#: admin/class-sml-admin-page.php:550
+msgid "Open General"
+msgstr "Abrir General"
 
-#: admin/class-sml-admin-page.php:572
-msgid "Site address for messages"
-msgstr "Dirección del sitio para los mensajes"
+#: admin/class-sml-admin-page.php:559
+msgid "Open Smart Nik SMS settings"
+msgstr "Abrir los ajustes de Smart Nik SMS"
+
+#: admin/class-sml-admin-page.php:564
+msgid "Smart Nik SMS is active but not ready yet"
+msgstr "Smart Nik SMS está activo, pero aún no está listo"
+
+#: admin/class-sml-admin-page.php:565
+msgid "Smart Login is switched off in Smart Nik SMS"
+msgstr "Smart Login está desactivado en Smart Nik SMS"
+
+#: admin/class-sml-admin-page.php:568
+msgid "Connect an SMS panel there and choose an approved pattern with exactly one variable for verification codes. Until then the gateway below is used."
+msgstr "Conecta allí un panel SMS y elige un patrón aprobado con exactamente una variable para los códigos de verificación. Hasta entonces se usa la pasarela de abajo."
+
+#: admin/class-sml-admin-page.php:569
+msgid "Switch it on there to send codes through its panel. Until then the gateway below is used."
+msgstr "Actívalo allí para enviar los códigos con su panel. Hasta entonces se usa la pasarela de abajo."
 
 #: admin/class-sml-admin-page.php:573
-msgid "Melipayamak only."
-msgstr "Solo Melipayamak."
-
-#: admin/class-sml-admin-page.php:573
-msgid "Username"
-msgstr "Usuario"
+msgid "Smart Nik SMS"
+msgstr "Smart Nik SMS"
 
 #: admin/class-sml-admin-page.php:574
-msgid "API key"
-msgstr "Clave de API"
-
-#: admin/class-sml-admin-page.php:574
-msgid "IPPanel: the API token (sent as the Authorization header). For Melipayamak this is the account password or API key. Stored with autoload disabled and never rendered back in plaintext. Leave blank to keep the current value."
-msgstr "IPPanel: el token de la API (se envía como cabecera Authorization). En Melipayamak es la contraseña de la cuenta o la clave de API. Se guarda con la carga automática desactivada y nunca se muestra en texto plano. Déjalo en blanco para conservar el valor actual."
+msgid "Codes are sent with the panel and pattern set in Smart Nik SMS. Nothing has to be entered here."
+msgstr "Los códigos se envían con el panel y el patrón definidos en Smart Nik SMS. Aquí no hay que introducir nada."
 
 #: admin/class-sml-admin-page.php:575
-msgid "Sender line number"
-msgstr "Número de línea del remitente"
-
-#: admin/class-sml-admin-page.php:575
-msgid "The line your messages are sent from. For the IPPanel web service use the international form, for example +983000505."
-msgstr "La línea desde la que se envían tus mensajes. Para el servicio web de IPPanel usa la forma internacional, por ejemplo +983000505."
-
-#: admin/class-sml-admin-page.php:576
-msgid "The text of the sign-up and login code message. Placeholders: {code} (or %code%), {site}, {site_name}, {expiry_minutes}. Plain text only; keep it short and leave out links. The code is a random number of the length set under Verification → Code length (6 by default). If the placeholder is missing the code is added at the end. Not used when a pattern code is set below."
-msgstr "El texto del mensaje con el código de registro e inicio de sesión. Marcadores: {code} (o %code%), {site}, {site_name}, {expiry_minutes}. Solo texto; hazlo breve y sin enlaces. El código es un número aleatorio con la longitud fijada en Verificación → Longitud del código (6 por defecto). Si falta el marcador, el código se añade al final. No se usa cuando se indica un código de patrón abajo."
-
-#: admin/class-sml-admin-page.php:576
-msgid "Verification message text"
-msgstr "Texto del mensaje de verificación"
+msgid "Connected"
+msgstr "Conectado"
 
 #: admin/class-sml-admin-page.php:577
-msgid "Optional. The text of the password-reset code message; leave empty to use the verification message above."
-msgstr "Opcional. El texto del mensaje con el código de restablecimiento de contraseña; déjalo vacío para usar el mensaje de verificación de arriba."
+msgid "SMS panel"
+msgstr "Panel SMS"
 
-#: admin/class-sml-admin-page.php:577
-msgid "Password-reset message text"
-msgstr "Texto del mensaje de restablecimiento de contraseña"
-
-#: admin/class-sml-admin-page.php:579
-msgid "Kavenegar: the verification template name. IPPanel (web service), FarazSMS and IPPanel (legacy): the pattern code. Melipayamak: the bodyId of the approved template. With the IPPanel web service, a pattern code makes the code go out as a pattern message, which is delivered right away without review; leave it empty to send the message text below instead."
-msgstr "Kavenegar: el nombre de la plantilla de verificación. IPPanel (servicio web), FarazSMS e IPPanel (heredado): el código del patrón. Melipayamak: el bodyId de la plantilla aprobada. Con el servicio web de IPPanel, un código de patrón envía el código como mensaje de patrón, que se entrega de inmediato sin revisión; déjalo vacío para enviar el texto del mensaje de abajo."
+#: admin/class-sml-admin-page.php:578
+msgid "Code pattern"
+msgstr "Patrón del código"
 
 #: admin/class-sml-admin-page.php:579
-msgid "Template / pattern code"
-msgstr "Código de plantilla / patrón"
+msgid "Sign-up, sign-in and password-reset codes"
+msgstr "Códigos de registro, acceso y restablecimiento de contraseña"
+
+#: admin/class-sml-admin-page.php:579
+msgid "Used for"
+msgstr "Se usa para"
 
 #: admin/class-sml-admin-page.php:580
-msgid "Optional. A separate approved template for password-reset codes; leave empty to reuse the verification template above."
-msgstr "Opcional. Una plantilla aprobada aparte para los códigos de restablecimiento de contraseña; déjalo vacío para reutilizar la plantilla de verificación de arriba."
+msgid "To use a gateway of Smart Login itself, switch Smart Login off in Smart Nik SMS. Gateway settings saved earlier are kept."
+msgstr "Para usar una pasarela propia de Smart Login, desactiva Smart Login en Smart Nik SMS. Los ajustes de pasarela guardados antes se conservan."
 
-#: admin/class-sml-admin-page.php:580
-msgid "Password-reset template / pattern code"
-msgstr "Código de plantilla / patrón de restablecimiento de contraseña"
+#: admin/class-sml-admin-page.php:589 admin/class-sml-admin-page.php:1882
+msgid "Preview"
+msgstr "Vista previa"
 
-#: admin/class-sml-admin-page.php:581
-msgid "Code variable name"
-msgstr "Nombre de la variable del código"
+#: admin/class-sml-admin-page.php:591
+msgid "Shown with a sample code. Real codes are random."
+msgstr "Se muestra con un código de ejemplo. Los códigos reales son aleatorios."
 
-#: admin/class-sml-admin-page.php:581
-msgid "IPPanel (web service), FarazSMS and IPPanel (legacy): the variable in your pattern that receives the code, for example code."
-msgstr "IPPanel (servicio web), FarazSMS e IPPanel (heredado): la variable de tu patrón que recibe el código, por ejemplo code."
-
-#: admin/class-sml-admin-page.php:582
-msgid "SMS codes per number per hour"
-msgstr "Códigos SMS por número y hora"
-
-#: admin/class-sml-admin-page.php:582
-msgid "The most codes (sign-up, sign-in and password reset together) one phone number can be sent per hour, whichever account or IP asks. Protects you from SMS abuse and cost."
-msgstr "El máximo de códigos (registro, inicio de sesión y restablecimiento de contraseña juntos) que se puede enviar a un número de teléfono por hora, sin importar qué cuenta o IP lo pida. Te protege del abuso y del coste de SMS."
-
-#: admin/class-sml-admin-page.php:596
+#: admin/class-sml-admin-page.php:600
 msgid "What happened when Smart Login sent an SMS or an email, and other problems."
 msgstr "Qué ocurrió cuando Smart Login envió un SMS o un correo, y otros problemas."
 
-#: admin/class-sml-admin-page.php:599
+#: admin/class-sml-admin-page.php:603
 msgid "Logging"
 msgstr "Registro"
 
-#: admin/class-sml-admin-page.php:604
+#: admin/class-sml-admin-page.php:608
 msgid "What to log"
 msgstr "Qué registrar"
 
-#: admin/class-sml-admin-page.php:606
+#: admin/class-sml-admin-page.php:610
 msgid "Problems only (recommended)"
 msgstr "Solo problemas (recomendado)"
 
-#: admin/class-sml-admin-page.php:607
+#: admin/class-sml-admin-page.php:611
 msgid "Everything, including sends that worked"
 msgstr "Todo, incluidos los envíos correctos"
 
-#: admin/class-sml-admin-page.php:608
+#: admin/class-sml-admin-page.php:612
 msgid "Nothing"
 msgstr "Nada"
 
-#: admin/class-sml-admin-page.php:610
+#: admin/class-sml-admin-page.php:614
 msgid "Entries never contain codes, passwords or API keys, and phone numbers and email addresses are shortened. They are kept in a file under wp-content/uploads/smart-login-logs/ (the latest 2 MB). Switching logging off only stops new entries; use \"Clear log\" to delete the old ones."
 msgstr "Las entradas nunca contienen códigos, contraseñas ni claves de API, y los números de teléfono y correos se acortan. Se guardan en un archivo en wp-content/uploads/smart-login-logs/ (los últimos 2 MB). Desactivar el registro solo detiene las entradas nuevas; usa «Vaciar registro» para borrar las antiguas."
 
-#: admin/class-sml-admin-page.php:615
+#: admin/class-sml-admin-page.php:62
+msgid "Sign-ups, verification, and recent activity at a glance."
+msgstr "Registros, verificación y actividad reciente de un vistazo."
+
+#: admin/class-sml-admin-page.php:636
 msgid "Recent entries"
 msgstr "Entradas recientes"
 
-#: admin/class-sml-admin-page.php:629
+#: admin/class-sml-admin-page.php:639
+msgid "Entries to show"
+msgstr "Entradas a mostrar"
+
+#: admin/class-sml-admin-page.php:640
 msgid "All entries"
 msgstr "Todas las entradas"
 
-#: admin/class-sml-admin-page.php:630
+#: admin/class-sml-admin-page.php:641
 msgid "SMS"
 msgstr "SMS"
 
-#: admin/class-sml-admin-page.php:631 admin/class-sml-admin-page.php:1105 admin/class-sml-admin-page.php:1166 admin/class-sml-admin-page.php:1427 includes/class-sml-shortcode.php:719 includes/class-sml-shortcode.php:782
+#: admin/class-sml-admin-page.php:642 admin/class-sml-admin-page.php:1059 admin/class-sml-admin-page.php:1193 admin/class-sml-admin-page.php:1420 includes/class-sml-shortcode.php:719 includes/class-sml-shortcode.php:782
 msgid "Email"
 msgstr "Correo"
 
-#: admin/class-sml-admin-page.php:632
+#: admin/class-sml-admin-page.php:643
 msgid "Other"
 msgstr "Otros"
 
-#: admin/class-sml-admin-page.php:633
+#: admin/class-sml-admin-page.php:644
 msgid "Problems only"
 msgstr "Solo problemas"
 
-#: admin/class-sml-admin-page.php:634
+#: admin/class-sml-admin-page.php:646
 msgid "Refresh"
 msgstr "Actualizar"
 
-#: admin/class-sml-admin-page.php:635
+#: admin/class-sml-admin-page.php:648
 msgid "Download"
 msgstr "Descargar"
 
-#: admin/class-sml-admin-page.php:636
+#: admin/class-sml-admin-page.php:649
 msgid "Clear log"
 msgstr "Vaciar registro"
 
-#: admin/class-sml-admin-page.php:637
-msgid "Delete all log entries?"
-msgstr "¿Eliminar todas las entradas del registro?"
-
-#: admin/class-sml-admin-page.php:638
-msgid "Nothing logged yet."
-msgstr "Aún no se ha registrado nada."
-
-#: admin/class-sml-admin-page.php:639
+#: admin/class-sml-admin-page.php:655 admin/class-sml-admin-page.php:2393
 msgid "Time (UTC)"
 msgstr "Hora (UTC)"
 
-#: admin/class-sml-admin-page.php:640
+#: admin/class-sml-admin-page.php:656 admin/class-sml-admin-page.php:2394
 msgid "Level"
 msgstr "Nivel"
 
-#: admin/class-sml-admin-page.php:641
+#: admin/class-sml-admin-page.php:657 admin/class-sml-admin-page.php:2395
 msgid "Channel"
 msgstr "Canal"
 
-#: admin/class-sml-admin-page.php:642
+#: admin/class-sml-admin-page.php:658 admin/class-sml-admin-page.php:2396
 msgid "Message"
 msgstr "Mensaje"
 
-#: admin/class-sml-admin-page.php:643
-msgid "Problem"
-msgstr "Problema"
+#: admin/class-sml-admin-page.php:68
+msgid "How visitors sign in and create an account."
+msgstr "Cómo acceden los visitantes y crean una cuenta."
 
-#: admin/class-sml-admin-page.php:644
-msgid "OK"
-msgstr "Correcto"
-
-#: admin/class-sml-admin-page.php:645
-msgid "Could not load the log."
-msgstr "No se pudo cargar el registro."
-
-#: admin/class-sml-admin-page.php:771
+#: admin/class-sml-admin-page.php:699
 msgid "Controls how new accounts confirm their email address or mobile number."
 msgstr "Controla cómo confirman su correo electrónico o su número de móvil las cuentas nuevas."
 
-#: admin/class-sml-admin-page.php:774
+#: admin/class-sml-admin-page.php:702
 msgid "Verification method"
 msgstr "Método de verificación"
 
-#: admin/class-sml-admin-page.php:775
-msgid "Choose what new accounts must prove they own — or nothing at all. Mobile verification needs an SMS gateway (Settings → SMS gateway); until it is fully set up the site keeps verifying by email, so nobody is locked out of registering. Accounts created with Google sign-in are verified by Google and are never sent an SMS."
-msgstr "Elige qué debe demostrar que posee una cuenta nueva, o nada en absoluto. La verificación por móvil necesita una pasarela SMS (Ajustes → Pasarela SMS); hasta que esté totalmente configurada, el sitio sigue verificando por correo, así que nadie se queda sin poder registrarse. Las cuentas creadas con Google las verifica Google y nunca reciben SMS."
+#: admin/class-sml-admin-page.php:703
+msgid "Choose what new accounts must prove they own — or nothing at all. Mobile verification needs an SMS gateway (Codes and SMS → SMS gateway); until it is fully set up the site keeps verifying by email, so nobody is locked out of registering. Accounts created with Google sign-in are verified by Google and are never sent an SMS."
+msgstr "Elige qué debe demostrar que posee una cuenta nueva, o nada en absoluto. La verificación por móvil necesita una pasarela SMS (Códigos y SMS → Pasarela SMS); hasta que esté totalmente configurada, el sitio sigue verificando por correo, así que nadie se queda sin poder registrarse. Las cuentas creadas con Google las verifica Google y nunca reciben SMS."
 
-#: admin/class-sml-admin-page.php:78 includes/class-sml-user-profile.php:59
-msgid "Smart Login"
-msgstr "Smart Login"
-
-#: admin/class-sml-admin-page.php:780
+#: admin/class-sml-admin-page.php:708
 msgid "Verify accounts by"
 msgstr "Verificar las cuentas mediante"
 
-#: admin/class-sml-admin-page.php:782
+#: admin/class-sml-admin-page.php:710
 msgid "No verification (signed in right away)"
 msgstr "Sin verificación (inicio de sesión inmediato)"
 
-#: admin/class-sml-admin-page.php:783
+#: admin/class-sml-admin-page.php:711
 msgid "Email (code and link)"
 msgstr "Correo electrónico (código y enlace)"
 
-#: admin/class-sml-admin-page.php:784
+#: admin/class-sml-admin-page.php:712
 msgid "Mobile number (SMS code)"
 msgstr "Número de móvil (código por SMS)"
 
-#: admin/class-sml-admin-page.php:786
+#: admin/class-sml-admin-page.php:714
 msgid "With no verification a new account is signed in as soon as it is created and nothing is sent. With mobile verification the email field on the registration form becomes optional, and a password-reset link no longer counts as verification."
 msgstr "Sin verificación, una cuenta nueva inicia sesión en cuanto se crea y no se envía nada. Con la verificación por móvil, el campo de correo del formulario de registro pasa a ser opcional y un enlace de restablecimiento de contraseña deja de contar como verificación."
 
-#: admin/class-sml-admin-page.php:79
-msgid "Smart Login Settings"
-msgstr "Ajustes de Smart Login"
-
-#: admin/class-sml-admin-page.php:791
+#: admin/class-sml-admin-page.php:719
 msgid "Code & link"
 msgstr "Código y enlace"
 
-#: admin/class-sml-admin-page.php:793
+#: admin/class-sml-admin-page.php:721
 msgid "Code length"
 msgstr "Longitud del código"
 
-#: admin/class-sml-admin-page.php:793
+#: admin/class-sml-admin-page.php:721
 msgid "Number of digits in the verification code."
 msgstr "Número de dígitos del código de verificación."
 
-#: admin/class-sml-admin-page.php:794
+#: admin/class-sml-admin-page.php:722
 msgid "Code expiry (minutes)"
 msgstr "Caducidad del código (minutos)"
 
-#: admin/class-sml-admin-page.php:794
+#: admin/class-sml-admin-page.php:722
 msgid "Drives both the backend TTL and the front-end countdown."
 msgstr "Controla tanto la caducidad en el servidor como la cuenta atrás en la interfaz."
 
-#: admin/class-sml-admin-page.php:795
+#: admin/class-sml-admin-page.php:723
 msgid "Independent from the code expiry — the link uses its own signed, single-use token."
 msgstr "Independiente de la caducidad del código: el enlace usa su propio token firmado de un solo uso."
 
-#: admin/class-sml-admin-page.php:795
+#: admin/class-sml-admin-page.php:723
 msgid "Link expiry (minutes)"
 msgstr "Caducidad del enlace (minutos)"
 
-#: admin/class-sml-admin-page.php:796
+#: admin/class-sml-admin-page.php:724
 msgid "Resend cooldown (seconds)"
 msgstr "Espera para reenviar (segundos)"
 
-#: admin/class-sml-admin-page.php:796
+#: admin/class-sml-admin-page.php:724
 msgid "The Resend button is disabled client-side for this long, and the server rejects early resend requests too."
 msgstr "El botón Reenviar queda desactivado en el navegador durante este tiempo, y el servidor también rechaza los reenvíos anticipados."
 
-#: admin/class-sml-admin-page.php:797
+#: admin/class-sml-admin-page.php:725
 msgid "Shown above the code input on the verify step."
 msgstr "Se muestra sobre el campo del código en el paso de verificación."
 
-#: admin/class-sml-admin-page.php:797
+#: admin/class-sml-admin-page.php:725
 msgid "Verify page intro text"
 msgstr "Texto introductorio de la página de verificación"
 
-#: admin/class-sml-admin-page.php:801
+#: admin/class-sml-admin-page.php:729
 msgid "Access before verification"
 msgstr "Acceso antes de la verificación"
 
-#: admin/class-sml-admin-page.php:806
+#: admin/class-sml-admin-page.php:734
 msgid "Block login until verified"
 msgstr "Bloquear el inicio de sesión hasta verificar"
 
-#: admin/class-sml-admin-page.php:808
+#: admin/class-sml-admin-page.php:736
 msgid "Block completely"
 msgstr "Bloquear por completo"
 
-#: admin/class-sml-admin-page.php:809
+#: admin/class-sml-admin-page.php:737
 msgid "Allow with notice"
 msgstr "Permitir con aviso"
 
-#: admin/class-sml-admin-page.php:810
+#: admin/class-sml-admin-page.php:738
 msgid "Allow for a grace period"
 msgstr "Permitir durante un periodo de gracia"
 
-#: admin/class-sml-admin-page.php:813
+#: admin/class-sml-admin-page.php:74
+msgid "How accounts are confirmed and how codes reach a mobile number."
+msgstr "Cómo se confirman las cuentas y cómo llegan los códigos al móvil."
+
+#: admin/class-sml-admin-page.php:741
 msgid "Grace period before block (days)"
 msgstr "Periodo de gracia antes del bloqueo (días)"
 
-#: admin/class-sml-admin-page.php:813
+#: admin/class-sml-admin-page.php:741
 msgid "Only used when \"Allow for a grace period\" is selected above. 0 blocks immediately."
 msgstr "Solo se usa cuando arriba se selecciona «Permitir durante un periodo de gracia». Con 0 se bloquea de inmediato."
 
-#: admin/class-sml-admin-page.php:817
+#: admin/class-sml-admin-page.php:745
 msgid "Pre-existing unverified accounts"
 msgstr "Cuentas antiguas sin verificar"
 
-#: admin/class-sml-admin-page.php:819
+#: admin/class-sml-admin-page.php:747
 msgid "No verification needed — log them straight in"
 msgstr "No requiere verificación: iniciar sesión directamente"
 
-#: admin/class-sml-admin-page.php:820
+#: admin/class-sml-admin-page.php:748
 msgid "Send a reminder email only"
 msgstr "Enviar solo un correo recordatorio"
 
-#: admin/class-sml-admin-page.php:821
+#: admin/class-sml-admin-page.php:749
 msgid "Show a verification screen they can skip"
 msgstr "Mostrar una pantalla de verificación que pueden omitir"
 
-#: admin/class-sml-admin-page.php:823
+#: admin/class-sml-admin-page.php:751
 msgid "How to treat accounts that existed before Smart Login was installed and never verified their email. They are never blocked. Only new registrations are ever required to verify. \"Show a verification screen\" adds the code entry on login with a \"Not now\" button."
 msgstr "Cómo tratar las cuentas que existían antes de instalar Smart Login y nunca verificaron su correo. Nunca se bloquean; solo a los registros nuevos se les exige verificar. «Mostrar una pantalla de verificación» añade la introducción del código al iniciar sesión con un botón «Ahora no»."
 
-#: admin/class-sml-admin-page.php:834
+#: admin/class-sml-admin-page.php:762
 msgid "Lockouts, bot protection, and rate limiting."
 msgstr "Bloqueos, protección contra bots y limitación de solicitudes."
 
-#: admin/class-sml-admin-page.php:837
+#: admin/class-sml-admin-page.php:765
 msgid "Lockouts"
 msgstr "Bloqueos"
 
-#: admin/class-sml-admin-page.php:839
+#: admin/class-sml-admin-page.php:767
 msgid "Max code attempts before lockout"
 msgstr "Máximo de intentos de código antes del bloqueo"
 
-#: admin/class-sml-admin-page.php:840
+#: admin/class-sml-admin-page.php:768
 msgid "Login attempt lockout threshold"
 msgstr "Umbral de bloqueo por intentos de inicio de sesión"
 
-#: admin/class-sml-admin-page.php:841
+#: admin/class-sml-admin-page.php:769
 msgid "Lockout duration (minutes)"
 msgstr "Duración del bloqueo (minutos)"
 
-#: admin/class-sml-admin-page.php:845
+#: admin/class-sml-admin-page.php:773
 msgid "Login access"
 msgstr "Acceso al inicio de sesión"
 
-#: admin/class-sml-admin-page.php:846
+#: admin/class-sml-admin-page.php:774
 msgid "Restrict which user roles are permitted to log in through this form. Leave empty to allow every role (default). A user whose role isn't selected is signed back out immediately with a clear message — this only affects the [smart_login_form] form, not wp-login.php."
 msgstr "Restringe qué roles de usuario pueden iniciar sesión mediante este formulario. Déjalo vacío para permitir todos los roles (predeterminado). Un usuario cuyo rol no esté seleccionado se desconecta de inmediato con un mensaje claro; esto solo afecta al formulario [smart_login_form], no a wp-login.php."
 
-#: admin/class-sml-admin-page.php:848
+#: admin/class-sml-admin-page.php:776
 msgid "Roles allowed to log in"
 msgstr "Roles con permiso para iniciar sesión"
 
-#: admin/class-sml-admin-page.php:852
+#: admin/class-sml-admin-page.php:780
 msgid "Bot protection"
 msgstr "Protección contra bots"
 
-#: admin/class-sml-admin-page.php:854
+#: admin/class-sml-admin-page.php:782
 msgid "Adds a hidden field and a time-trap; submissions filled or submitted too fast are rejected as bots. This is a minor speed bump — the time-trap is a client-supplied value a scripted attacker can back-date. For real coverage on a public site, also select a bot-protection provider below."
 msgstr "Añade un campo oculto y una trampa de tiempo; los envíos con el campo relleno o demasiado rápidos se rechazan como bots. Es un obstáculo menor: la trampa de tiempo es un valor que envía el cliente y un atacante con scripts puede falsificarlo. Para una cobertura real en un sitio público, selecciona también un proveedor de protección contra bots abajo."
 
-#: admin/class-sml-admin-page.php:854
+#: admin/class-sml-admin-page.php:782
 msgid "Enable honeypot field"
 msgstr "Activar el campo trampa (honeypot)"
 
-#: admin/class-sml-admin-page.php:858
+#: admin/class-sml-admin-page.php:786
 msgid "Bot protection provider"
 msgstr "Proveedor de protección contra bots"
 
-#: admin/class-sml-admin-page.php:860 includes/class-sml-sms.php:44
+#: admin/class-sml-admin-page.php:788 includes/class-sml-sms.php:44
 msgid "None"
 msgstr "Ninguno"
 
-#: admin/class-sml-admin-page.php:861
+#: admin/class-sml-admin-page.php:789
 msgid "Google reCAPTCHA v3"
 msgstr "Google reCAPTCHA v3"
 
-#: admin/class-sml-admin-page.php:862
+#: admin/class-sml-admin-page.php:790
 msgid "Cloudflare Turnstile"
 msgstr "Cloudflare Turnstile"
 
-#: admin/class-sml-admin-page.php:865
+#: admin/class-sml-admin-page.php:793
 msgid "Site key"
 msgstr "Clave del sitio"
 
-#: admin/class-sml-admin-page.php:865
+#: admin/class-sml-admin-page.php:793
 msgid "Used by whichever provider is selected above."
 msgstr "Lo usa el proveedor que selecciones arriba."
 
-#: admin/class-sml-admin-page.php:866
+#: admin/class-sml-admin-page.php:794
 msgid "Secret key"
 msgstr "Clave secreta"
 
-#: admin/class-sml-admin-page.php:867
+#: admin/class-sml-admin-page.php:795
 msgid "Only used when the provider is reCAPTCHA v3 (Turnstile is pass/fail)."
 msgstr "Solo se usa cuando el proveedor es reCAPTCHA v3 (Turnstile es de aprobado/suspenso)."
 
-#: admin/class-sml-admin-page.php:867
+#: admin/class-sml-admin-page.php:795
 msgid "reCAPTCHA v3 score threshold"
 msgstr "Umbral de puntuación de reCAPTCHA v3"
 
-#: admin/class-sml-admin-page.php:877
+#: admin/class-sml-admin-page.php:805
 msgid "Sender identity and message templates. Available placeholders: {code}, {link}, {user}, {site_name}, {expiry_minutes}"
 msgstr "Identidad del remitente y plantillas de mensajes. Marcadores disponibles: {code}, {link}, {user}, {site_name}, {expiry_minutes}"
 
-#: admin/class-sml-admin-page.php:880
+#: admin/class-sml-admin-page.php:808
+msgid "Sender and footer"
+msgstr "Remitente y pie"
+
+#: admin/class-sml-admin-page.php:811
 msgid "Sender"
 msgstr "Remitente"
 
-#: admin/class-sml-admin-page.php:882
+#: admin/class-sml-admin-page.php:813
 msgid "From name"
 msgstr "Nombre del remitente"
 
-#: admin/class-sml-admin-page.php:883
+#: admin/class-sml-admin-page.php:814
 msgid "From email"
 msgstr "Correo del remitente"
 
-#: admin/class-sml-admin-page.php:889
+#: admin/class-sml-admin-page.php:819
 msgid "Branding & footer"
 msgstr "Marca y pie de página"
 
-#: admin/class-sml-admin-page.php:890
+#: admin/class-sml-admin-page.php:820
 msgid "Shown at the top and bottom of every email this plugin sends. {site_name} is available in the footer text."
 msgstr "Se muestra en la parte superior e inferior de cada correo que envía este plugin. {site_name} está disponible en el texto del pie."
 
-#: admin/class-sml-admin-page.php:892
+#: admin/class-sml-admin-page.php:822
 msgid "Heading shown at the top of the email and in the footer line. Leave blank to use the WordPress site title."
 msgstr "Título mostrado en la parte superior del correo y en la línea del pie. Déjalo en blanco para usar el título del sitio de WordPress."
 
-#: admin/class-sml-admin-page.php:892
+#: admin/class-sml-admin-page.php:822
 msgid "Site name in email"
 msgstr "Nombre del sitio en el correo"
 
-#: admin/class-sml-admin-page.php:893
+#: admin/class-sml-admin-page.php:823
 msgid "Extra footer text"
 msgstr "Texto adicional del pie"
 
-#: admin/class-sml-admin-page.php:893
+#: admin/class-sml-admin-page.php:823
 msgid "Optional lines below the automated-message notice — company name, postal address, support contact, etc. Basic HTML and line breaks are allowed."
 msgstr "Líneas opcionales bajo el aviso de mensaje automático: nombre de la empresa, dirección postal, contacto de soporte, etc. Se permite HTML básico y saltos de línea."
 
-#: admin/class-sml-admin-page.php:897
+#: admin/class-sml-admin-page.php:829
+msgid "Email texts"
+msgstr "Textos de los correos"
+
+#: admin/class-sml-admin-page.php:832
 msgid "Verification email"
 msgstr "Correo de verificación"
 
-#: admin/class-sml-admin-page.php:899 admin/class-sml-admin-page.php:907 admin/class-sml-admin-page.php:915 admin/class-sml-admin-page.php:923 admin/class-sml-admin-page.php:932
+#: admin/class-sml-admin-page.php:834 admin/class-sml-admin-page.php:842 admin/class-sml-admin-page.php:850 admin/class-sml-admin-page.php:858 admin/class-sml-admin-page.php:867
 msgid "Subject"
 msgstr "Asunto"
 
-#. translators: %s: shortcode
-#: admin/class-sml-admin-page.php:90
-#, php-format
-msgid "Place %s on any page to render the login/register form."
-msgstr "Coloca %s en cualquier página para mostrar el formulario de inicio de sesión/registro."
-
-#: admin/class-sml-admin-page.php:900 admin/class-sml-admin-page.php:908 admin/class-sml-admin-page.php:916 admin/class-sml-admin-page.php:924 admin/class-sml-admin-page.php:933
+#: admin/class-sml-admin-page.php:835 admin/class-sml-admin-page.php:843 admin/class-sml-admin-page.php:851 admin/class-sml-admin-page.php:859 admin/class-sml-admin-page.php:868
 msgid "Body"
 msgstr "Cuerpo"
 
-#: admin/class-sml-admin-page.php:905
+#: admin/class-sml-admin-page.php:840
 msgid "Resend email"
 msgstr "Correo de reenvío"
 
-#: admin/class-sml-admin-page.php:913
+#: admin/class-sml-admin-page.php:848
 msgid "Welcome email"
 msgstr "Correo de bienvenida"
 
-#: admin/class-sml-admin-page.php:921
+#: admin/class-sml-admin-page.php:856
 msgid "Password reset email"
 msgstr "Correo de restablecimiento de contraseña"
 
-#: admin/class-sml-admin-page.php:929
+#: admin/class-sml-admin-page.php:864
 msgid "Google linked email"
 msgstr "Correo de vinculación con Google"
 
-#: admin/class-sml-admin-page.php:930
+#: admin/class-sml-admin-page.php:865
 msgid "Sent once, the first time a Google account is linked to an existing account — that account can be signed into without its password from then on, so its owner is told."
 msgstr "Se envía una vez, la primera vez que se vincula una cuenta de Google a una cuenta existente; desde entonces se puede acceder a esa cuenta sin su contraseña, así que se avisa a su propietario."
 
-#: admin/class-sml-admin-page.php:944
+#: admin/class-sml-admin-page.php:880
+msgid "WooCommerce"
+msgstr "WooCommerce"
+
+#: admin/class-sml-admin-page.php:881
 msgid "Optional integration with the WooCommerce My Account page."
 msgstr "Integración opcional con la página Mi cuenta de WooCommerce."
 
-#: admin/class-sml-admin-page.php:947
+#: admin/class-sml-admin-page.php:884
 msgid "My Account forms"
 msgstr "Formularios de Mi cuenta"
 
-#: admin/class-sml-admin-page.php:949
+#: admin/class-sml-admin-page.php:886
 msgid "Replace My Account login form"
 msgstr "Reemplazar el formulario de inicio de sesión de Mi cuenta"
 
-#: admin/class-sml-admin-page.php:949
+#: admin/class-sml-admin-page.php:886
 msgid "Swaps WooCommerce's default login form for the Smart Login form."
 msgstr "Sustituye el formulario de inicio de sesión predeterminado de WooCommerce por el de Smart Login."
 
-#: admin/class-sml-admin-page.php:950
+#: admin/class-sml-admin-page.php:887
 msgid "Replace My Account register form"
 msgstr "Reemplazar el formulario de registro de Mi cuenta"
 
-#: admin/class-sml-admin-page.php:950
+#: admin/class-sml-admin-page.php:887
 msgid "Swaps WooCommerce's default register form and applies the same verification flow."
 msgstr "Sustituye el formulario de registro predeterminado de WooCommerce y aplica el mismo flujo de verificación."
 
-#: admin/class-sml-admin-page.php:954
+#: admin/class-sml-admin-page.php:891
 msgid "Require login for these pages"
 msgstr "Exigir inicio de sesión en estas páginas"
 
-#: admin/class-sml-admin-page.php:955
+#: admin/class-sml-admin-page.php:892
 msgid "A visitor who isn't logged in is redirected to the Login page (set under General → \"Shortcode & form page\"), then sent back to the page they wanted once they log in or verify their email. If the Login page isn't set, this protection does nothing rather than risk locking visitors out."
 msgstr "Un visitante sin sesión iniciada es redirigido a la página de inicio de sesión (definida en General → «Shortcode y página del formulario») y, al iniciar sesión o verificar su correo, vuelve a la página que quería. Si la página de inicio de sesión no está definida, esta protección no hace nada para no arriesgarse a dejar fuera a los visitantes."
 
-#: admin/class-sml-admin-page.php:957
+#: admin/class-sml-admin-page.php:894
 msgid "Require login: Cart"
 msgstr "Exigir inicio de sesión: Carrito"
 
-#: admin/class-sml-admin-page.php:958
+#: admin/class-sml-admin-page.php:895
 msgid "Require login: Checkout"
 msgstr "Exigir inicio de sesión: Finalizar compra"
 
-#: admin/class-sml-admin-page.php:968
+#: admin/class-sml-admin-page.php:904
+msgid "Advanced"
+msgstr "Avanzado"
+
+#: admin/class-sml-admin-page.php:905
 msgid "Uninstall behaviour and settings import / export."
 msgstr "Comportamiento al desinstalar e importación / exportación de ajustes."
 
-#: admin/class-sml-admin-page.php:971
+#: admin/class-sml-admin-page.php:908
 msgid "Danger zone"
 msgstr "Zona de peligro"
 
-#: admin/class-sml-admin-page.php:976
+#: admin/class-sml-admin-page.php:913
 msgid "Delete plugin data on uninstall"
 msgstr "Eliminar los datos del plugin al desinstalar"
 
-#: admin/class-sml-admin-page.php:977
+#: admin/class-sml-admin-page.php:914
 msgid "When on, deleting the plugin from Plugins → Installed Plugins permanently drops the verification table and settings. This cannot be undone."
 msgstr "Si está activado, al eliminar el plugin desde Plugins → Plugins instalados se borran de forma permanente la tabla de verificación y los ajustes. No se puede deshacer."
 
-#: admin/class-sml-admin-page.php:982
+#: admin/class-sml-admin-page.php:919
 msgid "Import / export settings"
 msgstr "Importar / exportar ajustes"
 
-#: admin/ui-kit/includes/class-apx-admin-page.php:122
+#: admin/class-sml-admin-page.php:971 admin/class-sml-admin-page.php:1238 admin/class-sml-admin-page.php:1425 admin/class-sml-admin-page.php:1457 includes/class-sml-user-profile.php:91 includes/class-sml-users-list.php:29 includes/class-sml-users-list.php:56 includes/class-sml-users-list.php:104
+msgid "Verified"
+msgstr "Verificado"
+
+#: admin/class-sml-admin-page.php:972 includes/class-sml-users-list.php:105
+msgid "Pending verification"
+msgstr "Pendientes de verificación"
+
+#: admin/class-sml-admin-page.php:973
+msgid "Legacy accounts"
+msgstr "Cuentas antiguas"
+
+#: admin/class-sml-admin-page.php:982
+msgid "Finish the setup"
+msgstr "Termina la configuración"
+
+#: admin/class-sml-admin-page.php:986
+msgid "done"
+msgstr "hecho"
+
+#: admin/class-sml-admin-page.php:986
+msgid "not done"
+msgstr "pendiente"
+
+#: admin/class-sml-admin-page.php:993
+msgid "Shortcuts"
+msgstr "Accesos directos"
+
+#: admin/class-sml-admin-ui.php:112
 msgid "You have 1 unsaved change."
 msgstr "Tienes 1 cambio sin guardar."
 
 #. translators: %d: number of unsaved changes
-#: admin/ui-kit/includes/class-apx-admin-page.php:124
+#: admin/class-sml-admin-ui.php:114
 #, php-format
 msgid "You have %d unsaved changes."
 msgstr "Tienes %d cambios sin guardar."
 
-#: admin/ui-kit/includes/class-apx-admin-page.php:125
+#: admin/class-sml-admin-ui.php:115
 msgid "Settings saved."
 msgstr "Ajustes guardados."
 
-#: admin/ui-kit/includes/class-apx-admin-page.php:126
+#: admin/class-sml-admin-ui.php:116
 msgid "Could not save — please try again."
 msgstr "No se pudo guardar; inténtalo de nuevo."
 
-#: admin/ui-kit/includes/class-apx-admin-page.php:127
+#: admin/class-sml-admin-ui.php:117
 msgid "Changes discarded."
 msgstr "Cambios descartados."
 
-#: admin/ui-kit/includes/class-apx-admin-page.php:128 admin/ui-kit/includes/class-apx-admin-page.php:415
-msgid "Edit list"
-msgstr "Editar lista"
+#: admin/class-sml-admin-ui.php:125
+msgid "Select…"
+msgstr "Seleccionar…"
 
-#. translators: %d: number of entries in the list
-#: admin/ui-kit/includes/class-apx-admin-page.php:130
-msgid "Edit list (1 entry)"
-msgstr "Editar lista (1 entrada)"
+#: admin/class-sml-admin-ui.php:126
+msgid "No matches."
+msgstr "Sin coincidencias."
 
-#: admin/ui-kit/includes/class-apx-admin-page.php:131
+#. translators: %s: name of the item that is taken out of the list
+#: admin/class-sml-admin-ui.php:128
 #, php-format
-msgid "Edit list (%d entries)"
-msgstr "Editar lista (%d entradas)"
+msgid "Remove %s"
+msgstr "Quitar %s"
 
-#: admin/ui-kit/includes/class-apx-admin-page.php:265
-msgid "Need help?"
-msgstr "¿Necesitas ayuda?"
+#: admin/class-sml-admin-ui.php:129
+msgid "Select all"
+msgstr "Seleccionar todo"
 
-#: admin/ui-kit/includes/class-apx-admin-page.php:315
+#: admin/class-sml-admin-ui.php:130
+msgid "Clear"
+msgstr "Vaciar"
+
+#: admin/class-sml-admin-ui.php:254
+msgid "Developer:"
+msgstr "Desarrollador:"
+
+#: admin/class-sml-admin-ui.php:257
+msgid "Close menu"
+msgstr "Cerrar menú"
+
+#: admin/class-sml-admin-ui.php:258 admin/class-sml-admin-ui.php:258
+msgid "Search sections"
+msgstr "Buscar secciones"
+
+#: admin/class-sml-admin-ui.php:259
+msgid "Plugin sections"
+msgstr "Secciones del plugin"
+
+#: admin/class-sml-admin-ui.php:260
+msgid "No section has this name."
+msgstr "Ninguna sección tiene ese nombre."
+
+#: admin/class-sml-admin-ui.php:265
+msgid "Open menu"
+msgstr "Abrir menú"
+
+#: admin/class-sml-admin-ui.php:270
+msgid "Dark mode"
+msgstr "Modo oscuro"
+
+#: admin/class-sml-admin-ui.php:285
+msgid "Unsaved changes"
+msgstr "Cambios sin guardar"
+
+#: admin/class-sml-admin-ui.php:287
 msgid "Discard"
 msgstr "Descartar"
 
-#: admin/ui-kit/includes/class-apx-admin-page.php:316
+#: admin/class-sml-admin-ui.php:288
 msgid "Save changes"
 msgstr "Guardar cambios"
-
-#: admin/ui-kit/includes/class-apx-admin-page.php:325
-msgid "Close"
-msgstr "Cerrar"
-
-#: admin/ui-kit/includes/class-apx-admin-page.php:332
-msgid "Cancel"
-msgstr "Cancelar"
-
-#: admin/ui-kit/includes/class-apx-admin-page.php:333
-msgid "Save"
-msgstr "Guardar"
 
 #: includes/class-sml-email.php:133 includes/class-sml-email.php:298 includes/class-sml-shortcode.php:822 includes/class-sml-shortcode.php:859
 msgid "Reset Password"
@@ -1551,10 +1819,6 @@ msgstr "El registro de cuentas nuevas está desactivado actualmente."
 #: includes/class-sml-google-auth.php:536 includes/class-sml-shortcode.php:483
 msgid "Temporary or disposable email addresses are not allowed."
 msgstr "No se permiten direcciones de correo temporales o desechables."
-
-#: includes/class-sml-loader.php:151
-msgid "Settings"
-msgstr "Ajustes"
 
 #. translators: %d: minutes remaining
 #: includes/class-sml-lockout.php:47
@@ -2203,19 +2467,19 @@ msgstr "Verificar"
 msgid "Not now"
 msgstr "Ahora no"
 
-#: includes/class-sml-sms.php:301
+#: includes/class-sml-sms.php:307
 msgid "SMS sending is not configured."
 msgstr "El envío de SMS no está configurado."
 
-#: includes/class-sml-sms.php:305
+#: includes/class-sml-sms.php:311
 msgid "SMS verification is only available for Iranian mobile numbers."
 msgstr "La verificación por SMS solo está disponible para números móviles iraníes."
 
-#: includes/class-sml-sms.php:338 includes/class-sml-verification.php:178
+#: includes/class-sml-sms.php:348 includes/class-sml-verification.php:178
 msgid "We could not send the SMS. Please try again in a few minutes."
 msgstr "No pudimos enviar el SMS. Inténtalo de nuevo en unos minutos."
 
-#: includes/class-sml-sms.php:355
+#: includes/class-sml-sms.php:365
 msgid "Too many codes have been requested for this number. Please try again later."
 msgstr "Se han solicitado demasiados códigos para este número. Inténtalo más tarde."
 

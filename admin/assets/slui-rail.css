@@ -1,0 +1,90 @@
+/*!
+ * Smart Nik UI — "rail" layout: full-height dark navigation, drawer on small screens.
+ * Loads after slui-brand.css. Active only on .slui[data-layout="rail"].
+ */
+#wpcontent:has(.slui[data-layout="rail"]) { padding-inline-start: 0; }
+.slui-wrap:has(> .slui[data-layout="rail"]) { margin: 0; }
+.slui-wrap:has(> .slui[data-layout="rail"]) > :is(.notice, div.updated, div.error) { margin: 12px 20px; }
+.slui[data-layout="rail"] { --rail: #141414; --rail-text: #e8e8e4; --rail-muted: #a3a39d; --rail-accent: #ffc300; margin: 0; padding: 0; border-radius: 0; background: var(--slui-bg-subtle); }
+.slui[data-layout="rail"] .slui-app { grid-template-columns: 236px minmax(0, 1fr); gap: 0; align-items: stretch; min-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px)); }
+
+.slui[data-layout="rail"] .slui-sidebar { position: sticky; top: var(--wp-admin--admin-bar--height, 32px); display: flex; flex-direction: column; gap: 0; align-self: start; height: calc(100vh - var(--wp-admin--admin-bar--height, 32px)); padding: 0 12px; color: var(--rail-text); background: var(--rail); }
+.slui[data-layout="rail"] .slui-brand { padding: 16px 6px; border-block-end: 1px solid rgb(255 255 255 / .1); }
+.slui[data-layout="rail"] .slui-brand__logo { width: 38px; height: 38px; color: #141414; background: var(--rail-accent); }
+.slui[data-layout="rail"] .slui-brand__name { gap: 0 8px; font-size: 16px; color: #fff; }
+.slui[data-layout="rail"] .slui-brand__by { font-size: 12px; color: var(--rail-muted); }
+.slui[data-layout="rail"] .slui-brand__by a:hover { color: var(--rail-accent); }
+.slui[data-layout="rail"] .slui-version { padding: 0; font-size: 11.5px; color: var(--rail-muted); background: none; border: 0; box-shadow: none; }
+.slui .slui-rail__search { display: flex; align-items: center; gap: 8px; margin-block: 14px; padding-inline: 12px; color: var(--rail-muted); background: rgb(255 255 255 / .07); border-radius: 9px; }
+.slui .slui-rail__search:focus-within { box-shadow: 0 0 0 2px var(--rail-accent); }
+.slui .slui-rail__search input { width: 100%; min-width: 0; min-height: 38px; margin: 0; padding: 0; font: inherit; font-size: 13px; color: #fff; background: none; border: 0; box-shadow: none; outline: 0; }
+.slui .slui-rail__search input::placeholder { color: var(--rail-muted); }
+.slui .slui-rail__none { margin: 0; padding: 8px 12px; font-size: 13px; color: var(--rail-muted); }
+.slui[data-layout="rail"] .slui-sidenav__group { color: var(--rail-muted); }
+.slui[data-layout="rail"] .slui-sidenav__item { min-height: 48px; padding-block: 5px; color: var(--rail-text); }
+.slui[data-layout="rail"] .slui-sidenav__item:hover { color: var(--rail-accent); background: rgb(255 255 255 / .07); }
+.slui[data-layout="rail"] .slui-sidenav__item:is([aria-selected="true"], [aria-current="page"]) { color: #141414; background: var(--rail-accent); box-shadow: none; }
+.slui[data-layout="rail"] .slui-sidenav__item:is([aria-selected="true"], [aria-current="page"]) .slui-icon { color: inherit; }
+.slui[data-layout="rail"] .slui-sidenav__item:focus-visible { outline: 2px solid #fff; outline-offset: -2px; box-shadow: none; }
+/* Only the list scrolls; Settings stays pinned to the bottom of the menu. */
+.slui[data-layout="rail"] .slui-sidenav { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #4a4a46 transparent; }
+.slui[data-layout="rail"] .slui-sidenav > * { flex: none; }
+.slui[data-layout="rail"] .slui-sidenav__end { position: sticky; bottom: 0; margin-block-start: auto; padding-block: 10px 12px; border-block-start: 1px solid rgb(255 255 255 / .14); background: var(--rail); }
+
+.slui[data-layout="rail"] .slui-app__content { padding: 0 28px 40px; }
+.slui[data-layout="rail"] .slui-appbar { min-height: 71px; margin: 0 -28px 24px; padding: 12px 28px; border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
+.slui[data-layout="rail"] .slui-notices { margin-block: 0 22px; }
+.slui .slui-crumbs { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--slui-muted); }
+.slui .slui-crumbs strong { color: var(--slui-text); }
+html:not([dir="rtl"]) .slui .slui-crumbs .slui-icon { transform: scaleX(-1); }
+.slui .slui-infochip { min-height: 38px; padding: 4px 14px; font: inherit; font-size: 13px; color: var(--slui-muted); background: var(--slui-bg-subtle); border: 1px solid var(--slui-border); border-radius: 9px; cursor: pointer; }
+.slui .slui-infochip b { color: var(--slui-text); }
+.slui .slui-infochip:hover { border-color: var(--slui-primary); }
+
+.slui .slui-launch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; margin-block-end: var(--slui-gap); padding: 24px 26px; color: #2b2500; background: var(--slui-brand); border-radius: 14px; }
+.slui .slui-launch h3 { margin: 0; font-size: 19px; font-weight: 700; color: #141414; }
+.slui .slui-launch p { margin: 4px 0 14px; }
+.slui .slui-launch ol { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.slui .slui-launch li { display: flex; align-items: center; gap: 6px; margin: 0; }
+.slui .slui-launch li:not(.is-done) { font-weight: 700; color: #141414; text-decoration: underline; text-underline-offset: 5px; }
+.slui .slui-launch__btn, .slui .slui-launch__btn:hover { color: #fff; background: #141414; border-color: #141414; }
+.slui .slui-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-block-end: var(--slui-gap); }
+.slui .slui-shortcuts button { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px 18px; font: inherit; text-align: start; color: var(--slui-text); background: var(--slui-bg); border: 1px solid var(--slui-border); border-radius: 12px; cursor: pointer; }
+.slui .slui-shortcuts button:hover { border-color: var(--slui-primary); }
+.slui .slui-shortcuts button:focus-visible, .slui .slui-infochip:focus-visible { outline: none; box-shadow: var(--slui-focus); }
+.slui .slui-shortcuts .slui-icon { width: 21px; height: 21px; color: var(--slui-primary); }
+.slui .slui-shortcuts strong, .slui .slui-shortcuts small { display: block; }
+.slui .slui-shortcuts small { font-size: 12.5px; color: var(--slui-muted); }
+
+/* Hamburger drawer. The button, close button and scrim exist only on small screens. */
+.slui .slui-menubtn, .slui .slui-drawer__close, .slui .slui-scrim { display: none; }
+
+@media (max-width: 960px) {
+	.slui[data-layout="rail"] .slui-app { grid-template-columns: minmax(0, 1fr); }
+	.slui[data-layout="rail"] .slui-sidebar {
+		position: fixed; inset-block: 0; inset-inline-start: -320px; z-index: 100001; width: min(300px, 84vw); height: auto; align-self: stretch; overscroll-behavior: contain; visibility: hidden; transition: inset-inline-start .22s ease, visibility 0s .22s;
+	}
+	.slui[data-layout="rail"].is-nav-open .slui-sidebar { inset-inline-start: 0; visibility: visible; transition: inset-inline-start .22s ease; }
+	.slui.is-nav-open .slui-scrim { display: block; position: fixed; inset: 0; z-index: 100000; background: rgb(0 0 0 / .55); }
+	.slui[data-layout="rail"] .slui-brand { padding-inline-end: 46px; }
+	.slui .slui-drawer__close { display: grid; place-items: center; position: absolute; inset-block-start: 14px; inset-inline-end: 10px; width: 44px; height: 44px; padding: 0; color: #fff; background: none; border: 0; border-radius: 9px; cursor: pointer; }
+	.slui .slui-drawer__close:focus-visible { outline: 2px solid var(--rail-accent); }
+	.slui .slui-drawer__close .slui-icon { width: 22px; height: 22px; }
+	.slui .slui-menubtn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; color: #141414; background: var(--slui-brand); border: 0; border-radius: 10px; cursor: pointer; }
+	.slui .slui-menubtn:focus-visible { outline: 2px solid var(--slui-text); outline-offset: 2px; }
+	.slui .slui-menubtn .slui-icon { width: 22px; height: 22px; }
+	.slui[data-layout="rail"] .slui-sidenav { flex-direction: column; padding: 0; overflow: hidden auto; background: none; border: 0; }
+	.slui[data-layout="rail"] .slui-sidenav__group { display: block; }
+	.slui[data-layout="rail"] .slui-sidenav__item { width: 100%; min-height: 46px; padding: 8px 12px; }
+	.slui .slui-rail__search input { min-height: 44px; font-size: 16px; }
+	.slui[data-layout="rail"] .slui-app__content { padding-inline: 16px; }
+	.slui[data-layout="rail"] .slui-appbar { position: sticky; top: var(--wp-admin--admin-bar--height, 46px); z-index: 20; flex-wrap: nowrap; min-height: 64px; margin-inline: -16px; padding: 10px 16px; }
+}
+@media (max-width: 640px) {
+	.slui .slui-shortcuts { grid-template-columns: minmax(0, 1fr); }
+	.slui .slui-crumbs span, .slui .slui-crumbs .slui-icon, .slui .slui-infochip { display: none; }
+	.slui .slui-crumbs strong { font-size: 15px; }
+	.slui[data-layout="rail"] .slui-appbar__actions .slui-btn--primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* WordPress stops fixing its admin bar here, so the plugin bar sticks to the very top. */
+@media (max-width: 600px) { .slui[data-layout="rail"] .slui-appbar { top: 0; } }

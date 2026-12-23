@@ -1,0 +1,647 @@
+/*!
+ * SLUI — modern admin UI kit for WordPress plugins (LTR + RTL, light + dark).
+ * No dependencies. Direction is handled with CSS logical properties, so the
+ * same file works for English (dir="ltr") and Persian (dir="rtl") without an
+ * -rtl.css twin.
+ *
+ *   <div class="slui">                      light (default)
+ *   <div class="slui" data-scheme="dark">   dark
+ *   <div class="slui" data-scheme="auto">   follow the OS
+ *   <div class="slui" data-accent="admin">  use the user's admin color scheme as accent
+ *
+ * Rename the "slui" prefix to your plugin's prefix before shipping
+ * (see references/naming-and-prefix.md).
+ */
+
+/* ---------- Tokens ---------- */
+.slui {
+	--slui-primary: #4f46e5;
+	--slui-primary-hover: #4338ca;
+	--slui-on-primary: #fff;
+	--slui-primary-soft: color-mix(in srgb, var(--slui-primary) 10%, transparent);
+	--slui-ring: color-mix(in srgb, var(--slui-primary) 28%, transparent);
+	--slui-text: #18181b;
+	--slui-muted: #71717a;
+	--slui-subtle: #a1a1aa;
+	--slui-border: #e4e4e7;
+	--slui-border-soft: #f0f0f2;
+	--slui-bg: #fff;
+	--slui-bg-subtle: #f8f8fa;
+	--slui-hover: rgb(24 24 27 / .05);
+	--slui-field-bg: #fff;
+	--slui-track: #e4e4e7;
+	--slui-danger: #e11d48;
+	--slui-success: #16a34a;
+	--slui-warning: #d97706;
+	--slui-info: #2563eb;
+	--slui-radius: 12px;
+	--slui-radius-sm: 8px;
+	--slui-control-h: 38px;
+	--slui-gap: 16px;
+	--slui-shadow-xs: 0 1px 2px rgb(16 24 40 / .05);
+	--slui-shadow-sm: 0 1px 3px rgb(16 24 40 / .06), 0 1px 2px rgb(16 24 40 / .04);
+	--slui-shadow: 0 12px 32px -8px rgb(16 24 40 / .18), 0 4px 8px -4px rgb(16 24 40 / .08);
+	--slui-focus: 0 0 0 3px var(--slui-ring);
+	--slui-sticky-top: calc(var(--wp-admin--admin-bar--height, 32px) + 16px);
+	--slui-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+
+	font-family: var(--slui-font);
+	font-size: 14px;
+	line-height: 1.6;
+	letter-spacing: -.003em;
+	color: var(--slui-text);
+	box-sizing: border-box;
+}
+.slui *, .slui *::before, .slui *::after { box-sizing: inherit; }
+
+/* Persian / Arabic. Bundle the font locally; never hot-link a CDN in wp-admin. */
+.slui:lang(fa), .slui:lang(ar) {
+	--slui-font: "Vazirmatn", "Vazir", Tahoma, "Segoe UI", sans-serif;
+	line-height: 1.8;
+	letter-spacing: 0;
+}
+
+/* Accent from the user's admin color scheme (Users → Profile → Admin Color Scheme). */
+.slui[data-accent="admin"] {
+	--slui-primary: var(--wp-admin-theme-color, #2271b1);
+	--slui-primary-hover: var(--wp-admin-theme-color-darker-10, #135e96);
+}
+
+/* Dark scheme */
+.slui[data-scheme="dark"] {
+	--slui-primary: #818cf8;
+	--slui-primary-hover: #a5b4fc;
+	--slui-on-primary: #111;
+	--slui-text: #fafafa;
+	--slui-muted: #a1a1aa;
+	--slui-subtle: #71717a;
+	--slui-border: #2e2e33;
+	--slui-border-soft: #232327;
+	--slui-bg: #18181b;
+	--slui-bg-subtle: #1f1f23;
+	--slui-hover: rgb(255 255 255 / .05);
+	--slui-field-bg: #111113;
+	--slui-track: #3f3f46;
+	--slui-shadow-xs: none;
+	--slui-shadow-sm: 0 0 0 1px rgb(255 255 255 / .02);
+	--slui-shadow: 0 16px 40px -8px rgb(0 0 0 / .6);
+	color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+	.slui[data-scheme="auto"] {
+		--slui-primary: #818cf8;
+		--slui-primary-hover: #a5b4fc;
+		--slui-on-primary: #111;
+		--slui-text: #fafafa;
+		--slui-muted: #a1a1aa;
+		--slui-subtle: #71717a;
+		--slui-border: #2e2e33;
+		--slui-border-soft: #232327;
+		--slui-bg: #18181b;
+		--slui-bg-subtle: #1f1f23;
+		--slui-hover: rgb(255 255 255 / .05);
+		--slui-field-bg: #111113;
+		--slui-track: #3f3f46;
+		--slui-shadow-xs: none;
+		--slui-shadow-sm: 0 0 0 1px rgb(255 255 255 / .02);
+		--slui-shadow: 0 16px 40px -8px rgb(0 0 0 / .6);
+		color-scheme: dark;
+	}
+}
+/* In dark, the plugin area becomes a dark panel inside the (light) wp-admin page. */
+.slui[data-scheme="dark"] { background: #0c0c0e; padding: 16px 20px 24px; border-radius: 16px; margin-block-start: 12px; }
+@media (prefers-color-scheme: dark) {
+	.slui[data-scheme="auto"] { background: #0c0c0e; padding: 16px 20px 24px; border-radius: 16px; margin-block-start: 12px; }
+}
+
+.slui [hidden] { display: none !important; }
+.slui a { color: var(--slui-primary); }
+.slui .slui-sr-only {
+	position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+	overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+/* Icons that point "forward" (chevrons, arrows) must mirror in RTL. */
+[dir="rtl"] .slui .slui-flip { transform: scaleX(-1); }
+.slui .slui-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+@keyframes slui-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } } /* rtl-ok: vertical */
+@keyframes slui-shimmer { from { background-position: 100% 50%; } to { background-position: 0 50%; } } /* rtl-ok: symmetric */
+
+/* =====================================================================
+   App shell: notices → plugin header → sidebar + content
+   ===================================================================== */
+
+/* Notices zone (top of the page, above the plugin header). Core and other
+   plugins' notices land just above it, after <hr class="wp-header-end">. */
+.slui .slui-notices { display: grid; gap: 10px; margin-block: 12px; }
+.slui .slui-notices:empty { display: none; }
+.slui .slui-notices > .slui-notice { margin: 0; }
+
+/* Core notices on our screen (the kit CSS only loads on the plugin's pages). */
+.slui-wrap > .notice, .slui-wrap > div.updated, .slui-wrap > div.error {
+	margin: 12px 0; border-radius: 10px; box-shadow: 0 1px 2px rgb(16 24 40 / .05); /* keep core's colored start border */
+}
+.slui-wrap > hr.wp-header-end { margin: 0; border: 0; }
+
+/* Plugin header: logo + name + version + developer, actions on the end side. */
+.slui .slui-appbar {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+	padding: 14px 18px; margin-block: 12px 20px;
+	background: var(--slui-bg); border: 1px solid var(--slui-border); border-radius: var(--slui-radius); box-shadow: var(--slui-shadow-sm);
+}
+.slui .slui-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.slui .slui-brand__logo {
+	display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 11px;
+	color: #fff; font-size: 15px; font-weight: 700; letter-spacing: -.02em;
+	background: linear-gradient(135deg, var(--slui-primary), color-mix(in srgb, var(--slui-primary) 55%, #ec4899));
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 2px 6px -1px color-mix(in srgb, var(--slui-primary) 40%, transparent);
+}
+.slui .slui-brand__logo img, .slui .slui-brand__logo svg { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.slui .slui-brand__text { min-width: 0; }
+.slui .slui-brand__name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 0; font-size: 17px; font-weight: 650; letter-spacing: -.015em; line-height: 1.35; color: var(--slui-text); }
+.slui .slui-brand__by { margin: 0; font-size: 13px; color: var(--slui-muted); }
+.slui .slui-brand__by a { color: inherit; font-weight: 500; text-decoration: none; }
+.slui .slui-brand__by a:hover { color: var(--slui-primary); text-decoration: underline; }
+.slui .slui-version { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.slui .slui-appbar__actions { margin-inline-start: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Sidebar + content */
+.slui .slui-app { display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 24px; align-items: start; }
+.slui .slui-app__content { min-width: 0; }
+.slui .slui-sidebar { position: sticky; top: var(--slui-sticky-top); display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.slui .slui-sidenav { display: flex; flex-direction: column; gap: 2px; }
+.slui .slui-tabpanel { scroll-margin-top: var(--slui-sticky-top); }
+.slui .slui-sidenav__group {
+	padding: 14px 12px 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--slui-subtle);
+}
+.slui .slui-sidenav__group:first-child { padding-block-start: 0; }
+.slui .slui-sidenav__item {
+	display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 8px 12px;
+	font: inherit; font-weight: 500; text-align: start; text-decoration: none; color: var(--slui-muted);
+	background: transparent; border: 0; border-radius: var(--slui-radius-sm); cursor: pointer;
+	transition: background .15s, color .15s, box-shadow .15s;
+}
+.slui .slui-sidenav__item .slui-icon { width: 18px; height: 18px; }
+.slui .slui-sidenav__item:hover { color: var(--slui-text); background: var(--slui-hover); }
+.slui .slui-sidenav__item[aria-selected="true"],
+.slui .slui-sidenav__item[aria-current="page"] {
+	color: var(--slui-text); background: var(--slui-bg); box-shadow: var(--slui-shadow-sm), 0 0 0 1px var(--slui-border);
+}
+.slui .slui-sidenav__item[aria-selected="true"] .slui-icon,
+.slui .slui-sidenav__item[aria-current="page"] .slui-icon { color: var(--slui-primary); }
+.slui .slui-sidenav__item:focus-visible { outline: none; box-shadow: var(--slui-focus); }
+.slui .slui-sidenav__count {
+	margin-inline-start: auto; min-width: 20px; padding: 0 6px; border-radius: 999px;
+	font-size: 11.5px; font-weight: 600; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums;
+	color: var(--slui-muted); background: var(--slui-bg-subtle); box-shadow: inset 0 0 0 1px var(--slui-border);
+}
+.slui .slui-sidenav__footer {
+	padding: 14px; border-radius: var(--slui-radius);
+	background: var(--slui-primary-soft); border: 1px solid color-mix(in srgb, var(--slui-primary) 20%, transparent); font-size: 13px;
+}
+.slui .slui-sidenav__footer strong { display: block; margin-block-end: 2px; }
+.slui .slui-sidenav__footer p { margin: 0 0 10px; color: var(--slui-muted); }
+@media (max-width: 960px) {
+	.slui .slui-app { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+	.slui .slui-sidebar { position: static; }
+	.slui .slui-sidenav {
+		flex-direction: row; gap: 2px; padding: 4px; overflow-x: auto; scrollbar-width: none;
+		background: var(--slui-bg-subtle); border: 1px solid var(--slui-border); border-radius: 10px;
+	}
+	.slui .slui-sidenav__group, .slui .slui-sidenav__footer { display: none; }
+	.slui .slui-sidenav__item { flex: none; width: auto; white-space: nowrap; padding: 6px 12px; }
+}
+
+/* Section heading inside the content column */
+.slui .slui-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-block-end: 20px; }
+.slui .slui-page-head__text { min-width: 0; }
+.slui .slui-page-head h1, .slui .slui-page-head h2 { margin: 0; padding: 0; font-size: 21px; font-weight: 650; letter-spacing: -.02em; line-height: 1.35; color: var(--slui-text); }
+.slui .slui-page-head p { margin: 4px 0 0; font-size: 14px; color: var(--slui-muted); }
+.slui .slui-page-head__actions { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Simple single-screen header (no sidebar) */
+.slui .slui-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 16px 20px; }
+.slui .slui-header h1 { margin: 0; padding: 0; font-size: 24px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; }
+.slui .slui-header__sub { flex-basis: 100%; order: 3; margin: -6px 0 0; color: var(--slui-muted); }
+.slui .slui-header__actions { margin-inline-start: auto; display: flex; gap: 8px; }
+
+/* =====================================================================
+   Layout primitives
+   ===================================================================== */
+.slui .slui-card {
+	background: var(--slui-bg); border: 1px solid var(--slui-border); border-radius: var(--slui-radius);
+	box-shadow: var(--slui-shadow-sm); margin-block-end: var(--slui-gap);
+}
+.slui .slui-card__head { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-block-end: 1px solid var(--slui-border-soft); }
+.slui .slui-card__head h2, .slui .slui-card__head h3 { margin: 0; padding: 0; font-size: 15px; font-weight: 600; color: var(--slui-text); }
+.slui .slui-card__head p { margin: 2px 0 0; font-size: 13px; color: var(--slui-muted); }
+.slui .slui-card__head > :last-child:not(:first-child) { margin-inline-start: auto; }
+.slui .slui-card__body { padding: 22px; }
+.slui .slui-card__body--flush { padding: 0; }
+.slui .slui-card__foot {
+	display: flex; gap: 8px; justify-content: flex-end; padding: 12px 22px;
+	border-block-start: 1px solid var(--slui-border-soft); background: var(--slui-bg-subtle);
+	border-end-start-radius: var(--slui-radius); border-end-end-radius: var(--slui-radius);
+}
+.slui .slui-grid { display: grid; gap: var(--slui-gap); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.slui .slui-stack { display: flex; flex-direction: column; gap: 8px; }
+.slui .slui-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* =====================================================================
+   Buttons
+   ===================================================================== */
+.slui .slui-btn {
+	display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+	min-height: var(--slui-control-h); margin: 0; padding: 0 14px;
+	font: inherit; font-weight: 550; line-height: 1; white-space: nowrap; text-decoration: none;
+	color: var(--slui-text); background: var(--slui-bg);
+	border: 1px solid var(--slui-border); border-radius: var(--slui-radius-sm); box-shadow: var(--slui-shadow-xs);
+	cursor: pointer; transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .05s;
+}
+.slui .slui-btn:hover { color: var(--slui-text); background: var(--slui-bg-subtle); }
+.slui .slui-btn:active { transform: translateY(1px); } /* rtl-ok: vertical */
+.slui .slui-btn:focus-visible { outline: none; box-shadow: var(--slui-focus); }
+.slui .slui-btn--primary {
+	color: var(--slui-on-primary); background: var(--slui-primary); border-color: transparent;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / .15), 0 1px 2px rgb(16 24 40 / .12);
+}
+.slui .slui-btn--primary:hover { color: var(--slui-on-primary); background: var(--slui-primary-hover); }
+.slui .slui-btn--danger { color: var(--slui-danger); }
+.slui .slui-btn--danger:hover { color: var(--slui-danger); background: color-mix(in srgb, var(--slui-danger) 8%, transparent); }
+.slui .slui-btn--ghost { color: var(--slui-muted); background: transparent; border-color: transparent; box-shadow: none; }
+.slui .slui-btn--ghost:hover { color: var(--slui-text); background: var(--slui-hover); }
+.slui .slui-btn--sm { min-height: 30px; padding: 0 10px; font-size: 13px; }
+.slui .slui-btn--icon { padding: 0; width: var(--slui-control-h); }
+.slui .slui-btn--sm.slui-btn--icon { width: 30px; }
+.slui .slui-btn:disabled, .slui .slui-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; pointer-events: none; }
+
+/* =====================================================================
+   Form fields
+   ===================================================================== */
+.slui .slui-field { display: grid; gap: 6px; margin-block-end: 20px; }
+.slui .slui-field:last-child { margin-block-end: 0; }
+.slui .slui-label { font-weight: 550; font-size: 13.5px; color: var(--slui-text); }
+.slui .slui-label small { display: block; font-weight: 400; font-size: 13px; color: var(--slui-muted); }
+.slui .slui-label .slui-required { color: var(--slui-danger); margin-inline-start: 2px; }
+.slui .slui-help { display: block; margin: 0; font-size: 13px; color: var(--slui-muted); }
+.slui .slui-error-text { margin: 0; font-size: 13px; color: var(--slui-danger); }
+
+/* Settings row: label column + control column, divided rows (stacks on mobile). */
+.slui .slui-field--row {
+	grid-template-columns: minmax(160px, 240px) 1fr; align-items: start; column-gap: 32px;
+	margin: 0; padding-block: 18px; border-block-end: 1px solid var(--slui-border-soft);
+}
+.slui .slui-field--row:first-child { padding-block-start: 0; }
+.slui .slui-field--row:last-child { padding-block-end: 0; border-block-end: 0; }
+.slui .slui-field--row > .slui-label { padding-block-start: 8px; }
+.slui .slui-field--row > .slui-control { display: grid; gap: 6px; min-width: 0; }
+@media (max-width: 782px) {
+	.slui .slui-field--row { grid-template-columns: 1fr; row-gap: 8px; }
+	.slui .slui-field--row > .slui-label { padding-block-start: 0; }
+}
+
+.slui .slui-input,
+.slui .slui-select,
+.slui .slui-textarea {
+	width: 100%; max-width: 100%; min-height: var(--slui-control-h); margin: 0;
+	padding: 6px 12px; font: inherit; line-height: 1.5; color: var(--slui-text);
+	background-color: var(--slui-field-bg); border: 1px solid var(--slui-border); border-radius: var(--slui-radius-sm);
+	box-shadow: var(--slui-shadow-xs); transition: border-color .15s, box-shadow .15s;
+}
+.slui .slui-input::placeholder, .slui .slui-textarea::placeholder { color: var(--slui-subtle); }
+.slui .slui-textarea { min-height: 96px; resize: vertical; }
+.slui .slui-input:focus, .slui .slui-select:focus, .slui .slui-textarea:focus {
+	outline: none; border-color: var(--slui-primary); box-shadow: var(--slui-focus);
+}
+.slui .slui-input[aria-invalid="true"], .slui .slui-select[aria-invalid="true"], .slui .slui-textarea[aria-invalid="true"] {
+	border-color: var(--slui-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--slui-danger) 15%, transparent);
+}
+.slui .slui-input:disabled, .slui .slui-select:disabled, .slui .slui-textarea:disabled { background: var(--slui-bg-subtle); color: var(--slui-muted); cursor: not-allowed; }
+/* Values that are always LTR (URLs, emails, API keys, code) inside an RTL page. */
+.slui .slui-ltr { direction: ltr; text-align: start; }
+[dir="rtl"] .slui .slui-ltr { text-align: end; }
+.slui .slui-input--sm { max-width: 120px; }
+.slui .slui-input--md { max-width: 340px; }
+
+/* Native select with a direction-aware chevron. */
+.slui .slui-select {
+	appearance: none; -webkit-appearance: none; cursor: pointer; padding-inline-end: 34px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat; background-size: 16px; background-position: right 10px center; /* rtl-ok: overridden below */
+}
+[dir="rtl"] .slui .slui-select { background-position: left 10px center; } /* rtl-ok */
+.slui select.slui-select[multiple] { background-image: none; padding-inline-end: 12px; min-height: 120px; }
+
+/* Input with prefix/suffix (e.g. "px", "%", currency). */
+.slui .slui-input-group { display: flex; align-items: stretch; max-width: 100%; }
+.slui .slui-input-group > .slui-input { flex: 1; min-width: 0; border-radius: 0; }
+.slui .slui-input-group > :first-child { border-start-start-radius: var(--slui-radius-sm); border-end-start-radius: var(--slui-radius-sm); }
+.slui .slui-input-group > :last-child { border-start-end-radius: var(--slui-radius-sm); border-end-end-radius: var(--slui-radius-sm); }
+.slui .slui-input-group__addon {
+	display: flex; align-items: center; padding: 0 12px; color: var(--slui-muted);
+	background: var(--slui-bg-subtle); border: 1px solid var(--slui-border);
+}
+.slui .slui-input-group__addon:first-child { border-inline-end: 0; }
+.slui .slui-input-group__addon:last-child { border-inline-start: 0; }
+
+/* Checkbox & radio: native controls, recolored. */
+.slui .slui-check { display: inline-flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.slui .slui-check input[type="checkbox"], .slui .slui-check input[type="radio"] { margin: 0; margin-block-start: .3em; accent-color: var(--slui-primary); }
+.slui .slui-choices { display: grid; gap: 8px; }
+.slui .slui-choices--inline { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+/* ---------- Toggle switch ----------
+   <input type="checkbox" role="switch" class="slui-switch">
+   inset-inline-start makes the knob slide the right way in RTL. */
+.slui input[type="checkbox"].slui-switch {
+	appearance: none; -webkit-appearance: none; position: relative; flex: none;
+	width: 36px; height: 20px; min-width: 36px; margin: 0; padding: 0;
+	background: var(--slui-track); border: 0; border-radius: 999px; box-shadow: none;
+	cursor: pointer; transition: background .2s; vertical-align: middle;
+}
+.slui input[type="checkbox"].slui-switch::before {
+	content: ""; position: absolute; inset-block-start: 2px; inset-inline-start: 2px;
+	width: 16px; height: 16px; margin: 0; border-radius: 50%; background: #fff;
+	box-shadow: 0 1px 3px rgb(0 0 0 / .2), 0 1px 2px rgb(0 0 0 / .1);
+	transition: inset-inline-start .2s cubic-bezier(.4, 0, .2, 1);
+}
+.slui input[type="checkbox"].slui-switch:checked { background: var(--slui-primary); }
+.slui input[type="checkbox"].slui-switch:checked::before { content: ""; inset-inline-start: 18px; width: 16px; height: 16px; margin: 0; float: none; }
+.slui input[type="checkbox"].slui-switch:focus-visible { outline: none; box-shadow: var(--slui-focus); }
+.slui input[type="checkbox"].slui-switch:disabled { opacity: .45; cursor: not-allowed; }
+.slui .slui-switch-label { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.slui .slui-switch-row {
+	display: flex; align-items: center; justify-content: space-between; gap: 16px;
+	padding-block: 14px; border-block-end: 1px solid var(--slui-border-soft);
+}
+.slui .slui-switch-row:first-child { padding-block-start: 0; }
+.slui .slui-switch-row:last-child { padding-block-end: 0; border-block-end: 0; }
+.slui .slui-switch-row label { cursor: pointer; }
+.slui .slui-switch-row strong { display: block; font-weight: 550; }
+
+/* ---------- Segmented control ---------- */
+.slui .slui-segmented {
+	display: inline-flex; justify-self: start; width: max-content; max-width: 100%; padding: 3px; gap: 2px;
+	background: var(--slui-bg-subtle); border: 1px solid var(--slui-border); border-radius: 10px;
+}
+.slui .slui-segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.slui .slui-segmented label {
+	padding: 5px 14px; border-radius: 7px; cursor: pointer; color: var(--slui-muted); font-weight: 500;
+	transition: background .15s, color .15s;
+}
+.slui .slui-segmented label:hover { color: var(--slui-text); }
+.slui .slui-segmented input:checked + label { color: var(--slui-text); background: var(--slui-bg); box-shadow: var(--slui-shadow-sm), 0 0 0 1px var(--slui-border); }
+.slui .slui-segmented input:focus-visible + label { box-shadow: var(--slui-focus); }
+
+/* ---------- Multi-select (enhanced <select multiple>, see slui.js) ---------- */
+.slui .slui-ms { position: relative; width: 100%; }
+.slui .slui-ms__control {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+	min-height: var(--slui-control-h); padding: 4px 8px; padding-inline-end: 34px;
+	background: var(--slui-field-bg); border: 1px solid var(--slui-border); border-radius: var(--slui-radius-sm);
+	box-shadow: var(--slui-shadow-xs); cursor: text; transition: border-color .15s, box-shadow .15s;
+}
+.slui .slui-ms.is-open .slui-ms__control, .slui .slui-ms__control:focus-within { border-color: var(--slui-primary); box-shadow: var(--slui-focus); }
+.slui .slui-ms__toggle {
+	position: absolute; inset-block-start: 0; inset-inline-end: 0; width: 34px; height: var(--slui-control-h);
+	display: flex; align-items: center; justify-content: center;
+	background: none; border: 0; color: var(--slui-muted); cursor: pointer; padding: 0;
+}
+.slui .slui-ms__toggle svg { transition: transform .15s; }
+.slui .slui-ms.is-open .slui-ms__toggle svg { transform: rotate(180deg); }
+.slui input.slui-ms__search {
+	flex: 1 1 80px; min-width: 80px; min-height: 26px; margin: 0; padding: 0 4px;
+	font: inherit; color: var(--slui-text); border: 0; outline: none; background: transparent; box-shadow: none;
+}
+.slui input.slui-ms__search::placeholder { color: var(--slui-subtle); }
+.slui input.slui-ms__search:focus { box-shadow: none; border: 0; }
+.slui .slui-chip {
+	display: inline-flex; align-items: center; gap: 2px; max-width: 100%;
+	padding-block: 0; padding-inline: 8px 2px; font-size: 13px; font-weight: 500; line-height: 24px;
+	color: var(--slui-text); background: var(--slui-bg-subtle); border: 1px solid var(--slui-border); border-radius: 6px;
+}
+.slui .slui-chip__remove {
+	display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0;
+	border: 0; border-radius: 4px; background: none; color: var(--slui-muted); cursor: pointer; font-size: 15px; line-height: 1;
+}
+.slui .slui-chip__remove:hover { color: var(--slui-text); background: var(--slui-hover); }
+.slui .slui-ms__list {
+	position: absolute; z-index: 100; inset-inline: 0; inset-block-start: calc(100% + 6px);
+	max-height: 260px; overflow-y: auto; margin: 0; padding: 6px; list-style: none;
+	background: var(--slui-bg); border: 1px solid var(--slui-border); border-radius: 10px; box-shadow: var(--slui-shadow);
+	animation: slui-pop .14s ease-out;
+}
+.slui .slui-ms__option { display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 8px; border-radius: 6px; cursor: pointer; }
+.slui .slui-ms__option::before {
+	content: ""; flex: none; width: 16px; height: 16px; border: 1px solid var(--slui-border); border-radius: 4px;
+	background: var(--slui-field-bg) center / 12px no-repeat;
+}
+.slui .slui-ms__option[aria-selected="true"]::before {
+	background-color: var(--slui-primary); border-color: var(--slui-primary);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E");
+}
+.slui .slui-ms__option.is-active { background: var(--slui-hover); }
+.slui .slui-ms__option[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.slui .slui-ms__group { padding: 8px 8px 4px; font-size: 12px; font-weight: 600; color: var(--slui-subtle); }
+.slui .slui-ms__empty { padding: 8px; color: var(--slui-muted); }
+.slui .slui-ms__actions { display: flex; justify-content: space-between; gap: 8px; padding: 2px 2px 6px; margin-block-end: 4px; border-block-end: 1px solid var(--slui-border-soft); }
+.slui .slui-ms__actions button { background: none; border: 0; padding: 2px 6px; color: var(--slui-primary); cursor: pointer; font: inherit; font-size: 13px; font-weight: 500; border-radius: 4px; }
+.slui .slui-ms__actions button:hover { background: var(--slui-primary-soft); }
+
+/* ---------- Tabs (horizontal). Default: underline. --pills: segmented look. ---------- */
+.slui .slui-tabs {
+	display: flex; gap: 4px; margin: 0 0 20px; padding: 0; border-block-end: 1px solid var(--slui-border);
+	overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+.slui .slui-tab {
+	position: relative; padding: 10px 12px; margin: 0; font: inherit; font-weight: 500; white-space: nowrap;
+	color: var(--slui-muted); background: none; border: 0; cursor: pointer; transition: color .15s;
+}
+.slui .slui-tab:hover { color: var(--slui-text); }
+.slui .slui-tab[aria-selected="true"] { color: var(--slui-text); }
+.slui .slui-tab[aria-selected="true"]::after {
+	content: ""; position: absolute; inset-inline: 8px; inset-block-end: 0; height: 2px; background: var(--slui-primary); border-radius: 2px;
+}
+.slui .slui-tab:focus-visible { outline: none; box-shadow: inset var(--slui-focus); border-radius: 6px; }
+.slui .slui-tabs--pills {
+	display: inline-flex; max-width: 100%; gap: 2px; padding: 4px;
+	background: var(--slui-bg-subtle); border: 1px solid var(--slui-border); border-radius: 10px;
+}
+.slui .slui-tabs--pills .slui-tab { padding: 6px 14px; border-radius: 7px; transition: background .15s, color .15s; }
+.slui .slui-tabs--pills .slui-tab[aria-selected="true"] { background: var(--slui-bg); box-shadow: var(--slui-shadow-sm), 0 0 0 1px var(--slui-border); }
+.slui .slui-tabs--pills .slui-tab[aria-selected="true"]::after { content: none; }
+.slui .slui-tabpanel:focus-visible { outline: none; }
+
+/* =====================================================================
+   Feedback: notices, badges, toasts, save bar, skeleton, empty state
+   ===================================================================== */
+.slui .slui-notice {
+	--tone: var(--slui-info);
+	display: flex; align-items: center; gap: 10px; margin-block-end: var(--slui-gap); padding: 12px 14px;
+	color: var(--slui-text); background: color-mix(in srgb, var(--tone) 7%, var(--slui-bg));
+	border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent); border-radius: 10px;
+}
+.slui .slui-notice p { margin: 0; flex: 1; font-size: 14px; }
+.slui .slui-notice--success { --tone: var(--slui-success); }
+.slui .slui-notice--warning { --tone: var(--slui-warning); }
+.slui .slui-notice--error { --tone: var(--slui-danger); }
+.slui .slui-notice__icon { flex: none; width: 20px; height: 20px; color: var(--tone); }
+.slui .slui-notice__close { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; font-size: 18px; line-height: 1; color: var(--slui-muted); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.slui .slui-notice__close:hover { color: var(--slui-text); background: var(--slui-hover); }
+
+.slui .slui-badge {
+	display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; font-size: 12px; font-weight: 550; line-height: 22px;
+	white-space: nowrap; border-radius: 6px; color: var(--slui-muted);
+	background: color-mix(in srgb, currentColor 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
+}
+.slui .slui-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.slui .slui-badge--plain::before { content: none; }
+.slui .slui-badge--success { color: var(--slui-success); }
+.slui .slui-badge--warning { color: var(--slui-warning); }
+.slui .slui-badge--danger { color: var(--slui-danger); }
+.slui .slui-badge--info { color: var(--slui-info); }
+.slui .slui-badge--primary { color: var(--slui-primary); }
+
+.slui .slui-toasts { position: fixed; z-index: 100000; inset-block-end: 24px; inset-inline-end: 24px; display: grid; gap: 8px; max-width: calc(100vw - 48px); }
+.slui .slui-toast {
+	display: flex; align-items: center; gap: 10px; min-width: 260px; padding: 12px 14px;
+	color: #fafafa; background: #18181b; border-radius: 10px; box-shadow: var(--slui-shadow);
+	animation: slui-pop .2s ease-out;
+}
+.slui[data-scheme="dark"] .slui-toast { color: #18181b; background: #fafafa; }
+.slui .slui-toast .slui-icon { width: 18px; height: 18px; color: #4ade80; }
+.slui .slui-toast--error .slui-icon { color: #fb7185; }
+.slui .slui-toast--info .slui-icon { color: #60a5fa; }
+.slui .slui-toast.is-leaving { opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; } /* rtl-ok: vertical */
+
+.slui .slui-savebar {
+	position: sticky; inset-block-end: 16px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+	margin-block-start: 16px; padding-block: 10px; padding-inline: 16px 10px;
+	background: var(--slui-bg); border: 1px solid var(--slui-border); border-radius: var(--slui-radius); box-shadow: var(--slui-shadow);
+	animation: slui-pop .18s ease-out;
+}
+/* Hide the bar while the form's own sections are not on screen (sidebar moved elsewhere). */
+.slui form:has(> .slui-tabpanel):not(:has(> .slui-tabpanel:not([hidden]))) > .slui-savebar { display: none; }
+.slui .slui-savebar__text { margin-inline-end: auto; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.slui .slui-savebar__text::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--slui-warning); }
+
+.slui .slui-skeleton {
+	display: block; height: 12px; border-radius: 6px;
+	background: linear-gradient(90deg, var(--slui-bg-subtle) 25%, var(--slui-border) 37%, var(--slui-bg-subtle) 63%) 0 0 / 400% 100%; /* rtl-ok: symmetric */
+	animation: slui-shimmer 1.4s ease infinite;
+}
+
+.slui .slui-empty { padding: 48px 20px; text-align: center; color: var(--slui-muted); }
+.slui .slui-empty__icon { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-block-end: 12px; border-radius: 12px; color: var(--slui-primary); background: var(--slui-primary-soft); }
+.slui .slui-empty__icon .slui-icon { width: 22px; height: 22px; }
+.slui .slui-empty h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; color: var(--slui-text); }
+.slui .slui-empty p { margin: 0 0 16px; }
+
+/* =====================================================================
+   Data display: stats, avatars, toolbar, table, pagination
+   ===================================================================== */
+.slui .slui-stats { display: grid; gap: var(--slui-gap); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-block-end: var(--slui-gap); }
+.slui .slui-stat { padding: 18px 20px; background: var(--slui-bg); border: 1px solid var(--slui-border); border-radius: var(--slui-radius); box-shadow: var(--slui-shadow-sm); }
+.slui .slui-stat__label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--slui-muted); }
+.slui .slui-stat__value { margin-block: 6px 4px; font-size: 28px; font-weight: 650; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.slui .slui-stat__delta { font-size: 12.5px; font-weight: 550; }
+.slui .slui-stat__delta.is-up { color: var(--slui-success); }
+.slui .slui-stat__delta.is-down { color: var(--slui-danger); }
+.slui .slui-stat__delta span { color: var(--slui-muted); font-weight: 400; }
+
+.slui .slui-avatar {
+	--h: 230; display: inline-flex; align-items: center; justify-content: center; flex: none;
+	width: 32px; height: 32px; border-radius: 50%; font-size: 12px; font-weight: 600;
+	color: hsl(var(--h) 55% 35%); background: hsl(var(--h) 80% 94%);
+}
+.slui[data-scheme="dark"] .slui-avatar { color: hsl(var(--h) 80% 80%); background: hsl(var(--h) 35% 22%); }
+.slui .slui-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.slui .slui-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.slui .slui-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-end: 12px; }
+.slui .slui-toolbar__end { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.slui .slui-toolbar .slui-select, .slui .slui-toolbar .slui-input { width: auto; }
+.slui .slui-toolbar .slui-ms { width: 240px; }
+.slui .slui-search { position: relative; }
+.slui .slui-search .slui-icon { position: absolute; inset-block-start: 50%; inset-inline-start: 11px; transform: translateY(-50%); color: var(--slui-subtle); pointer-events: none; } /* rtl-ok: vertical */
+.slui .slui-search .slui-input { padding-inline-start: 34px; width: 260px; }
+.slui .slui-bulkbar {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; margin-block-end: 12px;
+	background: var(--slui-primary-soft); border: 1px solid color-mix(in srgb, var(--slui-primary) 20%, transparent); border-radius: 10px;
+}
+
+.slui .slui-table-wrap {
+	position: relative; overflow-x: auto; background: var(--slui-bg);
+	border: 1px solid var(--slui-border); border-radius: var(--slui-radius); box-shadow: var(--slui-shadow-sm);
+}
+.slui .slui-table-wrap--scroll { max-height: 520px; overflow: auto; }
+.slui .slui-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.slui .slui-table th, .slui .slui-table td { padding: 12px 16px; text-align: start; vertical-align: middle; border-block-end: 1px solid var(--slui-border-soft); }
+.slui .slui-table thead th {
+	position: sticky; top: 0; z-index: 1; white-space: nowrap;
+	font-size: 12px; font-weight: 550; letter-spacing: .02em; color: var(--slui-muted);
+	background: var(--slui-bg-subtle); border-block-end: 1px solid var(--slui-border);
+}
+.slui .slui-table tbody tr { transition: background .12s; }
+.slui .slui-table tbody tr:last-child td { border-block-end: 0; }
+.slui .slui-table tbody tr:hover { background: var(--slui-bg-subtle); }
+.slui .slui-table tbody tr.is-selected { background: var(--slui-primary-soft); }
+.slui .slui-table .slui-col-check { width: 1%; padding-inline-end: 0; }
+.slui .slui-table .slui-col-check input { margin: 0; accent-color: var(--slui-primary); }
+.slui .slui-table .slui-num { text-align: end; font-variant-numeric: tabular-nums; }
+.slui .slui-table .slui-col-actions { width: 1%; white-space: nowrap; text-align: end; }
+.slui .slui-table__title { font-weight: 550; color: var(--slui-text); text-decoration: none; }
+.slui a.slui-table__title:hover { color: var(--slui-primary); }
+.slui .slui-table__sub { display: block; font-size: 13px; color: var(--slui-muted); }
+.slui .slui-sort { display: inline-flex; align-items: center; gap: 6px; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.slui .slui-sort:hover { color: var(--slui-text); }
+.slui .slui-sort::after { content: "↕"; opacity: 0; font-size: 12px; transition: opacity .15s; }
+.slui .slui-sort:hover::after { opacity: .5; }
+.slui th[aria-sort="ascending"] .slui-sort::after { content: "↑"; opacity: 1; }
+.slui th[aria-sort="descending"] .slui-sort::after { content: "↓"; opacity: 1; }
+.slui .slui-table__empty td { padding: 48px 16px; text-align: center; color: var(--slui-muted); }
+
+/* Stacked rows on small screens: add data-label to each <td>. */
+@media (max-width: 640px) {
+	.slui .slui-table--stack thead { display: none; }
+	.slui .slui-table--stack tr { display: block; padding: 8px 0; border-block-end: 1px solid var(--slui-border-soft); }
+	.slui .slui-table--stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 6px 16px; text-align: end; }
+	.slui .slui-table--stack td::before { content: attr(data-label); font-weight: 550; color: var(--slui-muted); text-align: start; }
+	.slui .slui-table--stack td.slui-col-check::before, .slui .slui-table--stack td.slui-col-actions::before { content: none; }
+	.slui .slui-table--stack .slui-col-actions, .slui .slui-table--stack .slui-num { width: auto; }
+}
+
+.slui .slui-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 14px; color: var(--slui-muted); font-size: 13px; }
+.slui .slui-pagination__info { margin-inline-end: auto; }
+.slui .slui-pagination__size { display: inline-flex; align-items: center; gap: 6px; }
+.slui .slui-pagination__size .slui-select { width: auto; min-height: 32px; padding-block: 2px; }
+.slui .slui-pages { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.slui .slui-page,
+.slui .slui-pages .page-numbers {
+	display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 8px;
+	font: inherit; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--slui-muted); text-decoration: none;
+	background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer; transition: background .15s, color .15s;
+}
+.slui .slui-page:hover, .slui .slui-pages a.page-numbers:hover { color: var(--slui-text); background: var(--slui-hover); }
+.slui .slui-page[aria-current="page"], .slui .slui-pages .page-numbers.current {
+	color: var(--slui-text); background: var(--slui-bg); border-color: var(--slui-border); box-shadow: var(--slui-shadow-sm);
+}
+.slui .slui-page:disabled, .slui .slui-page[aria-disabled="true"] { opacity: .35; cursor: default; pointer-events: none; }
+.slui .slui-page--gap, .slui .slui-pages .page-numbers.dots { cursor: default; background: none; }
+
+/* ---------- Modal (native <dialog>) ---------- */
+.slui dialog.slui-modal {
+	width: min(520px, calc(100vw - 32px)); padding: 0; color: var(--slui-text); background: var(--slui-bg);
+	border: 1px solid var(--slui-border); border-radius: 14px; box-shadow: var(--slui-shadow);
+}
+.slui dialog.slui-modal[open] { animation: slui-pop .18s ease-out; }
+.slui dialog.slui-modal::backdrop { background: rgb(9 9 11 / .45); backdrop-filter: blur(2px); }
+.slui .slui-modal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 22px 0; }
+.slui .slui-modal__head h2 { margin: 0; padding: 0; font-size: 16px; font-weight: 600; color: var(--slui-text); }
+.slui .slui-modal__body { padding: 8px 22px 20px; color: var(--slui-muted); }
+.slui .slui-modal__body p { margin: 0; }
+.slui .slui-modal__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 0 22px 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.slui *, .slui *::before, .slui *::after { animation: none !important; transition: none !important; }
+}

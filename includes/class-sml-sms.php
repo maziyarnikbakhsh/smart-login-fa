@@ -110,13 +110,19 @@ class SML_SMS {
 	 */
 	public static function can_send_to( $e164 ) {
 		$provider = self::provider();
+		$iranian  = 0 === strpos( (string) $e164, '+98' );
+
+		// Smart Nik SMS takes Iranian numbers and leaves the rest to this plugin.
+		if ( SML_SMS_Hub::ready() && ( $iranian || '' === $provider ) ) {
+			return $iranian;
+		}
 
 		if ( '' === $provider ) {
 			return (bool) apply_filters( 'sml_sms_configured', false );
 		}
 
 		if ( in_array( $provider, self::IRAN_ONLY, true ) ) {
-			return 0 === strpos( (string) $e164, '+98' );
+			return $iranian;
 		}
 
 		return true;
@@ -313,7 +319,11 @@ class SML_SMS {
 			self::record_phone_send( $e164 );
 		}
 
-		$provider = self::provider() ? self::provider() : 'filter';
+		if ( null !== $short ) {
+			$provider = SML_SMS_Hub::ready() ? 'smartnik-sms' : 'filter';
+		} else {
+			$provider = self::provider() ? self::provider() : 'none';
+		}
 		if ( is_wp_error( $result ) ) {
 			$data = $result->get_error_data();
 			SML_Log::write(

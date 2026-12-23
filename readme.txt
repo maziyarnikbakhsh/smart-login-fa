@@ -4,7 +4,7 @@ Tags: login, registration, email verification, security, woocommerce
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.42.0
+Stable tag: 1.43.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ Highlights:
 * Choose how accounts are verified: by email (code + link) or by mobile number (SMS code through Kavenegar, FarazSMS, IPPanel or Melipayamak).
 * Log in, or reset a forgotten password, with a mobile number as well as an email address.
 * Optional Iranian registration: Iranian mobile-number validation and a national ID (کد ملی) field, both switchable in Settings → General.
-* Settings UI built on the AzarPixel WP Admin UI Kit.
+* Settings dashboard in the Smart Nik design: grouped menu with search, light and dark, right-to-left ready.
 * Translated into Spanish (es_ES) and Persian (fa_IR, with full right-to-left layout); English is the source language.
 
 = Requirements =
@@ -67,6 +67,12 @@ After changing any caching configuration, purge the cache and test in a private/
 4. Place `[smart_login_form]` on any page or post.
 
 == Changelog ==
+
+= 1.43.0 =
+* New settings dashboard in the Smart Nik design. The menu is shorter and grouped: Dashboard, Users, Login form (General, Social login, WooCommerce), Appearance, Codes and SMS, Emails, Security, Logs and Advanced settings. It has a search box, light and dark schemes, and works right to left and on phones. Field names, saved settings and links to the older sections keep working.
+* New: with the Smart Nik SMS plugin active and ready, codes go out with the panel and pattern set there. Smart Login shows the connection and a link to those settings instead of its own gateway fields. Without that plugin, or with Smart Login switched off in it, the built-in gateways work as before.
+* New: the dashboard lists what is still missing in the setup and shows whether the login page, SMS delivery and the log are in order.
+* Fixed: the sign-up chart could show a month twice at the end of a long month.
 
 = 1.42.0 =
 * Added: a logo above the form (Appearance → Logo): the site's own logo or another image from the media library, with a maximum height. Off by default.

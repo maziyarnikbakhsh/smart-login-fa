@@ -1,0 +1,221 @@
+/*!
+ * Smart Nik UI — brand tokens and dashboard/settings components. Loads after slui.css.
+ * Logical properties only, so the same file serves RTL and LTR.
+ */
+/* Brand: black + #ffc300. Yellow is only ever a fill with black on top; on light
+   surfaces text, icons and borders use black, because yellow on white is unreadable. */
+.slui {
+	--slui-brand: #ffc300;
+	--slui-brand-hover: #ebb400;
+	--slui-on-brand: #141414;
+	--slui-primary: #141414;
+	--slui-primary-hover: #333;
+	--slui-primary-soft: rgb(255 195 0 / .2);
+	--slui-ring: rgb(20 20 20 / .3);
+	--slui-text: #171717;
+	--slui-muted: #5e5e5a;
+	--slui-subtle: #70706b;
+	--slui-border: #e1e1dc;
+	--slui-border-soft: #eeeeea;
+	--slui-bg-subtle: #f6f6f3;
+	--slui-success: #147a3d;
+	--slui-warning: #a65b00;
+	--slui-chart-ok: #1c1c1c;
+	--slui-chart-bad: #d9480f;
+}
+.slui[data-scheme="dark"] {
+	--slui-primary: #ffc300;
+	--slui-primary-hover: #ffd54d;
+	--slui-on-primary: #141414;
+	--slui-primary-soft: rgb(255 195 0 / .14);
+	--slui-ring: rgb(255 195 0 / .4);
+	--slui-text: #f5f5f2;
+	--slui-muted: #b0b0aa;
+	--slui-subtle: #969690;
+	--slui-border: #343432;
+	--slui-border-soft: #282826;
+	--slui-bg: #1a1a19;
+	--slui-bg-subtle: #222220;
+	--slui-field-bg: #121211;
+	--slui-success: #4cc27a;
+	--slui-warning: #ff9f45;
+	--slui-danger: #fb7185;
+	--slui-info: #7db0ff;
+	--slui-chart-ok: #ffc300;
+	--slui-chart-bad: #e5484d;
+	background: #0f0f0e;
+}
+.slui .slui-btn--primary { color: var(--slui-on-brand); background: var(--slui-brand); }
+.slui .slui-btn--primary:hover { color: var(--slui-on-brand); background: var(--slui-brand-hover); }
+.slui input[type="checkbox"].slui-switch:checked::before { background: var(--slui-brand); }
+.slui[data-scheme="dark"] input[type="checkbox"].slui-switch:checked::before { background: #141414; }
+.slui[data-scheme="dark"] .slui-ms__option[aria-selected="true"]::before { background-color: #7a5c00; border-color: #7a5c00; }
+
+.slui .slui-brand__logo { background: var(--slui-brand); color: var(--slui-on-brand); box-shadow: none; }
+.slui .slui-brand__logo svg { width: 26px; height: 26px; border-radius: 0; }
+.slui .slui-brand__name bdi { font-weight: 700; }
+.slui .slui-sidenav__group { letter-spacing: 0; text-transform: none; }
+.slui code, .slui .slui-code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+.slui .slui-card { margin-block: 0 var(--slui-gap); }
+.slui .slui-card__head .slui-btn { white-space: nowrap; }
+
+/* Tabs that are links to separate pages: <a class="slui-tab" aria-current="page">. */
+.slui a.slui-tab { text-decoration: none; }
+.slui .slui-tab[aria-current="page"] { color: var(--slui-text); box-shadow: inset 0 -2px var(--slui-primary); }
+
+/* Layout */
+.slui .slui-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: var(--slui-gap); align-items: stretch; margin-block-end: var(--slui-gap); }
+.slui .slui-cols > .slui-card { margin: 0; }
+
+/* Route: a count at each step of a process */
+.slui .slui-route { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.slui .slui-route li { position: relative; margin: 0; padding: 4px 18px 2px; border-inline-start: 1px solid var(--slui-border-soft); }
+.slui .slui-route li:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.slui .slui-route span { display: block; color: var(--slui-muted); font-size: 13px; }
+.slui .slui-route strong { display: block; font-size: 28px; font-weight: 700; line-height: 1.5; }
+.slui .slui-route small { display: block; font-size: 12.5px; color: var(--slui-muted); }
+.slui .slui-route small.is-bad { color: var(--slui-danger); }
+.slui .slui-figure { display: flex; flex-direction: column; }
+.slui .slui-figure .slui-card__body { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.slui .slui-figure__value { font-size: 28px; font-weight: 700; line-height: 1.5; }
+.slui .slui-figure__value small { font-size: 13px; font-weight: 500; color: var(--slui-muted); }
+.slui .slui-figure p { margin: 0; color: var(--slui-muted); font-size: 13px; }
+
+/* Chart */
+.slui .slui-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--slui-muted); }
+.slui .slui-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 6px; border-radius: 3px; background: var(--c); vertical-align: -1px; }
+.slui .slui-chart { position: relative; margin-block-start: 12px; }
+.slui .slui-chart svg { display: block; width: 100%; height: 220px; overflow: visible; }
+.slui .slui-chart text { fill: var(--slui-muted); font: 12px var(--slui-font); }
+.slui .slui-chart .grid { stroke: var(--slui-border-soft); stroke-width: 1; }
+.slui .slui-chart .ok { fill: var(--slui-chart-ok); }
+.slui .slui-chart .bad { fill: var(--slui-chart-bad); }
+.slui .slui-chart .hit { fill: transparent; cursor: default; outline: none; }
+.slui .slui-chart .hit:hover, .slui .slui-chart .hit:focus { fill: var(--slui-hover); }
+.slui .slui-tip {
+	position: absolute; inset-block-start: 0; z-index: 2; min-width: 132px; padding: 8px 12px; pointer-events: none;
+	font-size: 12.5px; color: var(--slui-text); background: var(--slui-bg); border: 1px solid var(--slui-border); border-radius: 8px; box-shadow: var(--slui-shadow);
+}
+.slui .slui-tip b { display: block; }
+.slui .slui-chart details { margin-block-start: 10px; font-size: 13px; color: var(--slui-muted); }
+.slui .slui-chart summary { cursor: pointer; }
+
+/* Plain rows: health, attention, app usage */
+.slui .slui-rows { margin: 0; padding: 0; list-style: none; }
+.slui .slui-rows > li { display: flex; align-items: center; gap: 10px; margin: 0; padding: 11px 0; border-block-end: 1px solid var(--slui-border-soft); }
+.slui .slui-rows > li:first-child { padding-block-start: 0; }
+.slui .slui-rows > li:last-child { padding-block-end: 0; border: 0; }
+.slui .slui-rows .slui-grow { flex: 1; min-width: 0; }
+.slui .slui-rows small { display: block; color: var(--slui-muted); font-size: 12.5px; }
+.slui .slui-state { flex: none; color: var(--slui-success); }
+.slui .slui-state.is-warn { color: var(--slui-warning); }
+.slui .slui-state.is-bad { color: var(--slui-danger); }
+.slui .slui-meter { display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px; align-items: center; gap: 12px; }
+.slui .slui-meter i { display: block; height: 10px; background: var(--slui-chart-ok); border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.slui .slui-meter b { text-align: end; font-weight: 600; }
+
+/* Modules */
+.slui .slui-module { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-block-end: 1px solid var(--slui-border-soft); }
+.slui .slui-module:first-child { padding-block-start: 0; }
+.slui .slui-module:last-child { padding-block-end: 0; border: 0; }
+.slui .slui-module__icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px; color: var(--slui-primary); background: var(--slui-primary-soft); }
+.slui .slui-module__icon .slui-icon { width: 19px; height: 19px; }
+.slui .slui-module__text { flex: 1; min-width: 0; }
+.slui .slui-module__text strong { display: block; }
+.slui .slui-module__text label { cursor: pointer; }
+.slui .slui-module__text p { margin: 0; color: var(--slui-muted); font-size: 13px; }
+.slui .slui-module.is-missing .slui-module__icon { color: var(--slui-subtle); background: var(--slui-hover); }
+
+/* Code sample and timeline in dialogs */
+.slui .slui-pre { max-height: 300px; margin: 12px 0 0; padding: 14px; overflow: auto; direction: ltr; text-align: start; font: 12.5px/1.7 ui-monospace, Consolas, monospace; background: var(--slui-bg-subtle); border: 1px solid var(--slui-border); border-radius: 8px; }
+.slui .slui-dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 14px; margin: 0; }
+.slui .slui-dl dt { color: var(--slui-muted); }
+.slui .slui-dl dd { margin: 0; overflow-wrap: anywhere; }
+.slui .slui-modal--wide { width: min(680px, calc(100vw - 32px)); max-width: none; }
+.slui .slui-table__msg { display: block; max-width: 330px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Settings: connections, choice cards, secrets. */
+.slui .slui-rows--wrap > li { flex-wrap: wrap; }
+.slui .slui-rows--wrap .slui-grow { flex-basis: 220px; }
+.slui .slui-mark { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px; font-size: 14px; font-weight: 700; line-height: 1; color: #141414; background: var(--slui-brand); }
+.slui .slui-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.slui .slui-choices + .slui-field { margin-block-start: var(--slui-gap); }
+.slui .slui-choices > span { position: relative; }
+.slui .slui-choices input { position: absolute; opacity: 0; pointer-events: none; }
+.slui .slui-choices label { display: flex; align-items: center; gap: 12px; padding: 11px 14px; font-weight: 600; background: var(--slui-bg); border: 1px solid var(--slui-border); border-radius: 12px; cursor: pointer; }
+.slui .slui-choices label:hover { border-color: var(--slui-primary); }
+.slui .slui-choices input:checked + label { border-color: var(--slui-primary); box-shadow: inset 0 0 0 1px var(--slui-primary); background: var(--slui-primary-soft); }
+.slui .slui-choices input:focus-visible + label { box-shadow: var(--slui-focus); }
+.slui .slui-secret { display: flex; gap: 8px; max-width: 420px; }
+.slui .slui-secret .slui-input { flex: 1; min-width: 0; }
+.slui .slui-error { margin: 8px 0; color: var(--slui-danger); }
+.slui .slui-error:empty { margin: 14px 0 0; }
+.slui .slui-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-block-end: var(--slui-gap); }
+.slui .slui-intro p { flex: 1 1 300px; margin: 0; color: var(--slui-muted); }
+/* Longer English words: wide tables scroll inside their card, long choices wrap. */
+.slui .slui-card__body--flush { overflow-x: auto; }
+.slui .slui-segmented { flex-wrap: wrap; }
+/* Source strip: which connection a section uses. */
+.slui .slui-source { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-block-end: var(--slui-gap); padding: 12px 16px; background: var(--slui-primary-soft); border-radius: var(--slui-radius); }
+.slui .slui-source .slui-icon { flex: none; width: 19px; height: 19px; }
+.slui .slui-source.is-warn > .slui-icon { color: var(--slui-warning); }
+.slui .slui-source p { flex: 1 1 200px; margin: 0; }
+/* Column chooser for tables. */
+.slui .slui-colmenu { position: relative; margin-inline-start: auto; }
+.slui .slui-colmenu summary { list-style: none; }
+.slui .slui-colmenu summary::-webkit-details-marker { display: none; }
+.slui .slui-colmenu > div { position: absolute; z-index: 5; inset-block-start: calc(100% + 6px); inset-inline-end: 0; display: grid; gap: 10px; min-width: 150px; padding: 14px; background: var(--slui-bg); border: 1px solid var(--slui-border); border-radius: 10px; box-shadow: var(--slui-shadow-sm), 0 8px 24px rgb(0 0 0 / .1); }
+.slui .slui-colmenu label { display: flex; align-items: center; gap: 8px; }
+.slui .is-hidden-3 :is(th, td):nth-child(3), .slui .is-hidden-4 :is(th, td):nth-child(4), .slui .is-hidden-5 :is(th, td):nth-child(5), .slui .is-hidden-6 :is(th, td):nth-child(6) { display: none; }
+.slui .slui-helplist { display: grid; gap: 10px; margin: 0; padding-inline-start: 20px; list-style: disc; }
+.slui .slui-sidenav__text { display: block; min-width: 0; line-height: 1.5; }
+.slui .slui-sidenav__text small { display: block; font-size: 11.5px; font-weight: 400; opacity: .72; }
+@media (max-width: 1100px) {
+	.slui .slui-table__msg { max-width: 230px; }
+	.slui .slui-cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+	.slui .slui-field { grid-template-columns: minmax(0, 1fr); }
+	.slui .slui-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.slui .slui-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+	.slui .slui-stats .slui-stat { padding: 12px 14px; }
+	.slui .slui-choices label { gap: 8px; padding: 10px; }
+	.slui .slui-choices .slui-mark { width: 30px; height: 30px; font-size: 12.5px; }
+	.slui .slui-route { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+	.slui .slui-route li:nth-child(odd) { border: 0; padding-inline-start: 0; }
+	.slui .slui-module { flex-wrap: wrap; row-gap: 8px; }
+	.slui .slui-module__text { flex-basis: 120px; }
+	.slui .slui-module > .slui-row { order: 1; flex-basis: 100%; padding-inline-start: 52px; }
+	.slui .slui-table__msg { max-width: 60vw; }
+	.slui .slui-dl { grid-template-columns: 90px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.slui *, .slui *::before, .slui *::after { transition: none !important; animation: none !important; }
+}
+/* data-scheme="auto": the dark values above, when the OS is dark. Keep both in step. */
+@media (prefers-color-scheme: dark) {
+	.slui[data-scheme="auto"] {
+		--slui-primary: #ffc300;
+		--slui-primary-hover: #ffd54d;
+		--slui-on-primary: #141414;
+		--slui-primary-soft: rgb(255 195 0 / .14);
+		--slui-ring: rgb(255 195 0 / .4);
+		--slui-text: #f5f5f2;
+		--slui-muted: #b0b0aa;
+		--slui-subtle: #969690;
+		--slui-border: #343432;
+		--slui-border-soft: #282826;
+		--slui-bg: #1a1a19;
+		--slui-bg-subtle: #222220;
+		--slui-field-bg: #121211;
+		--slui-success: #4cc27a;
+		--slui-warning: #ff9f45;
+		--slui-danger: #fb7185;
+		--slui-info: #7db0ff;
+		--slui-chart-ok: #ffc300;
+		--slui-chart-bad: #e5484d;
+		background: #0f0f0e;
+	}
+	.slui[data-scheme="auto"] input[type="checkbox"].slui-switch:checked::before { background: #141414; }
+	.slui[data-scheme="auto"] .slui-ms__option[aria-selected="true"]::before { background-color: #7a5c00; border-color: #7a5c00; }
+}
